@@ -1,17 +1,12 @@
 # 부동산다움 r-daum.com
-# 사이트의 사진·매물 정보는 AI 학습·수집을 허용하지 않습니다.
+# 사이트의 사진·매물 정보는 AI 학습용 수집을 허용하지 않습니다.
+# (일반 검색과 AI 검색 · ChatGPT 등에서 우리 사이트를 찾아 보여 주는 것은 허용)
 
-# ── AI 학습·수집 로봇: 사이트 전체 거부 ──
+# ── AI 학습용 수집 로봇: 사이트 전체 거부 ──
 User-agent: GPTBot
-User-agent: ChatGPT-User
-User-agent: OAI-SearchBot
 User-agent: ClaudeBot
-User-agent: Claude-User
-User-agent: Claude-SearchBot
 User-agent: anthropic-ai
 User-agent: Google-Extended
-User-agent: PerplexityBot
-User-agent: Perplexity-User
 User-agent: CCBot
 User-agent: Bytespider
 User-agent: Applebot-Extended
@@ -23,7 +18,17 @@ User-agent: Timpibot
 User-agent: ImagesiftBot
 Disallow: /
 
-# ── 일반 검색엔진 (네이버·구글·다음 등): 지금처럼 허용 ──
+# ── AI 검색 (ChatGPT 검색 · Claude · Perplexity): 허용 ──
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /manager.html
+
+# ── 일반 검색엔진 (네이버·구글·다음 등): 허용 ──
 User-agent: *
 Allow: /
 Disallow: /manager.html
