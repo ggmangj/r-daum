@@ -1211,8 +1211,8 @@ body.detailMode .dtFloatBack.show{opacity:1;transform:translate(0,-50%)}
 body.mapFull .mapTools .mapFullBtn{display:none}
 </style>
 <style id="thumb5">
-.dtThumb5{display:flex!important;gap:8px;overflow-x:auto!important;scroll-snap-type:x mandatory;scrollbar-width:thin!important;scrollbar-color:#CFC5B3 transparent;padding-bottom:8px!important}
-.dtThumb5::-webkit-scrollbar{display:block!important;height:6px}
+.dtThumb5{display:flex!important;gap:8px;overflow-x:auto!important;scroll-snap-type:x mandatory;scrollbar-width:none!important;padding-bottom:2px!important}
+.dtThumb5::-webkit-scrollbar{display:none!important}
 .dtThumb5::-webkit-scrollbar-thumb{background:#CFC5B3;border-radius:3px}
 .dtThumb5 button{flex:0 0 calc((100% - 32px) / 5)!important;width:auto!important;height:auto!important;aspect-ratio:4/3;border-radius:10px;scroll-snap-align:start}
 @media (max-width:760px){.dtThumb5{gap:6px}.dtThumb5 button{flex-basis:calc((100% - 24px) / 5)!important;border-radius:8px}}
@@ -1669,7 +1669,7 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 
 /* 매물 지도 검색: 제목 버튼(칩) + 누르면 뜨는 선택 창 */
 .mapTools>.rng.fbHide{display:none!important}
-.mapReset.rstB.rstT{width:auto;padding:0 16px!important;border-radius:999px;gap:6px;font:700 14px 'Noto Sans KR',sans-serif;white-space:nowrap}
+.rstB.rstT,.mapReset.rstB.rstT{width:auto;padding:0 16px!important;border-radius:999px;gap:6px;font:700 14px 'Noto Sans KR',sans-serif;white-space:nowrap}
 .fbWrap{position:relative;display:inline-flex;flex:none}
 .fbC{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px;border:1px solid #E6E0D4;border-radius:999px;background:#fff;font:700 14.5px 'Noto Sans KR',sans-serif;color:#1F2A30;cursor:pointer;white-space:nowrap}
 .fbC:hover{border-color:#C9BFAE}
@@ -1695,8 +1695,12 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 .fbI label i{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-style:normal;color:#8A949B;font-size:13px;pointer-events:none}
 .fbF{display:flex;align-items:center;margin-top:14px;gap:8px}.fbF .rs{border:0;background:none;color:#6B757D;font:600 13px 'Noto Sans KR',sans-serif;cursor:pointer;padding:6px 0}.fbF .rs:hover{color:#294652}
 .fbF .ok{margin-left:auto;height:40px;padding:0 22px;border:0;border-radius:10px;background:#294652;color:#fff;font:800 14px 'Noto Sans KR',sans-serif;cursor:pointer}
-.fbFl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fbFl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.fbFl button{font-size:13.5px}
 .fbDim{display:none}
+/* 매물 리스트 검색 칩 */
+#allList .alMH .alTools.fbOn{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center;gap:8px!important}
+#allList .alMH .alTools.fbOn>.fbWrap{flex:none}
+#allList .alMH .alTools.fbOn>.rstB{position:static;margin:0}
 .mapTools>select.fbHide{display:none!important}
 .mapTools>.fbWrap.fbS{order:-2}
 .fbS .fbC{min-width:96px;justify-content:space-between}
@@ -1707,11 +1711,16 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 .fbSG button:hover{border-color:#294652}.fbSG button.in{background:#294652;border-color:#294652;color:#fff}
 .fbSG button.all{grid-column:1/-1}
 @media (max-width:760px){
+  #allList .alMH .alTools.fbOn{margin-left:0!important;justify-content:stretch!important}
+  #allList .alMH .alTools.fbOn>.fbS{flex:1 1 30%;min-width:0}#allList .alMH .alTools.fbOn>.fbS .fbC{width:100%}
+  #allList .alMH .alTools.fbOn>.rstB{order:-1;height:40px}
+  #allList .alMH .alTools.fbOn>.fbWrap:not(.fbS){flex:1 1 calc(25% - 6px);min-width:0}#allList .alMH .alTools.fbOn>.fbWrap:not(.fbS) .fbC{width:100%;min-width:0;justify-content:center;padding:0 8px;gap:3px;overflow:hidden}
+  #allList .alMH .alTools.fbOn>.fbWrap:not(.fbS) .fbC b{max-width:none;min-width:0;flex:0 1 auto}#allList .alMH .alTools.fbOn>.fbWrap:not(.fbS) .fbC.on .fbN{display:none}#allList .alMH .alTools.fbOn>.fbWrap:not(.fbS) .fbC svg{flex:none}
   body:not(.mapFull) #map .mapTools.fbOn{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
   body:not(.mapFull) #map .mapTools.fbOn>.mapTtl{flex:1 1 100%!important;width:100%}
   body:not(.mapFull) #map .mapTools.fbOn>.noSearch{flex:1 1 55%!important;width:auto!important;min-width:0!important}
   body:not(.mapFull) #map .mapTools.fbOn>#mapReset2{order:-3;height:44px}
-  body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS){flex:1 1 auto}body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS) .fbC{width:100%;justify-content:center}
+  body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS){flex:1 1 0;min-width:0}body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS) .fbC{width:100%;min-width:0;justify-content:center;padding:0 8px;gap:3px;overflow:hidden}body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS) .fbC b{max-width:none;min-width:0;flex:0 1 auto}body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS) .fbC svg{flex:none}body:not(.mapFull) #map .mapTools.fbOn>.fbWrap:not(.fbS) .fbC.on .fbN{display:none}
   .fbPop.fbSP{width:auto}
   body:not(.mapFull) #map .mapTools.fbOn>select,body:not(.mapFull) #map .mapTools.fbOn>.rgnSel{flex:1 1 calc(50% - 4px)!important;width:auto!important;min-width:0}
   #map .mapTools.fbOn>:has(#mapRentMax){margin-right:0}
@@ -1821,11 +1830,11 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 </div>
 <div class="mapTools" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <h2 class="mapTtl">매물 <span>지도</span> <em id="mapTtlCnt" title="지금 지도 화면 안에 있는 매물 수"></em></h2>
-<label class="sr" for="mapKind">종류</label><select id="mapKind" class="rgnSel kindSel"><option value="">종류 전체</option><option value="clinic">병의원</option><option value="office">사무실</option><option value="shop">상가</option><option value="building">사옥·통임대</option><option value="new">신축·리모델링</option></select>
+<label class="sr" for="mapKind">종류</label><select id="mapKind" class="rgnSel kindSel"><option value="">종류 전체</option><option value="clinic">병의원</option><option value="office">사무실</option><option value="shop">상가</option><option value="building">사옥·통임대</option><option value="new">신축급·리모델링</option></select>
 <label class="sr" for="mapRegion">지역</label><select id="mapRegion" class="rgnSel"><option value="">강남·서초</option></select>
 <div class="rng" id="rgArea"><span class="rgL">면적</span><input id="mapAreaMin" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="최소" aria-label="면적 최소"><i>~</i><input id="mapAreaMax" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="최대" aria-label="면적 최대"><span class="rgU">평</span></div>
 <div class="rng" id="rgBld"><span class="rgL">연면적</span><input id="mapBldMin" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="최소" aria-label="연면적 최소"><i>~</i><input id="mapBldMax" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="최대" aria-label="연면적 최대"><span class="rgU">평</span></div>
-<div class="rng" id="rgFloor" title="지하 · 1층 · 연층은 버튼으로, 2층 이상은 숫자로 (여러 개 고르면 모두 보여 줌)"><span class="rgL">층</span><span class="flP" role="group" aria-label="층 종류"><button type="button" data-fp="b">지하</button><button type="button" data-fp="1">1층</button><button type="button" data-fp="y">연층</button></span><span class="flSep"></span><span class="flG">지상</span><input id="mapFloorMin" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최저" aria-label="층 최소"><i>~</i><input id="mapFloorMax" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최고" aria-label="층 최대"><span class="rgU">층</span></div>
+<div class="rng" id="rgFloor" title="1층 · 2층 · 3층 이상 · 연층 · 지하는 버튼으로, 지상 층 범위는 숫자로 (여러 개 고르면 모두 보여 줌)"><span class="rgL">층</span><span class="flP" role="group" aria-label="층 종류"><button type="button" data-fp="1">1층</button><button type="button" data-fp="2">2층</button><button type="button" data-fp="3">3층 이상</button><button type="button" data-fp="y">연층 사용</button><button type="button" data-fp="b">지하층</button></span><span class="flSep"></span><span class="flG">지상</span><input id="mapFloorMin" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최저" aria-label="층 최소"><i>~</i><input id="mapFloorMax" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최고" aria-label="층 최대"><span class="rgU">층</span></div>
 <div class="rng" id="rgDep"><span class="rgL">보증금</span><input id="mapDepMin" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최소" aria-label="보증금 최소"><i>~</i><input id="mapDepMax" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최대" aria-label="보증금 최대"><span class="rgU">만</span></div>
 <div class="rng" id="rgRent"><span class="rgL">월세</span><input id="mapRentMin" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최소" aria-label="월세 최소"><i>~</i><input id="mapRentMax" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최대" aria-label="월세 최대"><span class="rgU">만</span></div>
 <form class="noSearch" id="noSearch" role="search"><label class="sr" for="noInput">매물번호 검색</label><input id="noInput" type="search" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20" placeholder="매물번호 검색 (예: D5B531F)"><button type="submit" aria-label="매물번호로 찾기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button></form>
@@ -1867,10 +1876,10 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 <div class="alDiv" aria-hidden="true"></div>
 <div class="alMH"><div class="alTitle"><h2>매물 <span>리스트</span> <em id="alCnt"></em></h2></div>
 <div class="mapTools alTools">
-<label class="sr" for="alKind">종류</label><select id="alKind" class="rgnSel kindSel"><option value="">종류 전체</option><option value="clinic">병의원</option><option value="office">사무실</option><option value="shop">상가</option><option value="building">사옥·통임대</option><option value="new">신축·리모델링</option></select>
+<label class="sr" for="alKind">종류</label><select id="alKind" class="rgnSel kindSel"><option value="">종류 전체</option><option value="clinic">병의원</option><option value="office">사무실</option><option value="shop">상가</option><option value="building">사옥·통임대</option><option value="new">신축급·리모델링</option></select>
 <label class="sr" for="alRegion">지역</label><select id="alRegion" class="rgnSel"><option value="">강남·서초 전체</option></select>
 <div class="rng" id="alRgA"><span class="rgL">면적</span><input id="alAMin" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="최소" aria-label="면적 최소"><i>~</i><input id="alAMax" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="최대" aria-label="면적 최대"><span class="rgU">평</span></div>
-<div class="rng flBox" id="alRgF"><span class="rgL">층</span><span class="flP" role="group" aria-label="층 종류"><button type="button" data-fp="b">지하</button><button type="button" data-fp="1">1층</button><button type="button" data-fp="y">연층</button></span><span class="flSep"></span><span class="flG">지상</span><input id="alFMin" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최저" aria-label="층 최소"><i>~</i><input id="alFMax" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최고" aria-label="층 최대"><span class="rgU">층</span></div>
+<div class="rng flBox" id="alRgF"><span class="rgL">층</span><span class="flP" role="group" aria-label="층 종류"><button type="button" data-fp="1">1층</button><button type="button" data-fp="2">2층</button><button type="button" data-fp="3">3층 이상</button><button type="button" data-fp="y">연층 사용</button><button type="button" data-fp="b">지하층</button></span><span class="flSep"></span><span class="flG">지상</span><input id="alFMin" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최저" aria-label="층 최소"><i>~</i><input id="alFMax" type="text" inputmode="text" autocomplete="off" maxlength="7" placeholder="최고" aria-label="층 최대"><span class="rgU">층</span></div>
 <div class="rng" id="alRgD"><span class="rgL">보증금</span><input id="alDMin" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최소" aria-label="보증금 최소"><i>~</i><input id="alDMax" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최대" aria-label="보증금 최대"><span class="rgU">만</span></div>
 <div class="rng" id="alRgR"><span class="rgL">월세</span><input id="alRMin" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최소" aria-label="월세 최소"><i>~</i><input id="alRMax" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="최대" aria-label="월세 최대"><span class="rgU">만</span></div>
 <button type="button" class="rstB" id="alReset" title="검색 조건 모두 지우기" aria-label="검색 조건 모두 지우기"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button>
@@ -2787,6 +2796,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     document.querySelectorAll('#alRgF .flP button').forEach(function (b) { b.classList.toggle('on', AL.flp.indexOf(b.getAttribute('data-fp')) >= 0); });
     [['alRgA', 'alA'], ['alRgF', 'alF'], ['alRgD', 'alD'], ['alRgR', 'alR']].forEach(function (x) { $(x[0]).classList.toggle('on', !!($(x[1] + 'Min').value || $(x[1] + 'Max').value || (x[0] === 'alRgF' && AL.flp.length))); });
     renderFeatAL();
+    if (typeof fbPaint === 'function') setTimeout(fbPaint, 0);
     if (scroll) { var top = $('allList').getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: top, behavior: 'smooth' }); }
   }
   (function () {
@@ -2863,6 +2873,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       else if (a === 'go') location.hash = 'item/' + encodeURIComponent(F[FR.i].id);
     };
     c.addEventListener('click', onFr); $('alFeatNav').addEventListener('click', onFr);
+    // 추천 매물 카드 위에서 마우스 휠: 아래로 굴리면 다음 매물, 위로 굴리면 이전 매물 (카드 위에서는 페이지가 내려가지 않음)
+    var wAcc = 0, wT = 0, wLock = 0;
+    c.addEventListener('wheel', function (e) {
+      if (featPool().length < 2 || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault(); if (Date.now() < wLock || FR.busy) return;
+      wAcc += e.deltaY; clearTimeout(wT); wT = setTimeout(function () { wAcc = 0; }, 200);
+      if (Math.abs(wAcc) >= 40) { var d = wAcc > 0 ? 1 : -1; wAcc = 0; wLock = Date.now() + 650; frGo(FR.i + d, d); }
+    }, { passive: false });
     c.addEventListener('keydown', function (e) { if (e.target.classList.contains('fmain') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = 'item/' + encodeURIComponent(featPool()[FR.i].id); } });
     c.addEventListener('mouseenter', function () { FR.hold = true; frSched(); });
     c.addEventListener('mouseleave', function () { FR.hold = false; frSched(); });
@@ -3349,10 +3367,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var fl = it && it.reg && it.reg.fl; if (!fl || !fl.length || !it.floor) return false;
     try { return fl.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], it.rf || it.floor); }); } catch (e) { return false; }
   }
-  // 신축: 사용승인일이 오늘부터 2년 이내 (매물 사용승인일 → 없으면 건축물대장 사용승인일)
+  // 신축급: 사용승인일이 오늘부터 5년 이내 (매물 사용승인일 → 없으면 건축물대장 사용승인일)
   function newApr(it) {
     var t = String((it && (it.approval || (it.reg && it.reg.apr))) || ''), m = /(\d{4})\D{0,3}(\d{1,2})?\D{0,3}(\d{1,2})?/.exec(t); if (!m) return false;
-    var d = new Date(+m[1], (+m[2] || 1) - 1, +m[3] || 1), lim = new Date(); lim.setFullYear(lim.getFullYear() - 2);
+    var d = new Date(+m[1], (+m[2] || 1) - 1, +m[3] || 1), lim = new Date(); lim.setFullYear(lim.getFullYear() - 5);
     return d >= lim && d <= new Date(Date.now() + 365 * 864e5);
   }
   function kindOk(it, kd) { if (!kd) return true; if (kd === 'clinic' && regClinic(it)) return true; if (kd === 'new') return /신축|리모델링/.test((it.tags || []).join(' ') + ' ' + (it.title || '') + ' ' + (it.point || '')) || newApr(it); return (it.cats || []).indexOf(kd) >= 0; }
@@ -3461,7 +3479,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var s = String(t || '').replace(/\s+/g, ''); if (!s) return '';
     if (/통임대|전층|건물전체/.test(s)) return 't';
     var f = floorsOf(s); if (/^(연층|복층)/.test(s) || f.length > 1) return 'y';
-    if (f[0] === '*') return 't'; if (f[0] < 0) return 'b'; if (f[0] === 1) return '1'; return f.length ? 'n' : '';
+    if (f[0] === '*') return 't'; if (f[0] < 0) return 'b'; if (f[0] === 1) return '1'; if (f[0] === 2) return '2'; return f.length ? '3' : '';   // 3 = 3층 이상
   }
   function flPaint() {
     document.querySelectorAll('#rgFloor .flP button').forEach(function (b) { var on = FLP.indexOf(b.getAttribute('data-fp')) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -3558,9 +3576,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
 
 
-  /* 매물 지도 검색 칩: 면적·층·보증금·월세(매매: 대지·연면적·층수·매매가·평당가)는 제목 버튼만 두고, 누르면 선택 창이 뜸
-     (원래 입력칸은 숨겨 둔 채 값만 넣어 기존 검색 로직을 그대로 씀) */
-  var FB = {}, fbOpen = null;
+  /* 검색 칩 (매물 지도 · 매물 리스트 공통): 종류·지역·면적·층·보증금·월세(매매: 대지·연면적·층수·매매가·평당가)는 제목 버튼만 두고,
+     누르면 선택 창이 뜸 (원래 입력칸·select는 숨겨 둔 채 값만 넣어 기존 검색 로직을 그대로 씀) */
+  var FB = {}, FS = {}, fbOpen = null;
   function fbFmt(k, v) {
     if (v == null || v === '') return '';
     var n = rngNum(v, k === 'Floor'); if (n == null) return String(v);
@@ -3573,45 +3591,44 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (SM) return { Area: [30, 50, 70, 100, 150, 200, 300, 500], Bld: [100, 200, 300, 500, 1000, 1500, 2000, 3000], Dep: [30, 50, 100, 150, 200, 300, 500, 1000], Rent: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5] }[k];
     return { Area: [10, 20, 30, 50, 70, 100, 200, 300], Dep: [1000, 3000, 5000, 10000, 20000, 30000, 50000, 100000], Rent: [100, 200, 300, 500, 700, 1000, 2000, 3000] }[k];
   }
-  function fbLabel(k) {
-    var a = $('map' + k + 'Min').value, b = $('map' + k + 'Max').value, x = fbFmt(k, a), y = fbFmt(k, b), u = k === 'Floor' ? '층' : '';
+  function fbLabel(key) {
+    var o = FB[key], k = o.kind, a = $(o.min).value, b = $(o.max).value, x = fbFmt(k, a), y = fbFmt(k, b), u = k === 'Floor' ? '층' : '';
     var sh = function (a, b) { var m = /^([\d,.]+)(만|억|평)$/.exec(a), n = /(만|억|평)$/.exec(b); return m && n && m[2] === n[1] ? m[1] : a; };   // 200만~500만 → 200~500만
     var t = x && y ? (x === y ? x + u : sh(x, y) + '~' + y + u) : x ? x + u + ' 이상' : y ? '~' + y + u : '';
-    if (k === 'Floor') { var nm = { b: '지하', '1': '1층', y: '연층' }, f = FLP.map(function (q) { return nm[q]; }).filter(Boolean); if (t) f.push('지상 ' + t); return f.join('·'); }
+    if (k === 'Floor') { var nm = { '1': '1층', '2': '2층', '3': '3층↑', y: '연층', b: '지하' }, f = o.flp().map(function (q) { return nm[q]; }).filter(Boolean); if (t) f.push('지상 ' + t); return f.join('·'); }
     return t;
   }
-  // 조건이 길어져 「조건 초기화」만 아랫줄로 밀리면, 매물번호 검색도 함께 아랫줄로 내려 나란히 둠
+  // 매물 지도: 조건이 길어져 「조건 초기화」만 아랫줄로 밀리면, 매물번호 검색도 함께 아랫줄로 내려 나란히 둠
   function fbFit() {
-    var t = document.querySelector('.mapTools.fbOn'), n = $('noSearch'), r = $('mapReset2'); if (!t || !n || !r) return;
+    var t = document.querySelector('#map .mapTools.fbOn'), n = $('noSearch'), r = $('mapReset2'); if (!t || !n || !r) return;
     t.classList.remove('fbBrk'); if (innerWidth <= 760 || document.body.classList.contains('mapFull')) return;
     if (r.getBoundingClientRect().top > n.getBoundingClientRect().top + 5) t.classList.add('fbBrk');
   }
-  // 종류·지역 고르기(select)도 같은 모양: 제목 버튼 + 누르면 선택 창 (원래 select는 숨겨 두고 값만 바꿈)
-  var FS = {};
+  var FB_ARW = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
   function fbSelPaint() {
     Object.keys(FS).forEach(function (id) {
-      var o = FS[id], sel = $(id), op = sel.options[sel.selectedIndex], txt = op ? op.textContent.replace(/\s*전체$/, (sel.value ? ' 전체' : ' 전체')) : '';
-      if (!sel.value) txt = id === 'mapKind' ? '종류 전체' : (sel.options[0] ? sel.options[0].textContent : '지역');
-      o.btn.innerHTML = '<span>' + esc(txt) + '</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+      var o = FS[id], sel = $(id), op = sel.options[sel.selectedIndex], txt = op ? op.textContent : '';
+      if (!sel.value) txt = o.kind ? '종류 전체' : '강남·서초';
+      o.btn.innerHTML = '<span>' + esc(txt) + '</span>' + FB_ARW;
       o.btn.classList.toggle('on', !!sel.value); o.btn.classList.toggle('open', fbOpen === id); o.btn.setAttribute('aria-expanded', fbOpen === id ? 'true' : 'false');
     });
   }
   function fbSelBody(id) {
-    var sel = $(id), h = '', grp = null, v = sel.value;
-    var btn = function (op, cls) { return '<button type="button" data-v="' + esc(op.value) + '" class="' + (cls || '') + (op.value === v ? ' in' : '') + '">' + esc(op.value ? op.textContent : (id === 'mapKind' ? '종류 전체' : '전체 지역')) + '</button>'; };
-    var top = [].filter.call(sel.children, function (c) { return c.tagName === 'OPTION'; }), groups = [].filter.call(sel.children, function (c) { return c.tagName === 'OPTGROUP' && (id !== 'mapRegion' || /^(강남구|서초구)$/.test(c.label)); });   // 지역은 강남구·서초구만
+    var sel = $(id), h = '', v = sel.value, kind = FS[id].kind;
+    var btn = function (op, cls) { return '<button type="button" data-v="' + esc(op.value) + '" class="' + (cls || '') + (op.value === v ? ' in' : '') + '">' + esc(op.value ? op.textContent : (kind ? '종류 전체' : '전체 지역')) + '</button>'; };
+    var top = [].filter.call(sel.children, function (c) { return c.tagName === 'OPTION'; }), groups = [].filter.call(sel.children, function (c) { return c.tagName === 'OPTGROUP' && (kind || /^(강남구|서초구)$/.test(c.label)); });   // 지역은 강남구·서초구만
     h += '<div class="fbSG">' + top.map(function (op) { return btn(op, groups.length && !op.value ? 'all' : ''); }).join('') + '</div>';
     groups.forEach(function (g) { h += '<h5>' + esc(g.label) + '</h5><div class="fbSG">' + [].map.call(g.querySelectorAll('option'), function (op) { return btn(op, /^gu:/.test(op.value) ? 'all' : ''); }).join('') + '</div>'; });
     return h;
   }
-  function fbSelInit(tools) {
-    [['mapKind', '종류'], ['mapRegion', '지역']].forEach(function (a) {
+  function fbSelInit(list) {
+    list.forEach(function (a) {
       var id = a[0], sel = $(id); if (!sel || getComputedStyle(sel).display === 'none') return;
       var w = document.createElement('div'); w.className = 'fbWrap fbS';
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fbC'; btn.setAttribute('aria-haspopup', 'dialog');
       var pop = document.createElement('div'); pop.className = 'fbPop fbSP'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', a[1] + ' 선택');
       w.appendChild(btn); w.appendChild(pop); sel.parentNode.insertBefore(w, sel); sel.classList.add('fbHide');
-      FS[id] = { btn: btn, pop: pop, name: a[1] };
+      FS[id] = { btn: btn, pop: pop, name: a[1], kind: a[1] === '종류' };
       btn.addEventListener('click', function () {
         if (fbOpen === id) return fbClose(); if (fbOpen) fbClose();
         pop.innerHTML = '<h4>' + esc(a[1]) + '<button type="button" class="fbX" aria-label="닫기">×</button></h4>' + fbSelBody(id);
@@ -3629,46 +3646,45 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function fbPaint() {
     fbSelPaint();
-    Object.keys(FB).forEach(function (k) {
-      var o = FB[k], t = fbLabel(k);
-      o.btn.innerHTML = esc(o.name) + (t ? ' <b>' + esc(t) + '</b>' : '') + '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
-      o.btn.classList.toggle('on', !!t); o.btn.classList.toggle('open', fbOpen === k); o.btn.setAttribute('aria-expanded', fbOpen === k ? 'true' : 'false');
-      if (fbOpen === k) fbPaintPop(k);
+    Object.keys(FB).forEach(function (key) {
+      var o = FB[key], t = fbLabel(key);
+      o.btn.innerHTML = '<span class="fbN">' + esc(o.name) + '</span>' + (t ? ' <b>' + esc(t) + '</b>' : '') + FB_ARW;
+      o.btn.classList.toggle('on', !!t); o.btn.classList.toggle('open', fbOpen === key); o.btn.setAttribute('aria-expanded', fbOpen === key ? 'true' : 'false');
+      if (fbOpen === key) fbPaintPop(key);
     });
     fbFit();
   }
-  function fbPaintPop(k) {
-    var o = FB[k], P = o.pre; if (!o.pop) return;
-    var lo = rngNum($('map' + k + 'Min').value), hi = rngNum($('map' + k + 'Max').value);
+  function fbPaintPop(key) {
+    var o = FB[key], P = o.pre; if (!o.pop) return;
+    var lo = rngNum($(o.min).value), hi = rngNum($(o.max).value);
     if (P) o.pop.querySelectorAll('.fbG button').forEach(function (b) {
       var i = +b.getAttribute('data-i'), v = i < 0 ? null : P[i], last = i === P.length;
       var on = i < 0 ? (lo == null && hi == null) : last ? (lo === P[P.length - 1] && hi == null) : (v === lo || v === hi);
       var mid = !on && i >= 0 && !last && lo != null && hi != null && v > lo && v < hi;
       b.classList.toggle('in', on); b.classList.toggle('mid', mid);
     });
-    if (k === 'Floor') o.pop.querySelectorAll('.fbFl button').forEach(function (b) { b.classList.toggle('in', FLP.indexOf(b.getAttribute('data-fp')) >= 0); });
-    o.pop.querySelectorAll('.fbI input').forEach(function (x) { if (document.activeElement !== x) x.value = $('map' + k + x.getAttribute('data-s')).value; });
-    var ok = o.pop.querySelector('.ok'), c = $('mapCount'); if (ok) ok.textContent = c && c.textContent !== '' ? '매물 ' + c.textContent + '건 보기' : '적용';
+    if (o.kind === 'Floor') o.pop.querySelectorAll('.fbFl button').forEach(function (b) { b.classList.toggle('in', o.flp().indexOf(b.getAttribute('data-fp')) >= 0); });
+    o.pop.querySelectorAll('.fbI input').forEach(function (x) { if (document.activeElement !== x) x.value = $(x.getAttribute('data-s') === 'Min' ? o.min : o.max).value; });
+    var ok = o.pop.querySelector('.ok'), c = o.count(); if (ok) ok.textContent = c !== '' && c != null ? '매물 ' + c + '건 보기' : '적용';
   }
-  function fbSet(k, lo, hi) {
-    var a = $('map' + k + 'Min'), b = $('map' + k + 'Max');
+  function fbSet(key, lo, hi) {
+    var o = FB[key], a = $(o.min), b = $(o.max);
     a.value = lo == null ? '' : String(lo); b.value = hi == null ? '' : String(hi);
-    a.dispatchEvent(new Event('change'));
-    var r = $('rg' + k); if (r) r.classList.toggle('on', !!(a.value || b.value || (k === 'Floor' && FLP.length)));
+    a.dispatchEvent(new Event('input')); a.dispatchEvent(new Event('change'));
+    if (o.rg) o.rg.classList.toggle('on', !!(a.value || b.value || (o.kind === 'Floor' && o.flp().length)));
   }
-  function fbClose() { if (!fbOpen) return; var o = FB[fbOpen] || FS[fbOpen]; if (o && o.pop) { o.pop.hidden = true; if (o.pop.parentNode !== o.btn.parentNode) o.btn.parentNode.appendChild(o.pop); } var d = $('fbDim'); if (d) d.hidden = true; var k = fbOpen; fbOpen = null; fbPaint(); if (o) o.btn.focus({ preventScroll: true }); }
-  function fbShow(k) {
-    if (fbOpen === k) return fbClose(); if (fbOpen) fbClose();
-    var o = FB[k]; fbOpen = k; if (innerWidth <= 760) document.body.appendChild(o.pop); o.pop.hidden = false; o.pop.classList.remove('r');   // 모바일: 아래에서 올라오는 창은 화면 맨 위에 (크게 보기 안에서도 가려지지 않게)
+  function fbClose() { if (!fbOpen) return; var o = FB[fbOpen] || FS[fbOpen]; if (o && o.pop) { o.pop.hidden = true; if (o.pop.parentNode !== o.btn.parentNode) o.btn.parentNode.appendChild(o.pop); } var d = $('fbDim'); if (d) d.hidden = true; fbOpen = null; fbPaint(); if (o) o.btn.focus({ preventScroll: true }); }
+  function fbShow(key) {
+    if (fbOpen === key) return fbClose(); if (fbOpen) fbClose();
+    var o = FB[key]; fbOpen = key; if (innerWidth <= 760) document.body.appendChild(o.pop); o.pop.hidden = false; o.pop.classList.remove('r');   // 모바일: 아래에서 올라오는 창은 화면 맨 위에 (크게 보기 안에서도 가려지지 않게)
     if (innerWidth > 760 && o.pop.getBoundingClientRect().right > innerWidth - 12) o.pop.classList.add('r');
     var d = $('fbDim'); if (d) d.hidden = innerWidth > 760;
     fbPaint();
   }
-  function fbInit() {
-    var tools = document.querySelector('.mapTools'), anchor = $('noSearch'); if (!tools || !anchor) return; tools.classList.add('fbOn'); fbSelInit(tools); var ni0 = $('noInput'); if (ni0 && innerWidth <= 760) ni0.placeholder = '매물번호 검색';
-    if (!$('fbDim')) { var dm = document.createElement('div'); dm.id = 'fbDim'; dm.className = 'fbDim'; dm.hidden = true; dm.addEventListener('click', fbClose); document.body.appendChild(dm); }
-    ['Area', 'Bld', 'Floor', 'Dep', 'Rent'].forEach(function (k) {
-      var rg = $('rg' + k); if (!rg || getComputedStyle(rg).display === 'none') return;
+  // 칩 한 세트 만들기: rows = [[키, 종류(Area·Bld·Floor·Dep·Rent), 원래 칸 id, 최소 input id, 최대 input id]]
+  function fbChips(tools, anchor, rows, ctx) {
+    rows.forEach(function (r) {
+      var key = r[0], k = r[1], rg = $(r[2]); if (!rg || getComputedStyle(rg).display === 'none') return;
       var name = (rg.querySelector('.rgL') || {}).textContent || k, unit = (rg.querySelector('.rgU') || {}).textContent || '', pre = fbPresets(k);
       rg.classList.add('fbHide');
       var w = document.createElement('div'); w.className = 'fbWrap';
@@ -3681,32 +3697,52 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       body += '<div class="fbI"><label><input type="text" inputmode="' + (k === 'Floor' ? 'text' : 'decimal') + '" data-s="Min" placeholder="최소" aria-label="' + esc(name) + ' 최소" autocomplete="off" maxlength="9"><i>' + esc(uLbl) + '</i></label><span>~</span><label><input type="text" inputmode="' + (k === 'Floor' ? 'text' : 'decimal') + '" data-s="Max" placeholder="최대" aria-label="' + esc(name) + ' 최대" autocomplete="off" maxlength="9"><i>' + esc(uLbl) + '</i></label></div>';
       pop.innerHTML = '<h4>' + esc(name) + '<button type="button" class="fbX" aria-label="닫기">×</button></h4>' + body + '<div class="fbF"><button type="button" class="rs">↺ ' + esc(name) + ' 초기화</button><button type="button" class="ok">적용</button></div>';
       w.appendChild(btn); w.appendChild(pop); tools.insertBefore(w, anchor);
-      FB[k] = { name: name, btn: btn, pop: pop, pre: pre };
-      btn.addEventListener('click', function () { fbShow(k); });
+      var o = FB[key] = { name: name, btn: btn, pop: pop, pre: pre, kind: k, rg: rg, min: r[3], max: r[4], flp: ctx.flp, flClear: ctx.flClear, count: ctx.count };
+      btn.addEventListener('click', function () { fbShow(key); });
       pop.addEventListener('click', function (e) {
         var t = e.target.closest('button'); if (!t) return;
         if (t.classList.contains('fbX') || t.classList.contains('ok')) return fbClose();
-        if (t.classList.contains('rs')) { if (k === 'Floor') FLP.length = 0; fbSet(k, null, null); if (k === 'Floor') { flPaint(); applyFilters(false); } return fbPaint(); }
-        if (t.hasAttribute('data-fp')) { var orig = rg.querySelector('.flP [data-fp="' + t.getAttribute('data-fp') + '"]'); if (orig) orig.click(); return fbPaint(); }
+        if (t.classList.contains('rs')) { if (k === 'Floor') o.flClear(); fbSet(key, null, null); return fbPaint(); }
+        if (t.hasAttribute('data-fp')) { var orig = rg.querySelector('.flP [data-fp="' + t.getAttribute('data-fp') + '"]'); if (orig) orig.click(); setTimeout(fbPaint, 60); return fbPaint(); }
         if (t.hasAttribute('data-i')) {
-          var i = +t.getAttribute('data-i'), P = pre, lo = rngNum($('map' + k + 'Min').value), hi = rngNum($('map' + k + 'Max').value);
-          if (i < 0) fbSet(k, null, null);
-          else if (i === P.length) fbSet(k, P[P.length - 1], null);   // 마지막 「+」: 그 이상
+          var i = +t.getAttribute('data-i'), P = pre, lo = rngNum($(o.min).value), hi = rngNum($(o.max).value);
+          if (i < 0) fbSet(key, null, null);
+          else if (i === P.length) fbSet(key, P[P.length - 1], null);   // 마지막 「+」: 그 이상
           else { var v = P[i];
-            if (lo == null && hi != null && hi !== v) fbSet(k, Math.min(v, hi), Math.max(v, hi));   // 두 번째 고르기 → 범위
-            else if (lo != null && hi == null && lo !== v && lo !== P[P.length - 1]) fbSet(k, Math.min(v, lo), Math.max(v, lo));
-            else fbSet(k, null, v);   // 처음 고르기 → 그 금액(면적)까지
+            if (lo == null && hi != null && hi !== v) fbSet(key, Math.min(v, hi), Math.max(v, hi));   // 두 번째 고르기 → 범위
+            else if (lo != null && hi == null && lo !== v && lo !== P[P.length - 1]) fbSet(key, Math.min(v, lo), Math.max(v, lo));
+            else fbSet(key, null, v);   // 처음 고르기 → 그 금액(면적)까지
           }
-          setTimeout(fbPaint, 60); return fbPaint();
+          setTimeout(fbPaint, 400); return fbPaint();
         }
       });
       pop.querySelectorAll('.fbI input').forEach(function (x) {
-        var orig = $('map' + k + x.getAttribute('data-s'));
+        var orig = $(x.getAttribute('data-s') === 'Min' ? o.min : o.max);
         x.addEventListener('input', function () { orig.value = x.value; orig.dispatchEvent(new Event('input')); });
         x.addEventListener('change', function () { orig.value = x.value; orig.dispatchEvent(new Event('change')); x.value = orig.value; fbPaint(); });
         x.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); x.dispatchEvent(new Event('change')); fbClose(); } });
       });
     });
+  }
+  function fbInit() {
+    if (!$('fbDim')) { var dm = document.createElement('div'); dm.id = 'fbDim'; dm.className = 'fbDim'; dm.hidden = true; dm.addEventListener('click', fbClose); document.body.appendChild(dm); }
+    // 매물 지도
+    var tools = document.querySelector('#map .mapTools'), anchor = $('noSearch');
+    if (tools && anchor) {
+      tools.classList.add('fbOn'); fbSelInit([['mapKind', '종류'], ['mapRegion', '지역']]); var ni0 = $('noInput'); if (ni0 && innerWidth <= 760) ni0.placeholder = '매물번호 검색';
+      fbChips(tools, anchor, ['Area', 'Bld', 'Floor', 'Dep', 'Rent'].map(function (k) { return [k, k, 'rg' + k, 'map' + k + 'Min', 'map' + k + 'Max']; }), {
+        flp: function () { return FLP; }, flClear: function () { FLP.length = 0; flPaint(); applyFilters(false); },
+        count: function () { var c = $('mapCount'); return c ? c.textContent : ''; } });
+    }
+    // 매물 리스트
+    var lt = document.querySelector('.alTools'), la = $('alReset');
+    if (lt && la) {
+      lt.classList.add('fbOn'); fbSelInit([['alKind', '종류'], ['alRegion', '지역']]);
+      la.classList.add('rstT'); if (!/조건 초기화/.test(la.textContent)) la.insertAdjacentHTML('beforeend', '조건 초기화'); la.removeAttribute('aria-label');
+      fbChips(lt, la, [['lA', 'Area', 'alRgA', 'alAMin', 'alAMax'], ['lF', 'Floor', 'alRgF', 'alFMin', 'alFMax'], ['lD', 'Dep', 'alRgD', 'alDMin', 'alDMax'], ['lR', 'Rent', 'alRgR', 'alRMin', 'alRMax']], {
+        flp: function () { return AL.flp; }, flClear: function () { AL.flp.length = 0; renderAllList(); },
+        count: function () { var c = $('alCnt'); return c ? String(c.textContent).replace(/[^\d]/g, '') : ''; } });
+    }
     document.addEventListener('mousedown', function (e) { if (fbOpen && innerWidth > 760 && !e.target.closest('.fbWrap') && !e.target.closest('.fbPop')) fbClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fbOpen) fbClose(); });
     var fbRz = 0; addEventListener('resize', function () { clearTimeout(fbRz); fbRz = setTimeout(fbFit, 150); });
@@ -4809,9 +4845,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function setPhoto(i) {
     svClose();
     var it = DT.it, ph = it.photos || []; DT.idx = i;
-    var img = DT.el.querySelector('.dtMainImg img'); if (img) img.src = photoUrl(ph[i], 1600);
+    // 큰 사진 바로 바꾸기: 미리 받아 둔 사진이면 즉시, 아니면 작은 사진을 먼저 보여 주고 큰 사진이 오면 바꿈
+    var img = DT.el.querySelector('.dtMainImg img'), url = photoUrl(ph[i], 1600);
+    if (img) { var pre = DT.pre && DT.pre[url];
+      if (pre && pre.complete && pre.naturalWidth) img.src = url;
+      else { var tb = DT.el.querySelector('.dtThumbs button[data-i="' + i + '"] img'); if (tb && tb.complete && tb.naturalWidth) img.src = tb.currentSrc || tb.src;
+        var im = new Image(); im.referrerPolicy = 'no-referrer'; im.onload = function () { if (DT.idx === i && DT.it === it) img.src = url; }; im.src = url; DT.pre = DT.pre || {}; DT.pre[url] = im; } }
     var n = DT.el.querySelector('.dtCount'); if (n) n.textContent = (i + 1) + ' / ' + ph.length;
-    DT.el.querySelectorAll('.dtThumbs button').forEach(function (b) { var on = +b.getAttribute('data-i') === i; b.classList.toggle('on', on); if (on) { var w = b.parentNode, l = b.offsetLeft - w.offsetLeft; if (l < w.scrollLeft || l + b.offsetWidth > w.scrollLeft + w.clientWidth) w.scrollTo({ left: l - (w.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } });
+    DT.el.querySelectorAll('.dtThumbs button').forEach(function (b) { var on = +b.getAttribute('data-i') === i; b.classList.toggle('on', on); if (on) { var w = b.parentNode, l = b.offsetLeft - w.offsetLeft; w.scrollTo({ left: l - (w.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } });   // 고른 사진을 가운데로 → 맨 끝 사진을 누르면 다음 사진들이 흘러나옴
   }
   function bindDetail(it) {
     var svb = DT.el && DT.el.querySelector('.dtSvBtn'); if (svb) svb.addEventListener('click', function (e) { e.stopPropagation(); svToggle(it); });
@@ -4827,6 +4868,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       mi.addEventListener('touchend', function (e) { if (sx == null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; stepPh(dx < 0 ? 1 : -1); setTimeout(function () { swiped = false; }, 400); } });
     }
     var th = el.querySelector('.dtThumbs'); if (th) th.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) setPhoto(+b.getAttribute('data-i')); });
+    // 큰 사진 미리 받기 (첫 화면이 뜬 뒤 차례로) → 작은 사진을 누르면 바로 바뀜
+    (function () { var ph = (it.photos || []).slice(0, 30), k = 1; DT.pre = {};
+      var next = function () { if (DT.it !== it || k >= ph.length) return; var u = photoUrl(ph[k++], 1600), im = new Image(); im.referrerPolicy = 'no-referrer'; DT.pre[u] = im; im.onload = im.onerror = function () { setTimeout(next, 60); }; im.src = u; };
+      setTimeout(next, 800); })();
     el.querySelectorAll('.dtTool').forEach(function (b) {
       b.addEventListener('click', function () {
         if (b.getAttribute('data-act') === 'ppt') { if (window.daumPpt) window.daumPpt(it, el, b); return; }
