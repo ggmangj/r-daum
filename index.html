@@ -2535,7 +2535,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var f = d.querySelector('form'); f.querySelector('a').onclick = function (e) { e.preventDefault(); d.remove(); };
     f.onsubmit = function (e) {
       e.preventDefault(); f.querySelector('.err').textContent = '로그인 중…';
-      call('login', { id: f.id.value, pw: f.pw.value }).then(function (j) {
+      var dv = ''; try { dv = localStorage.getItem('daum-dev') || ''; } catch (x) { }   // 등록 PC: 이 브라우저의 기기번호 (직원은 관리자가 허용한 PC에서만 로그인)
+      if (!/^[0-9a-f]{32}$/.test(dv)) { var ar = new Uint8Array(16); crypto.getRandomValues(ar); dv = Array.prototype.map.call(ar, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('daum-dev', dv); } catch (x) { } }
+      var ua = navigator.userAgent || '', inf = '홈페이지 · ' + (/Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : '기타') + ' · ' + (/Edg\//.test(ua) ? 'Edge' : /Whale/.test(ua) ? 'Whale' : /Chrome\//.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '브라우저') + ' · ' + screen.width + '×' + screen.height;
+      call('login', { id: f.id.value, pw: f.pw.value, dev: dv, info: inf }).then(function (j) {
         if (!j || !j.ok) { f.querySelector('.err').textContent = (j && j.error || '로그인 실패').replace(/^Error:\s*/, ''); return; }
         S = { tok: j.tok, exp: j.exp, me: j.me }; save(); location.hash = 'map'; location.reload();
       }).catch(function () { f.querySelector('.err').textContent = '서버에 연결하지 못했습니다'; });
