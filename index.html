@@ -209,6 +209,10 @@ body:not(.saleMode) #rgBld,.saleMode #mapKind,.saleMode label[for=mapKind]{displ
 .hsV{display:block;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid #8A6A35;box-sizing:border-box}.hsV.first{width:16px;height:16px;background:#BC975E;border-color:#fff;box-shadow:0 0 0 2px #8A6A35;cursor:pointer}
 .hsDrawT{margin-top:4px;font-size:13px;font-weight:700;color:#fff}
 .hsDrawB{display:flex;gap:6px;padding:10px 14px 12px}.hsDrawB button{flex:1;padding:7px 0;border-radius:8px;border:1px solid #D9D2C4;background:#fff;font:700 12.5px 'Noto Sans KR',sans-serif;color:#294652;cursor:pointer}.hsDrawB button.pri{background:#294652;border-color:#294652;color:#fff}.hsDrawB button:disabled{opacity:.45;cursor:default}
+
+/* 사진 저장 막기: 길게 눌러 저장(휴대폰) · 끌어서 저장 · 마우스 오른쪽 「이미지 저장」 (글자 복사는 그대로 됨) */
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
+.dtMainImg,.dtThumbs,.fmain,.dlFrame,.card .ph,.fth{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -6547,6 +6551,12 @@ var MANAGER_URL='https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6
 })();
 
 
+</script>
+<script>
+/* 사진 저장 막기: 사진 위에서 마우스 오른쪽 메뉴·끌기 막음 (글자·전화번호 복사는 그대로) */
+(function(){function isPh(t){return t&&(t.tagName==='IMG'||(t.closest&&t.closest('.dtMainImg,.fmain,.dlFrame,.fth,.ph,.simT,.mpopPh')));}
+document.addEventListener('contextmenu',function(e){if(isPh(e.target))e.preventDefault();},true);
+document.addEventListener('dragstart',function(e){if(isPh(e.target))e.preventDefault();},true);})();
 </script>
 </body>
 </html>
