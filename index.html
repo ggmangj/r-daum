@@ -4824,8 +4824,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   // 사진 워터마크: 가운데 흐린 로고 + 부동산다움, 아래 띠 (인쇄·PDF에도 함께 찍힘)
   function wmHtml() {
-    // 가운데 표시와 오른쪽 아래 글씨는 모두 사진 파일 안에 새겨져 있어 화면에는 따로 덧씌우지 않음
-    return '';
+    var lg = document.querySelector('.siteFoot .dmMark'), src = lg ? lg.getAttribute('src') : '';
+    // 가운데 표시는 사진 파일 안에 새겨져 있음 (다움 매물 리스트 「사진 워터마크 넣기」) → 화면에는 아래 띠만
+    return '<span class="wmBand" aria-hidden="true"><span><i class="wmMk"></i>부동산다움 · r-daum.com</span><em>02-555-1165</em></span>';
   }
   function lightbox(i) {
     var it = DT.it, ph = (it && it.photos) || []; if (!ph.length) return;
