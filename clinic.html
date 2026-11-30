@@ -793,6 +793,8 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 
 /* 층별 표: 임대 매물 층은 입체도와 같은 빨강 (병의원 층과 겹치면 초록 바탕 + 빨간 줄) */
 .flvR.ad{background:#FBEDEA;box-shadow:inset 3px 0 #B0452B}.flvR.ad.hs{background:#EEF7F4;box-shadow:inset 3px 0 #B0452B}
+
+.cdArQ{color:#B26A00;font-weight:700;cursor:help;white-space:nowrap}.cdArM{color:#294652;background:#EEF3F6;border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:700}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -928,11 +930,12 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   function kindGrp(k) { return /^의원$/.test(k) ? '의원' : /^치과의원$/.test(k) ? '치과의원' : /^한의원$/.test(k) ? '한의원' : /병원/.test(k) ? '병원급' : '기타'; }
   function bkey(a) { return String(a || '').split(',')[0].replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim(); }
   function flNum(f) { var m = /^(B)?(\d+)/.exec(String(f || '')); return m ? (m[1] ? -(+m[2]) : +m[2]) : 999; }
-  var H = [], X = [], B = {}, BL = [], O = [], UPD = '', DCNT = {}, SCNT = {}, NEWD = new Date(Date.now() - 183 * 864e5).toISOString().slice(0, 10);
+  var AR_MIN = 33, AR_TIP = '행안부 신고 면적이 너무 작아(10평 미만) 실제와 다를 수 있어 합계에서 뺐습니다. 실제 면적을 알면 시트 「병의원(심평원)」 맨 끝 「면적(직접 입력㎡)」 칸에 적어 주세요.', H = [], X = [], B = {}, BL = [], O = [], UPD = '', DCNT = {}, SCNT = {}, NEWD = new Date(Date.now() - 183 * 864e5).toISOString().slice(0, 10);
   function prep(cd) {
     var c = cd && cd.cols || [], ix = {}; c.forEach(function (n, i) { ix[n] = i; });
     H = (cd && cd.rows || []).map(function (r) {
-      var o = { nm: String(r[ix['이름']] || '').replace(/&amp;/g, '&'), kind: r[ix['종별']] || '', gu: r[ix['구']], dong: r[ix['동']], addr: r[ix['주소']], fl: r[ix['층']] || '', tel: r[ix['전화']], est: r[ix['개설일']], dr: r[ix['의사수']], lat: +r[ix.lat], lng: +r[ix.lng], url: r[ix['홈페이지']], gone: r[ix['빠진날']] || '', first: r[ix['처음확인']], bn: ix['건물명'] != null ? r[ix['건물명']] || '' : '', ar: ix['신고면적'] != null ? +r[ix['신고면적']] || 0 : 0, sbj: ix['진료과목'] != null ? String(r[ix['진료과목']] || '') : '' };
+      var o = { nm: String(r[ix['이름']] || '').replace(/&amp;/g, '&'), kind: r[ix['종별']] || '', gu: r[ix['구']], dong: r[ix['동']], addr: r[ix['주소']], fl: r[ix['층']] || '', tel: r[ix['전화']], est: r[ix['개설일']], dr: r[ix['의사수']], lat: +r[ix.lat], lng: +r[ix.lng], url: r[ix['홈페이지']], gone: r[ix['빠진날']] || '', first: r[ix['처음확인']], bn: ix['건물명'] != null ? r[ix['건물명']] || '' : '', ar: ix['신고면적'] != null ? +r[ix['신고면적']] || 0 : 0, arM: ix['면적출처'] != null && r[ix['면적출처']] === '직접', sbj: ix['진료과목'] != null ? String(r[ix['진료과목']] || '') : '' };
+      if (o.ar > 0 && o.ar < AR_MIN && !o.arM) { o.arQ = o.ar; o.ar = 0; }   /* 신고 면적이 너무 작으면(옛 인허가 자료 오류 등) 합계·도식에서 빼고 ⚠ 표시 */
       o.sl = o.sbj ? o.sbj.split(/\s*,\s*/).filter(Boolean) : []; o.dept = deptOf(o.nm, o.kind); if (o.sl.length && (o.dept === '기타 의원' || /병원/.test(o.dept))) o.dept = o.sl.length > 3 && /병원/.test(o.kind) ? o.dept : o.sl[0]; o.kg = kindGrp(o.kind); o.bk = bkey(o.addr); o.y = o.est ? +o.est.slice(0, 4) : 0; o.nw = !!(o.est && o.est >= NEWD); return o;
     }).filter(function (o) { return o.lat && o.lng; });
     UPD = cd && cd.updated || '';
@@ -1228,7 +1231,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
         return '<div class="cpFr"><b>' + esc(k) + '</b><div>' + fl[k].map(function (x) {
           if (x.t === 'o') { var it = x.it; return '<div class="cpH"><span class="cpTg ' + (it.cand ? 'c">가능 후보' : it.src === 'gs' ? 'o">공클 매물' : 'o">임대 매물') + '</span><strong>' + esc((it.area ? Math.round(it.area) + '평 · ' : '') + [it.depText, it.rentText].filter(Boolean).join(' / ')) + '</strong>' + (it.rc ? '<br><span>' + esc(it.rc) + '</span>' : '') + '<a class="lk" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 보기 ›</a></div>'; }
           if (x.t === 'x') { var c = x.o; return '<div class="cpH xx"><span class="cpTg xc">' + esc(c.st) + '</span><strong>' + esc(c.nm) + '</strong><br><span>' + esc([c.dept, c.st.slice(0, 2) + ' ' + c.cd.replace(/-/g, '.'), c.lic ? c.lic.slice(0, 7).replace('-', '.') + ' 개설' : '', c.ar ? '신고 ' + Math.round(c.ar) + '㎡' : ''].filter(Boolean).join(' · ')) + '</span>' + (c.sbj && c.sbj !== c.dept ? '<br><span class="cpSbj">진료과목 ' + esc(c.sbj) + '</span>' : '') + '</div>'; }
-          var o = x.o; return '<div class="cpH"><span class="cpTg ' + (o.gone ? 'g' : 'h') + '">' + (o.gone ? '빠짐' : '운영') + '</span><strong>' + esc(o.nm) + '</strong>' + (o.nw ? ' <em class="cpNw">신규</em>' : '') + '<br><span>' + esc([o.dept, o.est ? o.est.slice(0, 7).replace('-', '.') + ' 개설' : '', o.dr ? '의사 ' + o.dr : '', o.ar ? '신고 ' + Math.round(o.ar) + '㎡' : ''].filter(Boolean).join(' · ')) + '</span>' + (o.sbj && o.sbj !== o.dept ? '<br><span class="cpSbj">진료과목 ' + esc(o.sbj) + '</span>' : '') + (o.tel ? '<br><a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</div>';
+          var o = x.o; return '<div class="cpH"><span class="cpTg ' + (o.gone ? 'g' : 'h') + '">' + (o.gone ? '빠짐' : '운영') + '</span><strong>' + esc(o.nm) + '</strong>' + (o.nw ? ' <em class="cpNw">신규</em>' : '') + '<br><span>' + esc([o.dept, o.est ? o.est.slice(0, 7).replace('-', '.') + ' 개설' : '', o.dr ? '의사 ' + o.dr : '', o.ar ? (o.arM ? '면적 ' : '신고 ') + Math.round(o.ar) + '㎡' : o.arQ ? '신고 ' + Math.round(o.arQ) + '㎡ ⚠확인 필요' : ''].filter(Boolean).join(' · ')) + '</span>' + (o.sbj && o.sbj !== o.dept ? '<br><span class="cpSbj">진료과목 ' + esc(o.sbj) + '</span>' : '') + (o.tel ? '<br><a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</div>';
         }).join('') + '</div></div>';
       }).join('') + '</div>' + (b.lone ? '' : '<a class="cpGo" href="#b=' + encodeURIComponent(b.k) + '">건물 상세 보기 ›</a>');
     p.hidden = false; p.querySelector('.x').onclick = function () { p.hidden = true; SEL = null; draw(); };
@@ -1507,7 +1510,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     var L = b.h.concat(b.x || []).sort(function (x, y) { return (x.gone || x.closed ? 1 : 0) - (y.gone || y.closed ? 1 : 0) || Math.max.apply(null, flList(y.fl).concat([-99])) - Math.max.apply(null, flList(x.fl).concat([-99])); });
     if (!L.length) return '<div class="cdLoad">운영 중인 병의원이 없습니다</div>';
     return '<table class="cdT"><thead><tr><th>층</th><th>병의원</th><th>진료과</th><th>신고 면적</th><th>개설</th><th>의사</th><th>전화</th></tr></thead><tbody>' + L.map(function (o) {
-      return '<tr class="' + (o.gone || o.closed ? 'gone' : '') + '"><td>' + esc(o.fl || '-') + '</td><td><b>' + esc(o.nm) + '</b>' + (o.nw ? ' <em class="cpNw">신규</em>' : '') + (o.closed ? ' <span class="cpTg xc">' + esc(o.st + ' ' + o.cd.replace(/-/g, '.')) + '</span>' : '') + (o.gone ? ' <span class="cpTg g">목록에서 빠짐 ' + esc(o.gone) + '</span>' : '') + '</td><td>' + esc(o.dept) + (o.sbj && o.sbj !== o.dept ? '<small class="cdSbj">' + esc(o.sbj) + '</small>' : '') + '</td><td>' + (o.ar ? esc(Math.round(o.ar * 10) / 10 + '㎡ (' + Math.round(o.ar / 3.3058) + '평)') : '<span class="cdNa">-</span>') + '</td><td>' + esc((o.est || o.lic || '').slice(0, 7).replace('-', '.')) + '</td><td>' + (o.dr || '') + '</td><td>' + (o.tel ? '<a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</td></tr>';
+      return '<tr class="' + (o.gone || o.closed ? 'gone' : '') + '"><td>' + esc(o.fl || '-') + '</td><td><b>' + esc(o.nm) + '</b>' + (o.nw ? ' <em class="cpNw">신규</em>' : '') + (o.closed ? ' <span class="cpTg xc">' + esc(o.st + ' ' + o.cd.replace(/-/g, '.')) + '</span>' : '') + (o.gone ? ' <span class="cpTg g">목록에서 빠짐 ' + esc(o.gone) + '</span>' : '') + '</td><td>' + esc(o.dept) + (o.sbj && o.sbj !== o.dept ? '<small class="cdSbj">' + esc(o.sbj) + '</small>' : '') + '</td><td>' + (o.ar ? esc(Math.round(o.ar * 10) / 10 + '㎡ (' + Math.round(o.ar / 3.3058) + '평)') + (o.arM ? ' <small class="cdArM">직접 입력</small>' : '') : o.arQ ? '<span class="cdArQ" title="' + esc(AR_TIP) + '">⚠ ' + esc(Math.round(o.arQ * 10) / 10 + '㎡') + ' 확인 필요</span>' : '<span class="cdNa">-</span>') + '</td><td>' + esc((o.est || o.lic || '').slice(0, 7).replace('-', '.')) + '</td><td>' + (o.dr || '') + '</td><td>' + (o.tel ? '<a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>';
   }
   /* 주변 병의원 · 진료과별 경쟁: 반경(300·500m) 안 운영 수 · 6개월 안 신규 · 1년 안 폐업, 막대를 누르면 그 과 병의원 목록(가까운 순) */
