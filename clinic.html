@@ -801,6 +801,8 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cdStats{padding:6px 6px 18px;margin:-6px -6px -18px}
 @media (prefers-reduced-motion:reduce){.cdSt.o{transition:none}.cdSt.o:hover{transform:none}}
 .cdSt.o.ox{background:#F7F4FE;border-color:#CFC2F5}.cdSt.o.ox>span,.cdSt.o.ox>em{color:#5B3FA8}.cdSt.o.ox>span i{background:#5B3FA8}.cdSt.o.ox:hover{border-color:#5B3FA8}
+
+.cdRetry{margin-top:8px;border:1px solid #DDD5C8;background:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px 'Noto Sans KR',sans-serif;color:#294652;cursor:pointer}.cdRetry:hover{border-color:#294652}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1492,12 +1494,21 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
       '<div class="cdOffice"><b>부동산다움공인중개사사무소</b><span>서울 강남구 논현로175길 11 일상빌딩 1층 101호 · 압구정역 5번출구</span><a href="tel:025551165">02-555-1165</a><span>airbbb@naver.com · r-daum.com</span></div>';
     $('cdBack').onclick = function () { if (history.length > 1 && /#b=/.test(location.hash)) history.back(); else location.hash = ''; };
     NR.d = ''; NR.all = 0; near(b); pano(b); mini(b); flv(b, null);
+    loadReg(b);
+  }
+  /* 건축물대장: 못 받으면 이유 + 「다시 불러오기」 (층별 현황은 병의원·매물 층 목록으로 대신) */
+  function loadReg(b) {
+    $('cdReg').innerHTML = '<h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div>';
+    var fail = function (t) { $('cdReg').innerHTML = '<h4>건축물대장</h4><div class="cdLoad">' + esc(t) + '</div><button type="button" class="cdRetry">↻ 다시 불러오기</button>'; $('cdReg').querySelector('.cdRetry').onclick = function () { loadReg(b); }; flv(b, null, true); };
     findJb(b).then(function (jb) { return call('cbld', { addr: b.addr, jb: jb }); }).then(function (j) {
       if (DET.k !== b.k) return;
       if (!j || !j.ok) throw new Error(j && j.error || '조회 실패');
       if (j.jibun) $('cdSub').textContent = b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + j.jibun.replace(/^[가-힣]+구\s*/, '');
-      regCard(j.b); flv(b, j.b && j.b.reg);
-    }).catch(function (e) { if (e.message === 'LOGIN' || DET.k !== b.k) return; $('cdReg').innerHTML = '<h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오지 못했습니다 (' + esc(e.message) + ')</div>'; flv(b, null, true); });
+      if (j.b && j.b.reg) { regCard(j.b); flv(b, j.b.reg); return; }
+      if (j.err) { fail('건축물대장을 불러오지 못했습니다 — 공공데이터포털 응답 지연일 수 있습니다. 잠시 뒤 다시 불러와 주세요. (' + j.err.slice(0, 60) + ')'); return; }
+      if (!j.jibun) { fail('이 건물의 지번을 찾지 못했습니다'); return; }
+      fail(j.jibun.replace(/^[가-힣]+구\s*/, '') + ' — 건축물대장에 등록된 건물이 없는 지번입니다 (여러 필지 건물이면 다른 필지에 등록됐을 수 있습니다)');
+    }).catch(function (e) { if (e.message === 'LOGIN' || DET.k !== b.k) return; fail('건축물대장을 불러오지 못했습니다 (' + e.message + ')'); });
   }
   /* 지번 찾기: 네이버 지도 주소검색(도로명 → 지번), 안 되면 좌표로 역검색 */
   function jbOf(t) { var m = /([가-힣]+구)\s+([가-힣0-9]+(?:동|가|로))\s+(산\s*)?(\d+(?:-\d+)?)/.exec(String(t || '')); return m ? m[1] + ' ' + m[2] + ' ' + (m[3] ? '산' : '') + m[4] : ''; }
