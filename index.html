@@ -2180,7 +2180,7 @@ body:not(.mapFull) .mapTools:not(.alTools)>.noSearch input{width:100%!important;
    일반 방문자에게는 아무 것도 바뀌지 않습니다. 연락처·중개사메모는 내려오지 않습니다. */
 window.MGR = (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6h_NpdV31gaOiP1zNCLn1fKrRsi12m-wi9d6wU8Sbw6dn9Q/exec', KEY = 'daumMgr';
-  var S = null, hp = null, READY = false, HIDROWS = [], ERR = '', EXTRA = [], JB = {}, BN = {}, PM = {}, HID = {}, FAV = {}, SHOW = { o: 1, h: 1, g: 1 }, CUST = null, HIST = [], SENT = {}, CUSTS = null;
+  var S = null, hp = null, READY = false, HIDROWS = [], ERR = '', EXTRA = [], JB = {}, BN = {}, PM = {}, RCG = {}, HID = {}, FAV = {}, SHOW = { o: 1, h: 1, g: 1 }, CUST = null, HIST = [], SENT = {}, CUSTS = null;
   var LBL = { o: '우리 매물', h: '우리 비공개', g: '공클' };
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
   try { var sv = JSON.parse(localStorage.getItem(KEY + '.show') || 'null'); if (sv) SHOW = sv; } catch (e) { }
@@ -2205,7 +2205,7 @@ window.MGR = (function () {
   function src(it) { if (it.unv) return 'g'; if (it.sale) return it.src === 'gc' ? 'g' : (it.priv && /비공개/.test(it.orig || '') ? 'h' : 'o'); return it.priv && /비공개/.test(it.orig || '') ? 'h' : 'o'; }   // 임대: 매물장 「출처」가 비공개인 매물만 보라
   function pass(it) { return !on() || SHOW[src(it)] !== 0; }
   function isFav(id) { return !!FAV[id]; }
-  function applyJB(it) { if (BN[it.id] && !it.bn) it.bn = BN[it.id]; if (JB[it.id] && !it.jb) it.jb = JB[it.id]; if (PM[it.id] && !it.pm) it.pm = PM[it.id]; if (HID[it.id]) it.hid = 1; }
+  function applyJB(it) { if (BN[it.id] && !it.bn) it.bn = BN[it.id]; if (JB[it.id] && !it.jb) it.jb = JB[it.id]; if (PM[it.id] && !it.pm) it.pm = PM[it.id]; if (HID[it.id]) it.hid = 1; if (RCG[it.id]) it.rcg = 1; }
   function extend(items) { setTimeout(barCounts, 0); if (!READY) { items.forEach(applyJB); return items; } var ids = {}; items.forEach(function (x) { ids[x.id] = 1; applyJB(x); }); return items.concat(EXTRA.filter(function (x) { return !ids[x.id]; })); }
   function decorate(add) { add.forEach(applyJB); setTimeout(barCounts, 0); }
   function gs(d) { if (!HIDROWS.length || !d || !d.rows) return d; var ids = {}; d.rows.forEach(function (r) { ids[r[0]] = 1; }); return { rows: d.rows.concat(HIDROWS.filter(function (r) { return !ids[r[0]]; })) }; }   // 공개 공클 + 노출 안 한 공클
@@ -2567,7 +2567,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     try { cached = JSON.parse(localStorage.getItem(CK) || 'null'); if (cached && Date.now() - cached.t > 864e5) cached = null; } catch (e) { cached = null; }
     var apply = function (o, fresh) {
       EXTRA = (o.extra || []).map(function (x) { return h.SM ? (function () { var it = h.saleItem(x); it.priv = 1; it.jb = x.jb; it.bn = x.bn || ''; it.orig = x.orig || ''; return it; })() : x; });
-      JB = o.jb || {}; BN = o.bn || {}; PM = o.pm || {}; HIDROWS = o.hid || []; HID = {}; HIDROWS.forEach(function (r) { HID[r[0]] = 1; });
+      JB = o.jb || {}; BN = o.bn || {}; PM = o.pm || {}; RCG = o.rcg || {}; HIDROWS = o.hid || []; HID = {}; HIDROWS.forEach(function (r) { HID[r[0]] = 1; });
       READY = true;
       if (hp.items().length) { hp.items().forEach(applyJB); hp.load(hp.items(), true, new Date().toISOString(), true); if (HIDROWS.length) hp.mergeGs({ rows: HIDROWS }, true); }
       barCounts(); status('');
@@ -2591,9 +2591,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!a.jb) throw new Error('홈페이지 연동 스크립트가 아직 새 버전으로 배포되지 않았습니다 (배포 관리 → 새 버전)');
       var jb = {}; Object.keys(a.jb).forEach(function (k) { jb[k] = a.jb[k]; }); var bn = {}; Object.keys(a.bn || {}).forEach(function (k) { bn[k] = a.bn[k]; }); a.items.forEach(function (x) { if (x.jb) jb[x.id] = x.jb; if (x.bn) bn[x.id] = x.bn; });
       var hid = [], pm = {}; Object.keys(a.pm || {}).forEach(function (k) { pm[k] = a.pm[k]; }); a.items.forEach(function (x) { if (x.pm) pm[x.id] = x.pm; });   // 실제 권리금 (매니저 모드만)
-      if (g && g.rows) g.rows.forEach(function (x) { if (x[21]) jb[x[0]] = x[21]; if (x[22]) hid.push(x); if (x[24]) pm[x[0]] = x[24]; });
+      var rcg = {}; if (g && g.rows) g.rows.forEach(function (x) { if (x[21]) jb[x[0]] = x[21]; if (x[22]) hid.push(x); if (x[24]) pm[x[0]] = x[24]; if (x[25]) rcg[x[0]] = 1; });
       else if (cached) { hid = cached.hid || []; Object.keys(cached.pm || {}).forEach(function (k) { if (!pm[k]) pm[k] = cached.pm[k]; }); }
-      var o = { extra: a.items, jb: jb, bn: bn, hid: hid, pm: pm }; save(o); apply(o, true);
+      var o = { extra: a.items, jb: jb, bn: bn, hid: hid, pm: pm, rcg: (g && g.rows) ? rcg : (cached && cached.rcg) || {} }; save(o); apply(o, true);
       if (!cached) toast('매니저 모드 — 비공개 ' + a.items.filter(function (x) { return /비공개/.test(x.orig || ''); }).length + '건 · 광고 안 함 ' + a.items.filter(function (x) { return !/비공개/.test(x.orig || ''); }).length + '건');
       if (!(g && g.rows)) status('공클 전체 목록을 받지 못함 (공개 공클만 표시)' + (g && g.error ? ': ' + g.error : ''));
     }).catch(fail);
@@ -3375,6 +3375,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   /* ---------- 목록 (지도에 보이는 매물만) ---------- */
   // 병의원: 키워드(종류)뿐 아니라 건축물대장에서 이 매물 층의 용도가 의원·병원·치과 등이면 포함
   function regClinic(it) {
+    if (it && it.rcg) return true;
     var fl = it && it.reg && it.reg.fl; if (!fl || !fl.length || !it.floor) return false;
     try { return fl.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], it.rf || it.floor); }); } catch (e) { return false; }
   }
@@ -3892,7 +3893,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var add = d.rows.filter(function (r) { return !have[r[0]]; }).map(function (r) {
         return { id: r[0], unv: 1, cats: String(r[1] || '').split(',').filter(Boolean), catLabel: r[2], title: r[3], point: '', gu: r[4], dong: r[5], building: '', floor: r[6], area: r[7],
           dep: r[8], rent: r[9], depText: r[10], rentText: r[11], mgmt: r[12], premium: r[13], parking: r[14], elev: r[15], totalFloor: r[16], approval: r[17], date: r[18],
-          direction: '', moveIn: '', toilet: '', station: '', usage: '', structure: '', totArea: 0, parkTotal: '', bldElev: 0, bldSrc: 0, reg: null, photos: [], lat: r[19], lng: r[20], ho: r.length >= 24 ? r[23] || '' : r.length === 22 ? r[21] || '' : '' };
+          direction: '', moveIn: '', toilet: '', station: '', usage: '', structure: '', totArea: 0, parkTotal: '', bldElev: 0, bldSrc: 0, reg: null, photos: [], lat: r[19], lng: r[20], ho: r.length >= 24 ? r[23] || '' : r.length === 22 ? r[21] || '' : '', rcg: r.length >= 26 ? +r[25] || 0 : 0 };   /* rcg: 매니저 — 공클 층이 대장상 의원 용도 */
       });
       if (window.MGR && MGR.on()) MGR.decorate(add, d);
       if (!add.length) return;
