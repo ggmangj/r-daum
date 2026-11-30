@@ -809,6 +809,17 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cpTagR{background:#C0392B}.cpTagP{background:#6A4BB0}
 .cpPin.o{background:#C0392B}.cpPin.o:after{border-top-color:#C0392B}
 .dot.o{background:#C0392B}.cpK.o{background:#C0392B}.cpTg.o{background:#FBEDEA;color:#B0452B}
+
+/* 나눈 핀 (실거래가 핀 모양): 왼쪽 진료과 · 오른쪽 꼬리표 */
+.cpPin.cpSplit{display:flex;align-items:stretch;padding:0;background:none!important;border-radius:9px;overflow:visible}
+.cpPin.cpSplit>i,.cpPin.cpSplit>b{font-style:normal;display:flex;align-items:center;padding:4px 8px;border:1.5px solid #fff;line-height:1.2}
+.cpPin.cpSplit>i{border-radius:8px 0 0 8px;border-right:0;font-weight:700}
+.cpPin.cpSplit>b{border-left:0;font-weight:800}
+.cpPin.cpSplit>b:last-child{border-radius:0 8px 8px 0}
+.cpPin.cpSplit>b+b{border-left:1px solid rgba(255,255,255,.55)}
+.cpPin.cpSplit.h>i{background:#2F7D6B}.cpPin.cpSplit.o>i{background:#C0392B}.cpPin.cpSplit.xc>i{background:#8C9096}
+.cpPin.cpSplit>b.r{background:#C0392B}.cpPin.cpSplit>b.p{background:#6A4BB0}.cpPin.cpSplit>b.g{background:#8C9096}
+.cpPin.cpSplit.h:after{border-top-color:#2F7D6B}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1161,9 +1172,18 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     });
     list(inb);
   }
+  /* 핀: 실거래가 핀처럼 칸을 나눠 표시 — [진료과] [병원매물|병원외] [폐업 n] */
+  function pinHtml(b, cls) {
+    var seg = [];
+    if (b.vh.length && b.vo.length) seg.push(['r', '병원매물']); else if (b.vh.length && F.o && exOf(b).length) seg.push(['p', '병원외']);
+    if ((b.vh.length || b.vo.length) && b.vx.length) seg.push(['g', '폐업 ' + b.vx.length]);
+    var sel = SEL === b.k ? ' sel' : '';
+    if (!seg.length) return '<div class="cpPin ' + cls + sel + '">' + esc(pinLabel(b)) + '</div>';
+    return '<div class="cpPin cpSplit ' + cls + sel + '"><i>' + esc(pinLabel(b)) + '</i>' + seg.map(function (x) { return '<b class="' + x[0] + '">' + esc(x[1]) + '</b>'; }).join('') + '</div>';
+  }
   function addPin(b) {
     var cls = b.vh.length ? 'h' : !b.vo.length ? 'xc' : b.vo.every(function (x) { return x.cand; }) ? 'c' : 'o', mk = new naver.maps.Marker({ map: M, position: new naver.maps.LatLng(b.lat, b.lng), zIndex: SEL === b.k ? 200 : (cls === 'o' ? 120 : 100),
-      icon: { content: '<div class="cpPin ' + cls + (SEL === b.k ? ' sel' : '') + '">' + esc(pinLabel(b)) + (b.vh.length && b.vo.length ? ' <span class="cpTagR">병원매물</span>' : b.vh.length && F.o && exOf(b).length ? ' <span class="cpTagP">병원외</span>' : '') + ((b.vh.length || b.vo.length) && b.vx.length ? ' <span class="cpXs">폐업 ' + b.vx.length + '</span>' : '') + '</div>', anchor: new naver.maps.Point(0, 0) } });
+      icon: { content: pinHtml(b, cls), anchor: new naver.maps.Point(0, 0) } });
     naver.maps.Event.addListener(mk, 'click', function () { open(b); });
     MK.push(mk);
   }
