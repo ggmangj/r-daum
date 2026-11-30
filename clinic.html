@@ -985,12 +985,12 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
       it.rc = ''; it.ox = 0;
       if (!clinic) {   /* 병의원 매물 = 키워드 병의원 + 건축물대장상 그 층이 의원 용도인 임대매물 (홈페이지 임대 「병의원」 분류와 같은 기준) */
         var fl = String(it.rf || it.floor || ''), fls = it.reg && it.reg.fl || [];
-        if (!it.rcg && !(fl && fls.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], fl); }))) { if (best) { it.ox = 1; best.oo.push(it); } return; }   /* 병의원 외 임대 매물: 병의원 건물에 붙여 두고 상세에서만 (신고 면적 합계 150㎡ 이하일 때) */
+        if (!it.rcg && !(fl && fls.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], fl); }))) { if (best) { it.ox = 1; (best.oo = best.oo || []).push(it); } return; }   /* 병의원 외 임대 매물: 병의원 건물에 붙여 두고 상세에서만 (신고 면적 합계 150㎡ 이하일 때) */
         it.rc = '대장상 의원 용도';
       }
       if (!best) {   /* 병의원이 없는 건물의 매물 → 매물 건물로 만들어 건물 상세를 볼 수 있게 (같은 자리 매물은 한 건물로) */
         var gu = it.gu || '강남구', jb = String(it.jb || '').trim(), k = 'm:' + gu + ' ' + it.dong + ' ' + (jb || it.id);
-        if (B[k]) best = B[k]; else best = B[k] = { k: k, addr: gu + ' ' + it.dong + (jb ? ' ' + jb : ''), dong: it.dong, gu: gu, lat: it.lat, lng: it.lng, h: [], o: [], x: [], bn: it.bn || '', bc: {}, lo: 1, jb0: jb ? gu + ' ' + it.dong + ' ' + jb : '', sa: 0, saN: 0, lv: 0 };
+        if (B[k]) best = B[k]; else best = B[k] = { k: k, addr: gu + ' ' + it.dong + (jb ? ' ' + jb : ''), dong: it.dong, gu: gu, lat: it.lat, lng: it.lng, h: [], o: [], oo: [], x: [], bn: it.bn || '', bc: {}, lo: 1, jb0: jb ? gu + ' ' + it.dong + ' ' + jb : '', sa: 0, saN: 0, lv: 0 };
         if (BL.indexOf(best) < 0) { BL.push(best); var gk2 = gk(best.lat, best.lng); (GRID[gk2] = GRID[gk2] || []).push(best); } it.b = best;
       }
       O.push(it); if (best) best.o.push(it);
