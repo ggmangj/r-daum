@@ -775,7 +775,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
       o.dept = deptOf(o.nm, o.kind); o.kg = kindGrp(o.kind); o.bk = bkey(o.addr); o.y = o.est ? +o.est.slice(0, 4) : 0; return o;
     }).filter(function (o) { return o.lat && o.lng; });
     UPD = cd && cd.updated || '';
-    B = {}; H.forEach(function (o) { var b = B[o.bk] || (B[o.bk] = { k: o.bk, addr: o.bk, dong: o.dong, gu: o.gu, lat: o.lat, lng: o.lng, h: [], o: [], bn: '' }); b.h.push(o); o.b = b; if (!b.bn && o.bn) b.bn = o.bn; });
+    B = {}; H.forEach(function (o) { var b = B[o.bk] || (B[o.bk] = { k: o.bk, addr: o.bk, dong: o.dong, gu: o.gu, lat: o.lat, lng: o.lng, h: [], o: [], bn: '', bc: {} }); b.h.push(o); o.b = b; if (o.bn) { var bk2 = o.bn.replace(/\s*[A-Za-z가-힣]동$/, ''); b.bc[bk2] = (b.bc[bk2] || 0) + 1; if (!b.bn || b.bc[bk2] > b.bc[b.bn]) b.bn = bk2; } });
     BL = Object.keys(B).map(function (k) { return B[k]; });
     DCNT = {}; H.forEach(function (o) { if (!o.gone) DCNT[o.dept] = (DCNT[o.dept] || 0) + 1; });
     O = ((rent && rent.items) || []).filter(function (it) { return it.lat && it.lng && (it.cats || []).indexOf('clinic') >= 0; });
@@ -920,7 +920,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
       for (var k = a; k <= z && out.length < 80; k++) if (k !== 0) out.push(k);
     }); return out;
   }
-  function regNo(nm) { nm = String(nm || '').replace(/\s+/g, ''); var m = /(\d+)/.exec(nm); if (!m) return null; return /지하|지/.test(nm) ? -(+m[1]) : /옥탑|옥상|PH/i.test(nm) ? 1000 + (+m[1]) : +m[1]; }
+  function regNo(nm) { nm = String(nm || '').replace(/\s+/g, ''); var m = /(\d+)/.exec(nm); if (!m) return null; return /지하|지/.test(nm) ? -(+m[1]) : /옥탑|옥상|PH/i.test(nm) ? 1000 + (+m[1]) : +m[1] + (/중층|메자닌/.test(nm) ? 0.5 : 0); }
   function pyeong(m2) { return Math.round(m2 / 3.3058 * 10) / 10; }
   var DET = { k: '', d: null };
   function showMap() { document.body.classList.remove('cpDetOn'); $('cpDet').innerHTML = ''; DET.k = ''; if (M) { try { M.refresh(true); } catch (e) { } naver.maps.Event.trigger(M, 'resize'); setTimeout(draw, 60); } }
