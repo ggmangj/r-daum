@@ -5147,15 +5147,15 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var here = rows.map(function (r, i) { return r.here ? i : -1; }).filter(function (i) { return i >= 0; });
     var rh = here.length ? part(+it.area, here.map(function (i) { return rows[i]; })) : 1;
     if (here.length && rh < 0.95) here.forEach(function (i) { used[i] = pw(rows[i], rh); });
-    var addPill = function (yy, cy) { return '<rect x="' + lx + '" y="' + (cy - 10) + '" width="62" height="20" rx="10" fill="#E0A82E"/><text x="' + (lx + 31) + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">추가임대' + '</text>'; };
+    var addPill = function (yy, cy, tx) { return '<rect x="' + lx + '" y="' + (cy - 10) + '" width="62" height="20" rx="10" fill="#E0A82E"/><text x="' + (lx + 31) + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (tx || '추가임대') + '</text>'; };
     rows.forEach(function (r, i) {
       if (!r.adds || !r.adds.length) return; var yy = y(i) + 3, cy = yy + (RH - 6) / 2, two = r.here && here.length === 1;
       r.adds.forEach(function (o, k) {
         var ttl = '추가임대 · ' + (o.floor || '') + (o.area ? ' ' + Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
-        var ra = part(+o.area, [r]), full = ra >= 0.95 && !used[i];
-        s += '<a href="#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title>' + (full ? '<rect x="' + (X0 - 3) + '" y="' + (yy - DY - 3) + '" width="' + (wOf(r) + DX + 6) + '" height="' + (RH - 6 + DY + 6) + '" fill="#E0A82E" fill-opacity=".08" stroke="#E0A82E" stroke-width="2" stroke-dasharray="6 4" rx="3"/>' : partBox(i, Math.min(ra, 0.9), '#E0A82E', o.area, used[i] || 0)) +
-          (k ? '' : addPill(yy, two ? cy + 11 : cy)) + '</a>';
-        if (!full) used[i] = (used[i] || 0) + pw(r, Math.min(ra, 0.9));
+        var ra = part(+o.area, [r]), own = !o.unv && o.src !== 'gs', full = ra >= 0.95 && (own || !used[i]), ov = own && !full && !k && (used[i] || r.here) && o.area > 0;   /* 겹치면 평수는 오른쪽 알약에 */   // 우리 매물은 같은 층 다른 매물과 겹쳐도 제 크기로 (왼쪽부터) · 공클은 남은 자리에
+        s += '<a href="#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title>' + (full ? '<rect x="' + (X0 - 3) + '" y="' + (yy - DY - 3) + '" width="' + (wOf(r) + DX + 6) + '" height="' + (RH - 6 + DY + 6) + '" fill="#E0A82E" fill-opacity=".08" stroke="#E0A82E" stroke-width="2" stroke-dasharray="6 4" rx="3"/>' : partBox(i, Math.min(ra, 0.9), '#E0A82E', ov ? 0 : o.area, own ? wOf(r) * (1 - Math.min(ra, 0.9)) : used[i] || 0)) +
+          (k ? '' : addPill(yy, two ? cy + 11 : cy, ov ? '추가 ' + Math.round(o.area) + '평' : '')) + '</a>';
+        if (!full && !own) used[i] = (used[i] || 0) + pw(r, Math.min(ra, 0.9));
       });
     });
     if (here.length) {
@@ -5303,7 +5303,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           else if (!hit) { ow = Math.max(10, Math.min(r.w, r.w * m2o / r.tot)); }
         }
         var taken = occ[r.name] || [];
-        if (taken.some(function (q) { return ox < q[1] && ox + ow > q[0]; })) { var st = Math.max.apply(null, taken.map(function (q) { return q[1]; })) + E; ox = Math.min(st, X0 + r.w - 10); ow = Math.max(10, Math.min(ow, X0 + r.w - ox)); }
+        if (o.unv && taken.some(function (q) { return ox < q[1] && ox + ow > q[0]; })) {   /* 공클만 빈자리로 옮김 · 우리 매물은 겹쳐도 제자리 */ var st = Math.max.apply(null, taken.map(function (q) { return q[1]; })) + E; ox = Math.min(st, X0 + r.w - 10); ow = Math.max(10, Math.min(ow, X0 + r.w - ox)); }
         (occ[r.name] = taken).push([ox - E, ox + ow + E]);
         var dy = 'M' + (ox - E + 1) + ' ' + (r.y - E + 1) + ' H' + (ox + ow + E - 1) + ' V' + (r.y + FH + E - 1) + ' H' + (ox - E + 1) + ' Z';
         var href = '#item/' + encodeURIComponent(o.id), ttl = '추가임대 · ' + (o.floor || '') + ' ' + (o.area ? Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
