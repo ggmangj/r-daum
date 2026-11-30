@@ -696,6 +696,13 @@ html:not(.isMgr) .nvClinic{display:none!important}
 .cpTg.c{background:#EDE7FB;color:#5B3FA8}.cdCnt.c{margin-left:0;background:#EDE7FB;color:#5B3FA8}
 .cdL.c{border-color:#CFC2F5;background:#F7F4FE}.cdL.c span{color:#5B3FA8}.cdL.c i{color:#5B3FA8}.cdL u{text-decoration:none;font-size:11.5px;font-weight:700;color:#5B3FA8;margin-bottom:2px}
 .cdCandNote{margin:-4px 0 10px;font-size:12px;color:#6B5E8E;line-height:1.6;background:#F7F4FE;border-radius:8px;padding:8px 10px}
+
+/* 상세 배치: 왼쪽 1/4 · 오른쪽 3/4 */
+.cdRow{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,3fr);gap:16px;margin-top:16px;align-items:stretch}.cdRow:first-of-type{margin-top:0}
+.cdRow>.cdCard{margin-top:0;min-width:0}
+.cdRow .cdMini{height:auto;min-height:460px}
+.cdRow .cdKv{grid-template-columns:1fr}
+@media (max-width:900px){.cdRow{grid-template-columns:1fr}.cdRow .cdMini{min-height:220px;order:2}.cdRow .cdPano{order:1}}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1223,9 +1230,9 @@ html:not(.isMgr) .nvClinic{display:none!important}
     var el = $('cpDet'), live = b.h.filter(function (o) { return !o.gone; });
     el.innerHTML = '<div class="cdTop"><button type="button" class="cdBack" id="cdBack">‹ 목록</button><div><h2>' + esc(b.bn || b.addr.replace(/^서울(특별시)?\s*/, '')) + '</h2><div class="cdSub" id="cdSub">' + esc(b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + (b.dong || '')) + '</div></div>' +
       '<div class="cdCnt"><b>' + live.length + '</b><span>운영 병의원</span></div>' + (b.o.filter(function (x) { return !x.cand; }).length ? '<div class="cdCnt o"><b>' + b.o.filter(function (x) { return !x.cand; }).length + '</b><span>우리 매물</span></div>' : '') + (b.o.filter(function (x) { return x.cand; }).length ? '<div class="cdCnt c"><b>' + b.o.filter(function (x) { return x.cand; }).length + '</b><span>가능 후보</span></div>' : '') + '</div>' +
-      '<div class="cdGrid"><div class="cdPano" id="cdPano"><div class="cdPh">거리뷰를 불러오는 중…</div></div><div class="cdSide"><div class="cdMini" id="cdMini"></div><div class="cdCard" id="cdReg"><h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div></div></div></div>' +
-      '<div class="cdCard cdFlv"><h4>층별 현황 <small>건축물대장 층별 용도 · 운영 병의원 · 우리 매물</small></h4><div id="cdFlv"><div class="cdLoad">불러오는 중…</div></div></div>' +
-      '<div class="cdTwo"><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳</small></h4>' + hosTable(b) + '</div><div class="cdCard"><h4>주변 300m 병의원 <small>진료과별</small></h4><div id="cdNear"></div></div></div>' +
+      '<div class="cdRow"><div class="cdMini" id="cdMini"></div><div class="cdPano" id="cdPano"><div class="cdPh">거리뷰를 불러오는 중…</div></div></div>' +
+      '<div class="cdRow"><div class="cdCard" id="cdReg"><h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div></div><div class="cdCard cdFlv"><h4>층별 현황 <small>건축물대장 층별 용도 · 운영 병의원 · 우리 매물</small></h4><div id="cdFlv"><div class="cdLoad">불러오는 중…</div></div></div></div>' +
+      '<div class="cdRow"><div class="cdCard"><h4>주변 300m 병의원 <small>진료과별</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳</small></h4>' + hosTable(b) + '</div></div>' +
       (b.o.length ? '<div class="cdCard"><h4>이 건물 우리 매물</h4>' + (b.o.some(function (x) { return x.cand; }) ? '<p class="cdCandNote">가능 후보 기준: ① 건축물대장상 그 층이 의원 용도 ② 같은 건물에 병의원이 운영 중이고, 그 건물에서 의원 용도로 쓰는 면적 합계가 150㎡ 이하. 같은 근린생활시설군이면 표시변경(기재내용 변경) 대상이며, 장애인 편의시설·용도변경 여부는 구청 건축과에 최종 확인이 필요합니다.</p>' : '') + '<div class="cdLs">' + b.o.map(function (it) { return '<a class="cdL' + (it.cand ? ' c' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">' + (it.cand ? '<u>병의원 가능 후보 · ' + esc(it.cand.join(' · ')) + '</u>' : '') + '<b>' + esc((it.floor || '') + (it.area ? ' · 전용 ' + Math.round(it.area) + '평' : '')) + '</b><span>' + esc([it.depText, it.rentText].filter(Boolean).join(' / ') + (it.mgmt ? ' · 관리비 ' + it.mgmt : '')) + '</span><em>' + esc(it.title || '') + '</em><i>매물 상세 보기 ›</i></a>'; }).join('') + '</div></div>' : '') +
       '<div class="cdOffice"><b>부동산다움공인중개사사무소</b><span>서울 강남구 논현로175길 11 일상빌딩 1층 101호 · 압구정역 5번출구</span><a href="tel:025551165">02-555-1165</a><span>airbbb@naver.com · r-daum.com</span></div>';
     $('cdBack').onclick = function () { if (history.length > 1 && /#b=/.test(location.hash)) history.back(); else location.hash = ''; };
