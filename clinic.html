@@ -790,6 +790,9 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cpQmk i{width:14px;height:14px;margin-top:-3px;border-radius:50%;background:#C0392B;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
 
 .cpMapWrap{isolation:isolate}
+
+/* 층별 표: 임대 매물 층은 입체도와 같은 빨강 (병의원 층과 겹치면 초록 바탕 + 빨간 줄) */
+.flvR.ad{background:#FBEDEA;box-shadow:inset 3px 0 #B0452B}.flvR.ad.hs{background:#EEF7F4;box-shadow:inset 3px 0 #B0452B}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1439,7 +1442,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     var m2t = function (v) { return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     var tbl = rows.map(function (r, i) {
       var use = r.segs.slice().sort(function (p, q) { return q.area - p.area; }).map(function (x) { return regUse(x.full); }).filter(function (v, k, l) { return v && l.indexOf(v) === k; }).join(' · ') || '-', full = r.segs.map(function (x) { return x.full + ' ' + m2t(x.area) + '㎡'; }).join(' / ');
-      return '<div class="flvR' + (r.here ? ' me' : '') + (r.add ? ' ad' : '') + (r.hos.length ? ' hs' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b><span>' + (r.hos.length ? '<u class="flU">' + esc(use) + '</u>' : esc(use)) + (r.hos.length ? '<i class="flHos">' + esc(r.hos.map(function (o) { return o.nm; }).slice(0, 2).join(' · ') + (r.hos.length > 2 ? ' 외 ' + (r.hos.length - 2) : '')) + '</i>' : '') + '</span><em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
+      return '<div class="flvR' + (r.here ? ' me' : '') + (r.add || multi.some(function (x) { return isHereFloor(r.name, x.rf || x.floor); }) ? ' ad' : '') + (r.hos.length ? ' hs' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b><span>' + (r.hos.length ? '<u class="flU">' + esc(use) + '</u>' : esc(use)) + (r.hos.length ? '<i class="flHos">' + esc(r.hos.map(function (o) { return o.nm; }).slice(0, 2).join(' · ') + (r.hos.length > 2 ? ' 외 ' + (r.hos.length - 2) : '')) + '</i>' : '') + '</span><em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
     }).join('');
     return '<section class="dtSec dtFlv"><h2>층별 현황</h2><div class="flv"><div class="flvT"><div class="flvHd"><b>층</b><span>건축물대장상 용도</span><em>층 합계 면적</em></div><div style="height:' + (TOP - 26) + 'px"></div>' + tbl + '</div><div class="flvD">' + svg + '</div><div class="flvBar" aria-hidden="true"><span><i></i>부동산다움 · r-daum.com</span><span>02-555-1165</span></div></div>' +
       '<p class="dtNote">※ 건축물대장상 용도로, 실제 업종과 다를 수 있습니다. 입체도는 층별 면적 비율로 그린 개념도입니다.' +
