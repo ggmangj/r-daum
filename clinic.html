@@ -803,6 +803,12 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cdSt.o.ox{background:#F7F4FE;border-color:#CFC2F5}.cdSt.o.ox>span,.cdSt.o.ox>em{color:#5B3FA8}.cdSt.o.ox>span i{background:#5B3FA8}.cdSt.o.ox:hover{border-color:#5B3FA8}
 
 .cdRetry{margin-top:8px;border:1px solid #DDD5C8;background:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px 'Noto Sans KR',sans-serif;color:#294652;cursor:pointer}.cdRetry:hover{border-color:#294652}
+
+/* 지도 핀 꼬리표: 병원 매물(빨강) · 병원 외 매물(보라, 신고 면적 합계 150㎡ 이하 건물) — 둘 다 있으면 병원매물만 */
+.cpTagR,.cpTagP{border-radius:5px;padding:0 5px;margin-left:3px;font-weight:800}
+.cpTagR{background:#C0392B}.cpTagP{background:#6A4BB0}
+.cpPin.o{background:#C0392B}.cpPin.o:after{border-top-color:#C0392B}
+.dot.o{background:#C0392B}.cpK.o{background:#C0392B}.cpTg.o{background:#FBEDEA;color:#B0452B}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1157,7 +1163,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   }
   function addPin(b) {
     var cls = b.vh.length ? 'h' : !b.vo.length ? 'xc' : b.vo.every(function (x) { return x.cand; }) ? 'c' : 'o', mk = new naver.maps.Marker({ map: M, position: new naver.maps.LatLng(b.lat, b.lng), zIndex: SEL === b.k ? 200 : (cls === 'o' ? 120 : 100),
-      icon: { content: '<div class="cpPin ' + cls + (SEL === b.k ? ' sel' : '') + '">' + esc(pinLabel(b)) + (b.vh.length && b.vo.length ? (b.vo.some(function (x) { return !x.cand; }) ? ' <span style="background:#C2560A;border-radius:5px;padding:0 4px;margin-left:2px">매물</span>' : ' <span style="background:#5B3FA8;border-radius:5px;padding:0 4px;margin-left:2px">후보</span>') : '') + ((b.vh.length || b.vo.length) && b.vx.length ? ' <span class="cpXs">폐업 ' + b.vx.length + '</span>' : '') + '</div>', anchor: new naver.maps.Point(0, 0) } });
+      icon: { content: '<div class="cpPin ' + cls + (SEL === b.k ? ' sel' : '') + '">' + esc(pinLabel(b)) + (b.vh.length && b.vo.length ? ' <span class="cpTagR">병원매물</span>' : b.vh.length && F.o && exOf(b).length ? ' <span class="cpTagP">병원외</span>' : '') + ((b.vh.length || b.vo.length) && b.vx.length ? ' <span class="cpXs">폐업 ' + b.vx.length + '</span>' : '') + '</div>', anchor: new naver.maps.Point(0, 0) } });
     naver.maps.Event.addListener(mk, 'click', function () { open(b); });
     MK.push(mk);
   }
