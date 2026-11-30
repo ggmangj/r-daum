@@ -697,7 +697,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
 .cdL.c{border-color:#CFC2F5;background:#F7F4FE}.cdL.c span{color:#5B3FA8}.cdL.c i{color:#5B3FA8}.cdL u{text-decoration:none;font-size:11.5px;font-weight:700;color:#5B3FA8;margin-bottom:2px}
 .cdCandNote{margin:-4px 0 10px;font-size:12px;color:#6B5E8E;line-height:1.6;background:#F7F4FE;border-radius:8px;padding:8px 10px}
 </style>
-<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama"></script>
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
 <body>
 <div style="font-family: 'Noto Sans KR', sans-serif; color: #14191F; width: 100%; letter-spacing: -0.2px">
@@ -1230,12 +1230,24 @@ html:not(.isMgr) .nvClinic{display:none!important}
       '<div class="cdOffice"><b>부동산다움공인중개사사무소</b><span>서울 강남구 논현로175길 11 일상빌딩 1층 101호 · 압구정역 5번출구</span><a href="tel:025551165">02-555-1165</a><span>airbbb@naver.com · r-daum.com</span></div>';
     $('cdBack').onclick = function () { if (history.length > 1 && /#b=/.test(location.hash)) history.back(); else location.hash = ''; };
     near(b); pano(b); mini(b); flv(b, null);
-    call('cbld', { addr: b.addr }).then(function (j) {
+    findJb(b).then(function (jb) { return call('cbld', { addr: b.addr, jb: jb }); }).then(function (j) {
       if (DET.k !== b.k) return;
       if (!j || !j.ok) throw new Error(j && j.error || '조회 실패');
       if (j.jibun) $('cdSub').textContent = b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + j.jibun.replace(/^[가-힣]+구\s*/, '');
       regCard(j.b); flv(b, j.b && j.b.reg);
     }).catch(function (e) { if (e.message === 'LOGIN' || DET.k !== b.k) return; $('cdReg').innerHTML = '<h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오지 못했습니다 (' + esc(e.message) + ')</div>'; flv(b, null, true); });
+  }
+  /* 지번 찾기: 네이버 지도 주소검색(도로명 → 지번), 안 되면 좌표로 역검색 */
+  function jbOf(t) { var m = /([가-힣]+구)\s+([가-힣0-9]+(?:동|가|로))\s+(산\s*)?(\d+(?:-\d+)?)/.exec(String(t || '')); return m ? m[1] + ' ' + m[2] + ' ' + (m[3] ? '산' : '') + m[4] : ''; }
+  function findJb(b) {
+    return new Promise(function (res) {
+      var S2 = naver.maps.Service; if (!S2 || !S2.geocode) return res('');
+      var done = false, fin = function (v) { if (!done) { done = true; res(v || ''); } }; setTimeout(function () { fin(''); }, 6000);
+      var rev = function () {
+        try { S2.reverseGeocode({ coords: new naver.maps.LatLng(b.lat, b.lng), orders: 'addr' }, function (st, r) { var a = r && r.v2 && r.v2.address; fin(st === S2.Status.OK && a ? jbOf(a.jibunAddress) : ''); }); } catch (e) { fin(''); }
+      };
+      try { S2.geocode({ query: b.addr }, function (st, r) { var a = r && r.v2 && r.v2.addresses && r.v2.addresses[0], j = st === S2.Status.OK && a ? jbOf(a.jibunAddress) : ''; if (j) fin(j); else rev(); }); } catch (e) { rev(); }
+    });
   }
   function hosTable(b) {
     var L = b.h.slice().sort(function (x, y) { return (x.gone ? 1 : 0) - (y.gone ? 1 : 0) || Math.max.apply(null, flList(y.fl).concat([-99])) - Math.max.apply(null, flList(x.fl).concat([-99])); });
