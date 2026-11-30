@@ -761,6 +761,28 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cpArIn,.cpArNote{grid-column:1/-1}
 
 @media (min-width:901px){.cpTools{flex-wrap:wrap;gap:6px}.cpChip>button,.cpTog{padding-left:11px;padding-right:11px}.cpQ{flex:1 1 170px}.cpQ input{width:100%;box-sizing:border-box}.cpReset{flex:none}}
+
+/* 건물 상세 머리: 제목 옆 운영 병의원·신고 면적, 오른쪽 우리 매물 목록 (한 줄씩) */
+.cdTop{align-items:flex-start;flex-wrap:nowrap}
+.cdTt{flex:1;min-width:0}
+.cdTl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cdBdg{display:inline-flex;align-items:baseline;gap:4px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.cdBdg b{font-size:14px;font-weight:800}.cdBdg small{font-size:11px;font-weight:500;opacity:.8}
+.cdBdg.h{background:#E3F2EE;color:#1F6B5A}.cdBdg.a{background:#EEF3F6;color:#294652}.cdBdg.x{background:#ECEDEF;color:#5B6470}
+.cdOurs{flex:none;display:flex;flex-direction:column;gap:4px;min-width:260px;max-width:420px;background:#FFF8F1;border:1px solid #F2CFA5;border-radius:12px;padding:8px 12px}
+.cdOurs>b{font-size:12px;color:#A84A06;font-weight:800}
+.cdOurs a,.cdOurs .more{display:flex;align-items:center;gap:10px;text-decoration:none;color:#14191F;font-size:13px;white-space:nowrap;min-width:0}
+.cdOurs a span{font-weight:700;flex:none}.cdOurs a em{font-style:normal;color:#A84A06;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.cdOurs a i{font-style:normal;color:#C2560A;font-weight:800;flex:none}
+.cdOurs a:hover span{text-decoration:underline}
+.cdOurs .more{border:0;background:none;padding:0;color:#C2560A;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer}
+.cdL{gap:4px;min-width:0}
+.cdL>b{display:flex;align-items:center;gap:8px;font-size:15px}
+.cdL>b span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#14191F;font-size:15px}
+.cdL>b i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:#C2560A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;margin:0}
+.cdL:hover>b i{background:#A84A06}
+.cdL>span,.cdL>em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.cdTop{flex-wrap:wrap}.cdOurs{width:100%;max-width:none;min-width:0;order:3}}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1416,12 +1438,16 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   addEventListener('hashchange', route);
   function detail(b) {
     var el = $('cpDet'), live = b.h.filter(function (o) { return !o.gone; });
-    el.innerHTML = '<div class="cdTop"><button type="button" class="cdBack" id="cdBack">‹ 목록</button><div><h2>' + esc(b.bn || b.addr.replace(/^서울(특별시)?\s*/, '')) + '</h2><div class="cdSub" id="cdSub">' + esc(b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + (b.dong || '')) + '</div></div>' +
-      '<div class="cdCnt"><b>' + live.length + '</b><span>운영 병의원</span></div>' + (b.saN ? '<div class="cdCnt"><b>' + Math.round(b.sa) + '㎡</b><span>신고 면적 합계' + (b.saN < b.lv ? ' (' + b.saN + '/' + b.lv + '곳)' : '') + '</span></div>' : '') + (b.o.filter(function (x) { return !x.cand; }).length ? '<div class="cdCnt o"><b>' + b.o.filter(function (x) { return !x.cand; }).length + '</b><span>우리 매물</span></div>' : '') + (b.o.filter(function (x) { return x.cand; }).length ? '<div class="cdCnt c"><b>' + b.o.filter(function (x) { return x.cand; }).length + '</b><span>가능 후보</span></div>' : '') + '</div>' +
+    var ours = b.o.slice().sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
+    var money = function (it) { return [it.depText, it.rentText].filter(Boolean).join(' / '); };
+    el.innerHTML = '<div class="cdTop"><button type="button" class="cdBack" id="cdBack">‹ 목록</button><div class="cdTt"><div class="cdTl"><h2>' + esc(b.bn || b.addr.replace(/^서울(특별시)?\s*/, '')) + '</h2>' +
+      '<span class="cdBdg h">운영 병의원 <b>' + live.length + '곳</b></span>' + (b.saN ? '<span class="cdBdg a">신고 면적 합계 <b>' + Math.round(b.sa) + '㎡</b>' + (b.saN < b.lv ? ' <small>(' + b.saN + '/' + b.lv + '곳 기준)</small>' : '') + '</span>' : '') + (b.x && b.x.length ? '<span class="cdBdg x">최근 폐업 <b>' + b.x.length + '곳</b></span>' : '') +
+      '</div><div class="cdSub" id="cdSub">' + esc(b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + (b.dong || '')) + '</div></div>' +
+      (ours.length ? '<div class="cdOurs"><b>우리 매물 ' + ours.length + '건</b>' + ours.slice(0, 4).map(function (it) { return '<a href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area) + '평' : '')) + '</span><em>' + esc(money(it)) + '</em><i aria-hidden="true">↗</i></a>'; }).join('') + (ours.length > 4 ? '<button type="button" class="more" onclick="document.getElementById(\'cdOurL\').scrollIntoView({behavior:\'smooth\'})">외 ' + (ours.length - 4) + '건 ↓</button>' : '') + '</div>' : '') + '</div>' +
       '<div class="cdRow"><div class="cdMini" id="cdMini"></div><div class="cdPano" id="cdPano"><div class="cdPh">거리뷰를 불러오는 중…</div></div></div>' +
       '<div class="cdRow"><div class="cdCard" id="cdReg"><h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div></div><div class="cdCard cdFlv"><h4>층별 현황 <small>건축물대장 층별 용도 · 운영 병의원 · 우리 매물</small></h4><div id="cdFlv"><div class="cdLoad">불러오는 중…</div></div></div></div>' +
       '<div class="cdRow"><div class="cdCard"><h4>주변 병의원 <small>진료과별 경쟁 · 막대를 누르면 목록</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳' + (b.x && b.x.length ? ' · 최근 1년 폐업 ' + b.x.length + '곳' : '') + '</small></h4>' + hosTable(b) + '</div></div>' +
-      (b.o.length ? '<div class="cdCard"><h4>이 건물 우리 매물</h4>' + (b.o.some(function (x) { return x.cand; }) ? '<p class="cdCandNote">가능 후보 기준: ① 건축물대장상 그 층이 의원 용도 ② 같은 건물에 병의원이 운영 중이고, 운영 중인 병의원의 개설 신고 면적(행안부 인허가) 합계가 150㎡ 이하 — 신고 면적이 없는 곳은 건축물대장 의원 용도 면적으로 판단. 같은 근린생활시설군이면 표시변경(기재내용 변경) 대상이며, 장애인 편의시설·용도변경 여부는 구청 건축과에 최종 확인이 필요합니다.</p>' : '') + '<div class="cdLs">' + b.o.map(function (it) { return '<a class="cdL' + (it.cand ? ' c' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">' + (it.cand ? '<u>병의원 가능 후보 · ' + esc(it.cand.join(' · ')) + '</u>' : '') + '<b>' + esc((it.floor || '') + (it.area ? ' · 전용 ' + Math.round(it.area) + '평' : '')) + '</b><span>' + esc([it.depText, it.rentText].filter(Boolean).join(' / ') + (it.mgmt ? ' · 관리비 ' + it.mgmt : '')) + '</span><em>' + esc(it.title || '') + '</em><i>매물 상세 보기 ›</i></a>'; }).join('') + '</div></div>' : '') +
+      (b.o.length ? '<div class="cdCard" id="cdOurL"><h4>이 건물 우리 매물 <small>' + b.o.length + '건</small></h4>' + (b.o.some(function (x) { return x.cand; }) ? '<p class="cdCandNote">가능 후보 기준: ① 건축물대장상 그 층이 의원 용도 ② 같은 건물에 병의원이 운영 중이고, 운영 중인 병의원의 개설 신고 면적(행안부 인허가) 합계가 150㎡ 이하 — 신고 면적이 없는 곳은 건축물대장 의원 용도 면적으로 판단. 같은 근린생활시설군이면 표시변경(기재내용 변경) 대상이며, 장애인 편의시설·용도변경 여부는 구청 건축과에 최종 확인이 필요합니다.</p>' : '') + '<div class="cdLs">' + ours.map(function (it) { return '<a class="cdL" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><b><span>' + esc((it.floor || '') + (it.area ? ' · 전용 ' + Math.round(it.area) + '평' : '')) + '</span><i aria-label="매물 상세 보기">↗</i></b><span>' + esc(money(it) + (it.mgmt ? ' · 관리비 ' + it.mgmt : '')) + '</span><em>' + esc((it.rc ? it.rc + ' · ' : '') + (it.title || '')) + '</em></a>'; }).join('') + '</div></div>' : '') +
       '<div class="cdOffice"><b>부동산다움공인중개사사무소</b><span>서울 강남구 논현로175길 11 일상빌딩 1층 101호 · 압구정역 5번출구</span><a href="tel:025551165">02-555-1165</a><span>airbbb@naver.com · r-daum.com</span></div>';
     $('cdBack').onclick = function () { if (history.length > 1 && /#b=/.test(location.hash)) history.back(); else location.hash = ''; };
     NR.d = ''; NR.all = 0; near(b); pano(b); mini(b); flv(b, null);
