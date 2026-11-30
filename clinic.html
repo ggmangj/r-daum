@@ -540,7 +540,7 @@ body.saFull .saMapBox{position:fixed;inset:0;z-index:1000;border-radius:0;border
 <style id="clinicCss">
 html:not(.isMgr) .nvClinic{display:none!important}
 .mainNav .nvClinic .nvB:after{content:'직원';font-size:10px;font-weight:700;background:#EDE7FB;color:#5B3FA8;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
-.cpMain{max-width:1280px;margin:0 auto;padding:28px 32px 40px;font-family:'Noto Sans KR',sans-serif;color:#14191F}
+.cpMain{max-width:none;margin:0;padding:22px 24px 28px;font-family:'Noto Sans KR',sans-serif;color:#14191F}
 .cpHead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.cpHead h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-1px}.cpHead p{margin:0;color:#6B7380;font-size:13.5px}
 .cpTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 14px}
 .cpChip{position:relative}.cpChip>button,.cpTog,.cpReset{height:40px;border:1px solid #DDD5C8;background:#fff;border-radius:999px;padding:0 15px;font:600 13.5px 'Noto Sans KR',sans-serif;color:#14191F;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
@@ -554,8 +554,8 @@ html:not(.isMgr) .nvClinic{display:none!important}
 .dot.h{background:#2F7D6B}.dot.o{background:#C2560A}
 .cpQ input{height:40px;border:1px solid #DDD5C8;border-radius:999px;padding:0 15px;font:14px 'Noto Sans KR',sans-serif;width:210px}
 .cpReset{margin-left:auto;color:#5B6470}
-.cpGrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;height:680px}
-.cpMapWrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid #E1DCD0;background:#EEF0EA}#cpMap{position:absolute;inset:0}
+.cpGrid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;height:max(560px,calc(100vh - 250px))}
+.cpMapWrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid #E1DCD0;background:#EEF0EA}#cpMap{position:absolute!important;inset:0;width:100%!important;height:100%!important}
 .cpMsg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,25,31,.85);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;white-space:nowrap}.cpMsg.show{opacity:1}
 .cpPin{transform:translate(-50%,-100%);position:relative;font:700 12px 'Noto Sans KR',sans-serif;color:#fff;border-radius:8px;padding:4px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
 .cpPin:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0}
