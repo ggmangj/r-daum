@@ -795,6 +795,11 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .flvR.ad{background:#FBEDEA;box-shadow:inset 3px 0 #B0452B}.flvR.ad.hs{background:#EEF7F4;box-shadow:inset 3px 0 #B0452B}
 
 .cdArQ{color:#B26A00;font-weight:700;cursor:help;white-space:nowrap}.cdArM{color:#294652;background:#EEF3F6;border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:700}
+/* 임대 매물 카드: 홈페이지 매물 카드처럼 마우스를 올리면 살짝 떠오름 */
+.cdSt.o{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 1px 2px rgba(41,70,82,.06)}
+.cdSt.o:hover,.cdSt.o:focus-visible{transform:translateY(-3px);box-shadow:0 2px 4px rgba(41,70,82,.12),0 10px 20px rgba(41,70,82,.16);border-color:#C2560A;outline:none}
+.cdStats{padding:6px 6px 18px;margin:-6px -6px -18px}
+@media (prefers-reduced-motion:reduce){.cdSt.o{transition:none}.cdSt.o:hover{transform:none}}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
