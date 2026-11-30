@@ -1136,7 +1136,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   var VIS = [];
   function pinLabel(b) {
     if (!b.vh.length && !b.vo.length) { var x0 = b.vx[0]; return (x0.st.indexOf('휴업') === 0 ? '휴업 ' : '폐업 ') + x0.dept + (x0.fl ? ' · ' + x0.fl : '') + (b.vx.length > 1 ? ' 외 ' + (b.vx.length - 1) : ''); }
-    if (b.vo.length && !b.vh.length) { var it = b.vo[0]; return (it.cand ? '후보 · ' : '') + (it.floor || '') + (it.area ? ' ' + Math.round(it.area) + '평' : '') + (b.vo.length > 1 ? ' 외 ' + (b.vo.length - 1) : ''); }
+    if (b.vo.length && !b.vh.length) { var whl = b.vo.some(function (x) { return /통임대|통건물|건물\s*전체|전층|사옥/.test(String(x.floor || '') + ' ' + String(x.title || '')) || (x.cats || []).indexOf('building') >= 0; }); return '병원매물' + (whl ? ' · 통임대' : '') + (b.vo.length > 1 ? ' ' + b.vo.length : ''); }   /* 운영 병의원이 없는 건물의 매물 핀 (층·평수는 목록·미리보기에서) */
     var c = {}; b.vh.forEach(function (o) { c[o.dept] = (c[o.dept] || 0) + 1; });
     var ds = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; });
     var t = ds.slice(0, 2).join('·'); t = b.vh.length > 1 ? t + ' ' + b.vh.length : t; return F.ar && b.saN ? t + ' · ' + Math.round(b.sa) + '㎡' : t;
