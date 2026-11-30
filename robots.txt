@@ -27,10 +27,12 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 Allow: /
 Disallow: /manager.html
+Disallow: /clinic.html
 
 # ── 일반 검색엔진 (네이버·구글·다음 등): 허용 ──
 User-agent: *
 Allow: /
 Disallow: /manager.html
+Disallow: /clinic.html
 
 Sitemap: https://r-daum.com/sitemap.xml
