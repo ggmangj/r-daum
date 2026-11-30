@@ -788,7 +788,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
     chipPaint();
     var nh = 0; BL.forEach(function (b) { b.vh = F.h ? b.h.filter(passH) : []; nh += b.vh.length; b.vo = F.o ? b.o.filter(passO) : []; });
     var lone = F.o ? O.filter(function (it) { return !it.b && passO(it); }) : [];
-    $('cpNh').textContent = nh ? nh.toLocaleString() : ''; $('cpNo').textContent = O.length ? O.filter(passO).length : '';
+    $('cpNh').textContent = nh ? nh.toLocaleString() : ''; $('cpNo').textContent = O.filter(passO).length;
     VIS = BL.filter(function (b) { return b.vh.length || b.vo.length; }).concat(lone.map(function (it) { return { k: 'o:' + it.id, addr: it.dong + ' ' + (it.jb || ''), dong: it.dong, lat: it.lat, lng: it.lng, h: [], o: [it], vh: [], vo: [it], lone: 1 }; }));
     if (fit && M && VIS.length && (F.gu || F.kind || F.dept || F.est || F.q)) {
       if (VIS.length === 1) M.setCenter(new naver.maps.LatLng(VIS[0].lat, VIS[0].lng));
@@ -882,7 +882,12 @@ html:not(.isMgr) .nvClinic{display:none!important}
     };
     if (c && c.cd && Date.now() - c.t < 6 * 3600e3) go(c.cd, c.rent);
     else msg('병의원 자료를 불러오는 중…', true);
-    Promise.all([call('feed', { w: 'clinic' }), call('feed', { w: 'rent' }).catch(function () { return null; })]).then(function (r) {
+    var PUB = 'https://script.google.com/macros/s/AKfycbyevvh7GTqebd5C3a8A2e8dKpkh2ujZeQL0i0xBYo9MvdvMwZ9g67u2yC89kRqKkLoKJg/exec';
+    /* 우리 매물: 매니저 자료(비공개 포함)를 먼저, 못 받으면 홈페이지 공개 자료로 */
+    var pRent = call('feed', { w: 'rent' }).then(function (j) { if (!j || !j.items) throw new Error((j && j.error) || '매물 자료 없음'); return j; })
+      .catch(function (e) { if (e.message === 'LOGIN') throw e; try { console.warn('[병의원] 매니저 매물 자료 실패:', e.message); } catch (x) { }
+        return fetch(PUB).then(function (r) { return r.json(); }).catch(function () { return null; }); });
+    Promise.all([call('feed', { w: 'clinic' }), pRent]).then(function (r) {
       if (!r[0] || r[0].ok === false) throw new Error(r[0] && r[0].error || '자료 없음');
       try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), cd: r[0], rent: r[1] })); } catch (e) { }
       go(r[0], r[1]); msg('최신 자료로 바꿨습니다');
