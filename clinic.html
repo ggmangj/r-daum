@@ -1007,7 +1007,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
       var clinic = (it.cats || []).indexOf('clinic') >= 0;
       it.rc = ''; it.ox = 0;
       if (!clinic) {   /* 병의원 매물 = 키워드 병의원 + 건축물대장상 그 층이 의원 용도인 임대매물 (홈페이지 임대 「병의원」 분류와 같은 기준) */
-        var fl = String(it.rf || it.floor || ''), fls = it.reg && it.reg.fl || [];
+        var fl = String(it.rf || it.floor || ''), fls = it.reg && it.reg.fl || best && best.reg && best.reg.fl || [];   /* 매물 자체 대장이 없으면(공클 등) 건물 상세에서 받은 대장으로 */
         if (!it.rcg && !(fl && fls.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], fl); }))) { if (best) { it.ox = 1; (best.oo = best.oo || []).push(it); } return; }   /* 병의원 외 임대 매물: 병의원 건물에 붙여 두고 상세에서만 (신고 면적 합계 150㎡ 이하일 때) */
         it.rc = '대장상 의원 용도';
       }
@@ -1510,15 +1510,27 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     DET.k = k; document.body.classList.add('cpDetOn'); scrollTo(0, 0); detail(b);
   }
   addEventListener('hashchange', route);
+  function statsHtml(b) {
+    var live = b.h.filter(function (o) { return !o.gone; });
+    var ours = b.o.concat(exOf(b)).sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
+    var money = function (it) { return [it.depText, it.rentText].filter(Boolean).join(' / '); };
+    return '<div class="cdStats"><div class="cdSt h"><span>운영 병의원</span><b>' + live.length + '<small>곳</small></b></div>' +
+      (b.saN ? '<div class="cdSt a"><span>신고 면적 합계</span><b>' + Math.round(b.sa) + '<small>㎡</small></b>' + (b.saN < b.lv ? '<em>' + b.saN + '/' + b.lv + '곳 기준</em>' : '<em>' + Math.round(b.sa / 3.3058) + '평</em>') + '</div>' : '') +
+      (b.x && b.x.length ? '<div class="cdSt x"><span>최근 폐업</span><b>' + b.x.length + '<small>곳</small></b></div>' : '') +
+      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div>';
+  }
+  /* 건물 대장을 받으면: 대장 없이 「병의원 외」로 분류됐던 매물 중 그 층이 의원 용도면 병원 매물로 옮김 */
+  function promote(b, reg) {
+    b.reg = reg; var med = /의원|병원|치과|의료|요양|조산원|산후조리/, n = 0;
+    b.oo = (b.oo || []).filter(function (it) { var fl = String(it.rf || it.floor || ''); if (fl && reg.fl.some(function (f) { return med.test(String(f[2] || '')) && isHereFloor(f[0], fl); })) { it.ox = 0; it.rc = '대장상 의원 용도'; b.o.push(it); if (O.indexOf(it) < 0) O.push(it); n++; return false; } return true; });
+    if (n) { var st = document.querySelector('#cpDet .cdStats'); if (st) st.outerHTML = statsHtml(b); try { apply(false); } catch (e) { } }
+  }
   function detail(b) {
     var el = $('cpDet'), live = b.h.filter(function (o) { return !o.gone; });
     var ours = b.o.concat(exOf(b)).sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
     var money = function (it) { return [it.depText, it.rentText].filter(Boolean).join(' / '); };
     el.innerHTML = '<div class="cdTop"><button type="button" class="cdBack" id="cdBack">‹ 목록</button><div class="cdTt"><h2>' + esc(b.bn || b.addr.replace(/^서울(특별시)?\s*/, '')) + '</h2><div class="cdSub" id="cdSub">' + esc(b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + (b.dong || '')) + '</div></div>' +
-      '<div class="cdStats"><div class="cdSt h"><span>운영 병의원</span><b>' + live.length + '<small>곳</small></b></div>' +
-      (b.saN ? '<div class="cdSt a"><span>신고 면적 합계</span><b>' + Math.round(b.sa) + '<small>㎡</small></b>' + (b.saN < b.lv ? '<em>' + b.saN + '/' + b.lv + '곳 기준</em>' : '<em>' + Math.round(b.sa / 3.3058) + '평</em>') + '</div>' : '') +
-      (b.x && b.x.length ? '<div class="cdSt x"><span>최근 폐업</span><b>' + b.x.length + '<small>곳</small></b></div>' : '') +
-      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div></div>' +
+      statsHtml(b) + '</div>' +
       '<div class="cdRow"><div class="cdMini" id="cdMini"></div><div class="cdPano" id="cdPano"><div class="cdPh">거리뷰를 불러오는 중…</div></div></div>' +
       '<div class="cdRow"><div class="cdCard" id="cdReg"><h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div></div><div class="cdCard cdFlv"><h4>층별 현황 <small>건축물대장 층별 용도 · 운영 병의원 · 임대 매물</small></h4><div id="cdFlv"><div class="cdLoad">불러오는 중…</div></div></div></div>' +
       '<div class="cdRow"><div class="cdCard"><h4>주변 병의원 <small>진료과별 경쟁 · 막대를 누르면 목록</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳' + (b.x && b.x.length ? ' · 최근 1년 폐업 ' + b.x.length + '곳' : '') + '</small></h4>' + hosTable(b) + '</div></div>' +
@@ -1609,6 +1621,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   }
   function flv(b, reg, failed) {
     var el = $('cdFlv'), rows = [], idx = {};
+    if (reg && reg.fl && reg.fl.length) promote(b, reg);
     if (reg && reg.fl && reg.fl.length) {   /* 대장이 있으면 임대·매매 상세와 같은 입체도 + 층마다 병원·우리 매물 */
       var live3 = b.h.filter(function (o) { return !o.gone; }), unk3 = live3.filter(function (o) { return !o.fl; });
       var html = flvHtml({ reg: reg, floor: '', elev: '', area: 0, _xs: b.o.concat(exOf(b)), _hos: live3, _stopName: (function () { var o = b.o.filter(function (x) { return !/통임대|통건물|건물\s*전체|전층|사옥/.test(String(x.floor || '') + ' ' + String(x.title || '')) && (x.cats || []).indexOf('building') < 0; })[0]; return o ? (o.rf || o.floor) : ''; })() });
