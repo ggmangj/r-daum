@@ -792,7 +792,6 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cpMapWrap{isolation:isolate}
 
 /* 층별 표: 임대 매물 층은 입체도와 같은 빨강 (병의원 층과 겹치면 초록 바탕 + 빨간 줄) */
-.flvR.ad{background:#FBEDEA;box-shadow:inset 3px 0 #B0452B}.flvR.ad.hs{background:#EEF7F4;box-shadow:inset 3px 0 #B0452B}
 
 .cdArQ{color:#B26A00;font-weight:700;cursor:help;white-space:nowrap}.cdArM{color:#294652;background:#EEF3F6;border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:700}
 /* 임대 매물 카드: 홈페이지 매물 카드처럼 마우스를 올리면 살짝 떠오름 */
@@ -820,6 +819,11 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cpPin.cpSplit.h>i{background:#2F7D6B}.cpPin.cpSplit.o>i{background:#C0392B}.cpPin.cpSplit.xc>i{background:#8C9096}
 .cpPin.cpSplit>b.r{background:#C0392B}.cpPin.cpSplit>b.p{background:#6A4BB0}.cpPin.cpSplit>b.g{background:#8C9096}
 .cpPin.cpSplit.h:after{border-top-color:#2F7D6B}
+
+/* 층별 표 바탕 = 입체도 상자 색: 운영 병원 노랑 · 병원 매물 빨강 · 병원 외 매물 보라 (겹치면 매물 색이 앞섬) */
+.flvR.hs{background:#FDF6E1;box-shadow:inset 3px 0 #E0A82E}.flHos{color:#9A6B00}
+.flvR.ap,.flvR.ap.hs{background:#F4F0FB;box-shadow:inset 3px 0 #6A4BB0}
+.flvR.ad,.flvR.ad.hs{background:#FBEDEA;box-shadow:inset 3px 0 #B0452B}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1425,11 +1429,12 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     var addPill = function (yy, cy, tx, ox, dx) { var w = ox ? 92 : 72, x0 = lx + (dx || 0); return '<rect x="' + x0 + '" y="' + (cy - 10) + '" width="' + w + '" height="20" rx="10" fill="' + (ox ? '#5B3FA8' : '#B0452B') + '"/><text x="' + (x0 + w / 2) + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (tx || (ox ? (ox === 'gs' ? '병의원 외 공클' : '병의원 외 매물') : '이 매물')) + '</text>'; };
     rows.forEach(function (r, i) {
       if (!r.adds || !r.adds.length) return; var yy = y(i) + 3, cy = yy + (RH - 6) / 2, two = r.here && here.length === 1;
+      var mixd = r.adds.some(function (q) { return q.ox; }) && r.adds.some(function (q) { return !q.ox; });   /* 병원 매물·병원 외 매물이 한 층에 함께면 알약을 위아래로 */
       r.adds.forEach(function (o, k) {
         var C = o.ox ? '#6A4BB0' : '#C0392B', ttl = (o.ox ? (o.src === 'gs' ? '병의원 외 공클 매물 · ' : '병의원 외 임대 매물 · ') : '이 매물(임대 매물) · ') + (o.floor || '') + (o.area ? ' ' + Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
         var ra = part(+o.area, [r]), own = !o.unv && o.src !== 'gs', full = ra >= 0.95 && (own || !used[i]), ov = own && !full && !k && (used[i] || r.here || r.ou) && o.area > 0;   /* 우리 매물은 겹쳐도 제 크기로 · 겹치면 평수는 오른쪽 알약에 */
         s += '<a href="/#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title>' + (full ? '<rect x="' + (X0 - 3) + '" y="' + (yy - DY - 3) + '" width="' + (wOf(r) + DX + 6) + '" height="' + (RH - 6 + DY + 6) + '" fill="' + C + '" fill-opacity=".08" stroke="' + C + '" stroke-width="2" stroke-dasharray="6 4" rx="3"/>' : partBox(i, Math.min(ra, 0.9), C, ov ? 0 : o.area, own && (used[i] || r.here || r.ou) ? wOf(r) * (1 - Math.min(ra, 0.9)) : used[i] || 0)) +
-          (k && !(o.ox && !r.adds.slice(0, k).some(function (q) { return q.ox; }) ) ? '' : addPill(yy, two ? cy + 11 : cy, ov && !o.ox ? '이 매물 ' + Math.round(o.area) + '평' : '', o.ox ? (o.src === 'gs' ? 'gs' : 1) : 0, k ? 78 : 0)) + '</a>';
+          (k && !(o.ox && !r.adds.slice(0, k).some(function (q) { return q.ox; }) ) ? '' : addPill(yy, mixd ? (k ? cy + 11 : cy - 11) : two ? cy + 11 : cy, ov && !o.ox ? '이 매물 ' + Math.round(o.area) + '평' : '', o.ox ? (o.src === 'gs' ? 'gs' : 1) : 0, 0)) + '</a>';
         if (!full && !own) used[i] = (used[i] || 0) + pw(r, Math.min(ra, 0.9));
         if (own && !full) r.ou = 1;
       });
@@ -1479,7 +1484,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     var m2t = function (v) { return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     var tbl = rows.map(function (r, i) {
       var use = r.segs.slice().sort(function (p, q) { return q.area - p.area; }).map(function (x) { return regUse(x.full); }).filter(function (v, k, l) { return v && l.indexOf(v) === k; }).join(' · ') || '-', full = r.segs.map(function (x) { return x.full + ' ' + m2t(x.area) + '㎡'; }).join(' / ');
-      return '<div class="flvR' + (r.here ? ' me' : '') + (r.add || multi.some(function (x) { return isHereFloor(r.name, x.rf || x.floor); }) ? ' ad' : '') + (r.hos.length ? ' hs' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b><span>' + (r.hos.length ? '<u class="flU">' + esc(use) + '</u>' : esc(use)) + (r.hos.length ? '<i class="flHos">' + esc(r.hos.map(function (o) { return o.nm; }).slice(0, 2).join(' · ') + (r.hos.length > 2 ? ' 외 ' + (r.hos.length - 2) : '')) + '</i>' : '') + '</span><em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
+      return '<div class="flvR' + (r.here ? ' me' : '') + (function () { var L = (r.adds || []).concat(multi.filter(function (x) { return isHereFloor(r.name, x.rf || x.floor); })); return L.some(function (x) { return !x.ox; }) ? ' ad' : L.length ? ' ap' : ''; })() + (r.hos.length ? ' hs' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b><span>' + (r.hos.length ? '<u class="flU">' + esc(use) + '</u>' : esc(use)) + (r.hos.length ? '<i class="flHos">' + esc(r.hos.map(function (o) { return o.nm; }).slice(0, 2).join(' · ') + (r.hos.length > 2 ? ' 외 ' + (r.hos.length - 2) : '')) + '</i>' : '') + '</span><em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
     }).join('');
     return '<section class="dtSec dtFlv"><h2>층별 현황</h2><div class="flv"><div class="flvT"><div class="flvHd"><b>층</b><span>건축물대장상 용도</span><em>층 합계 면적</em></div><div style="height:' + (TOP - 26) + 'px"></div>' + tbl + '</div><div class="flvD">' + svg + '</div><div class="flvBar" aria-hidden="true"><span><i></i>부동산다움 · r-daum.com</span><span>02-555-1165</span></div></div>' +
       '<p class="dtNote">※ 건축물대장상 용도로, 실제 업종과 다를 수 있습니다. 입체도는 층별 면적 비율로 그린 개념도입니다.' +
