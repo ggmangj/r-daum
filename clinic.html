@@ -772,7 +772,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cdSt>em{font-style:normal;font-size:12px;font-weight:600;opacity:.8}
 .cdSt.h{background:#E3F2EE;color:#1F6B5A}.cdSt.a{background:#EEF3F6;color:#294652}.cdSt.x{background:#ECEDEF;color:#5B6470}
 .cdStSep{width:1px;background:#DDD5C8;margin:6px 4px}
-.cdSt.o{background:#FFF8F1;border:1px solid #F2CFA5;min-width:200px;max-width:300px}
+.cdSt.o{background:#FFF8F1;border:1px solid #F2CFA5;min-width:200px;max-width:360px}
 .cdSt.o>span{color:#A84A06}.cdSt.o>span i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#C2560A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 .cdSt.o>b.t{font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cdSt.o>em{color:#A84A06;font-weight:700;font-size:13px;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1518,7 +1518,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
       '<div class="cdStats"><div class="cdSt h"><span>운영 병의원</span><b>' + live.length + '<small>곳</small></b></div>' +
       (b.saN ? '<div class="cdSt a"><span>신고 면적 합계</span><b>' + Math.round(b.sa) + '<small>㎡</small></b>' + (b.saN < b.lv ? '<em>' + b.saN + '/' + b.lv + '곳 기준</em>' : '<em>' + Math.round(b.sa / 3.3058) + '평</em>') + '</div>' : '') +
       (b.x && b.x.length ? '<div class="cdSt x"><span>최근 폐업</span><b>' + b.x.length + '<small>곳</small></b></div>' : '') +
-      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div></div>' +
+      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div></div>' +
       '<div class="cdRow"><div class="cdMini" id="cdMini"></div><div class="cdPano" id="cdPano"><div class="cdPh">거리뷰를 불러오는 중…</div></div></div>' +
       '<div class="cdRow"><div class="cdCard" id="cdReg"><h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div></div><div class="cdCard cdFlv"><h4>층별 현황 <small>건축물대장 층별 용도 · 운영 병의원 · 임대 매물</small></h4><div id="cdFlv"><div class="cdLoad">불러오는 중…</div></div></div></div>' +
       '<div class="cdRow"><div class="cdCard"><h4>주변 병의원 <small>진료과별 경쟁 · 막대를 누르면 목록</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳' + (b.x && b.x.length ? ' · 최근 1년 폐업 ' + b.x.length + '곳' : '') + '</small></h4>' + hosTable(b) + '</div></div>' +
