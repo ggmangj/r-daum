@@ -735,7 +735,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
 <div class="cpChip" data-k="est"><button type="button"><b>개설</b><i>전체</i></button></div>
 <span class="cpSep"></span>
 <button type="button" class="cpTog on" data-t="h"><span class="dot h"></span>운영 병의원 <em id="cpNh"></em></button>
-<button type="button" class="cpTog on" data-t="o"><span class="dot o"></span>우리 병의원 매물 <em id="cpNo"></em></button>
+<button type="button" class="cpTog on" data-t="o"><span class="dot o"></span>병의원 매물 <em id="cpNo"></em></button>
 <button type="button" class="cpTog on" data-t="c" title="우리 임대매물 중 같은 건물에 병의원이 운영 중이거나, 건축물대장상 그 층이 의원 용도인 매물 (사무소·근생 용도 포함)"><span class="dot c"></span>병의원 가능 후보 <em id="cpNc"></em></button>
 <label class="cpQ"><input id="cpQ" type="search" placeholder="병원 이름·도로명 검색"></label>
 <button type="button" class="cpReset" id="cpReset">조건 초기화</button>
@@ -830,7 +830,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
   function bkey(a) { return String(a || '').split(',')[0].replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim(); }
   function flNum(f) { var m = /^(B)?(\d+)/.exec(String(f || '')); return m ? (m[1] ? -(+m[2]) : +m[2]) : 999; }
   var H = [], B = {}, BL = [], O = [], UPD = '', DCNT = {};
-  function prep(cd, rent) {
+  function prep(cd) {
     var c = cd && cd.cols || [], ix = {}; c.forEach(function (n, i) { ix[n] = i; });
     H = (cd && cd.rows || []).map(function (r) {
       var o = { nm: String(r[ix['이름']] || '').replace(/&amp;/g, '&'), kind: r[ix['종별']] || '', gu: r[ix['구']], dong: r[ix['동']], addr: r[ix['주소']], fl: r[ix['층']] || '', tel: r[ix['전화']], est: r[ix['개설일']], dr: r[ix['의사수']], lat: +r[ix.lat], lng: +r[ix.lng], url: r[ix['홈페이지']], gone: r[ix['빠진날']] || '', first: r[ix['처음확인']], bn: ix['건물명'] != null ? r[ix['건물명']] || '' : '' };
@@ -840,11 +840,23 @@ html:not(.isMgr) .nvClinic{display:none!important}
     B = {}; H.forEach(function (o) { var b = B[o.bk] || (B[o.bk] = { k: o.bk, addr: o.bk, dong: o.dong, gu: o.gu, lat: o.lat, lng: o.lng, h: [], o: [], bn: '', bc: {} }); b.h.push(o); o.b = b; if (o.bn) { var bk2 = o.bn.replace(/\s*[A-Za-z가-힣]동$/, ''); b.bc[bk2] = (b.bc[bk2] || 0) + 1; if (!b.bn || b.bc[bk2] > b.bc[b.bn]) b.bn = bk2; } });
     BL = Object.keys(B).map(function (k) { return B[k]; });
     DCNT = {}; H.forEach(function (o) { if (!o.gone) DCNT[o.dept] = (DCNT[o.dept] || 0) + 1; });
-    /* 우리 임대매물: 병의원 키워드 매물(주황) + 병의원 가능 후보(보라) — 같은 건물(25m 안) 병원 묶음에 붙임 */
-    O = [];
-    ((rent && rent.items) || []).forEach(function (it) {
+    GRID = {}; BL.forEach(function (b) { var k = gk(b.lat, b.lng); (GRID[k] = GRID[k] || []).push(b); });
+    attach();
+  }
+  /* 건물 찾기 빠르게: 약 30m 칸으로 나눠 둠 */
+  var GRID = {}, LS = [];
+  function gk(la, ln) { return Math.floor(la / 0.0003) + ':' + Math.floor(ln / 0.0003); }
+  function nearB(it) {
+    var a = Math.floor(it.lat / 0.0003), c = Math.floor(it.lng / 0.0003), best = null, bd = 25;
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) (GRID[(a + i) + ':' + (c + j)] || []).forEach(function (b) { var d = dist(it, b); if (d < bd) { bd = d; best = b; } });
+    return best;
+  }
+  /* 매물: 병의원 매물(주황 · 우리 매물 + 공클) + 병의원 가능 후보(보라 · 우리 매물) — 같은 건물(25m 안) 병원 묶음에 붙임 */
+  function attach() {
+    O = []; BL.forEach(function (b) { b.o = []; });
+    LS.forEach(function (it) {
       if (!(it.lat && it.lng)) return;
-      var best = null, bd = 25; BL.forEach(function (b) { var d = dist(it, b); if (d < bd) { bd = d; best = b; } });
+      var best = nearB(it);
       it.b = best; it.cand = null;
       var clinic = (it.cats || []).indexOf('clinic') >= 0;
       if (!clinic) {   /* 병의원 가능 후보: ① 대장상 이 층이 의원 용도 ② 같은 건물 병의원 운영 중 + 그 건물 의원 용도 면적 합계 150㎡ 이하 */
@@ -857,7 +869,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
           if (!fls.length) { if (!why.length) why.push('같은 건물 병의원 ' + nLive + '곳 · 대장 면적 미확인'); }
           else if (med <= CAND_MAX) why.push('같은 건물 병의원 ' + nLive + '곳 · 의원 용도 면적 ' + (Math.round(med * 10) / 10) + '㎡ (' + CAND_MAX + '㎡ 이하)');
         }
-        if (!why.length) return;
+        if (!why.length || it.src === 'gs') return;   /* 공클은 대장 자료가 없어 후보에서 뺌 */
         it.cand = why;
       }
       O.push(it); if (best) best.o.push(it);
@@ -962,7 +974,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
     if (!rows.length) $('cpLb').innerHTML = '<div class="cpEmpty">' + (H.length ? '이 지도 범위에 조건에 맞는 병의원이 없습니다.<br>지도를 옮기거나 확대·축소해 보세요.' : '병의원 자료가 아직 없습니다.') + '</div>';
   }
   function rowHtml(r) {
-    if (r.t === 'o') { var it = r.it; return '<div class="cpIt' + (SEL === r.b.k ? ' sel' : '') + '" data-b="' + esc(r.b.k) + '"><span class="cpK ' + (it.cand ? 'c">후보' : 'o">매물') + '</span><span class="cpN">' + esc(it.dong + ' ' + (it.floor || '') + (it.bn ? ' · ' + it.bn : '')) + '</span><span class="cpR"><b>' + (it.area ? Math.round(it.area) + '평' : '') + '</b>' + esc([it.depText, it.rentText].filter(Boolean).join('/')) + '</span><span class="cpA">' + esc(it.cand ? it.cand.join(' · ') : (it.title || '') + (r.b.vh && r.b.vh.length ? ' · 같은 건물 병의원 ' + r.b.vh.length : '')) + '</span></div>'; }
+    if (r.t === 'o') { var it = r.it; return '<div class="cpIt' + (SEL === r.b.k ? ' sel' : '') + '" data-b="' + esc(r.b.k) + '"><span class="cpK ' + (it.cand ? 'c">후보' : it.src === 'gs' ? 'o">공클' : 'o">매물') + '</span><span class="cpN">' + esc(it.dong + ' ' + (it.floor || '') + (it.bn ? ' · ' + it.bn : '')) + '</span><span class="cpR"><b>' + (it.area ? Math.round(it.area) + '평' : '') + '</b>' + esc([it.depText, it.rentText].filter(Boolean).join('/')) + '</span><span class="cpA">' + esc(it.cand ? it.cand.join(' · ') : (it.title || '') + (r.b.vh && r.b.vh.length ? ' · 같은 건물 병의원 ' + r.b.vh.length : '')) + '</span></div>'; }
     var o = r.o; return '<div class="cpIt' + (SEL === r.b.k ? ' sel' : '') + '" data-b="' + esc(r.b.k) + '"><span class="cpK">' + esc(o.kg === '병원급' ? '병원' : o.kg === '치과의원' ? '치과' : o.kg === '한의원' ? '한의' : '의원') + '</span><span class="cpN">' + esc(o.nm) + '</span><span class="cpR"><b>' + esc(o.fl || '층 미확인') + '</b>' + (o.y || '') + '</span><span class="cpA">' + esc([o.dong + (o.bn ? ' ' + o.bn : ''), o.dept, o.dr ? '의사 ' + o.dr : '', o.tel].filter(Boolean).join(' · ')) + '</span></div>';
   }
   function more() {
@@ -986,7 +998,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
     p.innerHTML = '<button type="button" class="x" aria-label="닫기">×</button><h3>' + esc(b.lone ? b.addr : (b.bn ? b.bn : b.addr.replace(/^서울(특별시)?\s*/, ''))) + '</h3><div class="sub">' + esc((b.bn && !b.lone ? b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' : '') + (b.dong || '') + ' · 운영 병의원 ' + live + '곳' + (b.o.length ? ' · 우리 매물 ' + b.o.length + '건' : '')) + '</div>' +
       '<div class="cpFl">' + ks.map(function (k) {
         return '<div class="cpFr"><b>' + esc(k) + '</b><div>' + fl[k].map(function (x) {
-          if (x.t === 'o') { var it = x.it; return '<div class="cpH"><span class="cpTg ' + (it.cand ? 'c">가능 후보' : 'o">우리 매물') + '</span><strong>' + esc((it.area ? Math.round(it.area) + '평 · ' : '') + [it.depText, it.rentText].filter(Boolean).join(' / ')) + '</strong>' + (it.cand ? '<br><span>' + esc(it.cand.join(' · ')) + '</span>' : '') + '<a class="lk" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 보기 ›</a></div>'; }
+          if (x.t === 'o') { var it = x.it; return '<div class="cpH"><span class="cpTg ' + (it.cand ? 'c">가능 후보' : it.src === 'gs' ? 'o">공클 매물' : 'o">우리 매물') + '</span><strong>' + esc((it.area ? Math.round(it.area) + '평 · ' : '') + [it.depText, it.rentText].filter(Boolean).join(' / ')) + '</strong>' + (it.cand ? '<br><span>' + esc(it.cand.join(' · ')) + '</span>' : '') + '<a class="lk" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 보기 ›</a></div>'; }
           var o = x.o; return '<div class="cpH"><span class="cpTg ' + (o.gone ? 'g' : 'h') + '">' + (o.gone ? '빠짐' : '운영') + '</span><strong>' + esc(o.nm) + '</strong><br><span>' + esc([o.dept, o.est ? o.est.slice(0, 7).replace('-', '.') + ' 개설' : '', o.dr ? '의사 ' + o.dr : ''].filter(Boolean).join(' · ')) + '</span>' + (o.tel ? '<br><a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</div>';
         }).join('') + '</div></div>';
       }).join('') + '</div>' + (b.lone ? '' : '<a class="cpGo" href="#b=' + encodeURIComponent(b.k) + '">건물 상세 보기 ›</a>');
@@ -1295,24 +1307,33 @@ html:not(.isMgr) .nvClinic{display:none!important}
   /* ---------- 시작 ---------- */
   function start() {
     var c = null; try { c = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) { }
-    var go = function (cd, rent) {
-      prep(cd, rent);
+    var go = function (cd) {
+      prep(cd);
       var gn = H.filter(function (o) { return !o.gone && o.gu === '강남구'; }).length, sn = H.filter(function (o) { return !o.gone && o.gu === '서초구'; }).length;
       $('cpSub').textContent = H.length ? '심평원 운영 병의원 · 매일 새벽 자동 갱신 (' + (UPD || '-') + ') · 강남구 ' + gn.toLocaleString() + ' · 서초구 ' + sn.toLocaleString() + '곳' : '병의원 자료가 아직 없습니다 — 홈페이지 연동 스크립트에서 setupClinics를 한 번 실행해 주세요';
       apply(false); route();
     };
-    if (c && c.cd && Date.now() - c.t < 6 * 3600e3) go(c.cd, c.rent);
+    if (c && c.cd && Date.now() - c.t < 6 * 3600e3) go(c.cd);
     else msg('병의원 자료를 불러오는 중…', true);
+    $('cpNo').textContent = '…'; $('cpNc').textContent = '…';
+    call('feed', { w: 'clinic' }).then(function (cd) {
+      if (!cd || cd.ok === false) throw new Error(cd && cd.error || '자료 없음');
+      try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), cd: cd })); } catch (e) { }
+      go(cd); msg('최신 자료로 바꿨습니다');
+    }).catch(function (e) { if (e.message !== 'LOGIN') msg('병의원 자료를 불러오지 못했습니다: ' + e.message, true); });
+    /* 매물: 홈페이지 공개 매물 + 매니저 전용(비공개·광고 안 함) + 공클 전체 — 홈페이지 매니저 모드와 같은 구성 */
     var PUB = 'https://script.google.com/macros/s/AKfycbyevvh7GTqebd5C3a8A2e8dKpkh2ujZeQL0i0xBYo9MvdvMwZ9g67u2yC89kRqKkLoKJg/exec';
-    /* 우리 매물: 매니저 자료(비공개 포함)를 먼저, 못 받으면 홈페이지 공개 자료로 */
-    var pRent = call('feed', { w: 'rent' }).then(function (j) { if (!j || !j.items) throw new Error((j && j.error) || '매물 자료 없음'); return j; })
-      .catch(function (e) { if (e.message === 'LOGIN') throw e; try { console.warn('[병의원] 매니저 매물 자료 실패:', e.message); } catch (x) { }
-        return fetch(PUB).then(function (r) { return r.json(); }).catch(function () { return null; }); });
-    Promise.all([call('feed', { w: 'clinic' }), pRent]).then(function (r) {
-      if (!r[0] || r[0].ok === false) throw new Error(r[0] && r[0].error || '자료 없음');
-      try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), cd: r[0], rent: r[1] })); } catch (e) { }
-      go(r[0], r[1]); msg('최신 자료로 바꿨습니다');
-    }).catch(function (e) { if (e.message !== 'LOGIN') msg('자료를 불러오지 못했습니다: ' + e.message, true); });
+    var safe = function (p) { return p.catch(function (e) { if (e && e.message === 'LOGIN') throw e; try { console.warn('[병의원]', e && e.message); } catch (x) { } return null; }); };
+    var j = function (u) { return fetch(u).then(function (r) { return r.json(); }); };
+    Promise.all([safe(j(PUB)), safe(call('feed', { w: 'rent' })), safe(call('feed', { w: 'gs' })), safe(j(PUB + '?gs=1'))]).then(function (r) {
+      var seen = {}, L = [];
+      var addIt = function (it) { if (!it || !it.id || seen[it.id]) return; seen[it.id] = 1; L.push(it); };
+      ((r[0] && r[0].items) || []).forEach(addIt); ((r[1] && r[1].items) || []).forEach(addIt);
+      var g = r[2] && r[2].rows ? r[2] : r[3];
+      ((g && g.rows) || []).forEach(function (x) { addIt({ id: x[0], src: 'gs', cats: String(x[1] || '').split(',').filter(Boolean), title: x[3], gu: x[4], dong: x[5], floor: x[6], area: +x[7] || 0, depText: x[10], rentText: x[11], mgmt: x[12], lat: +x[19], lng: +x[20], jb: x[21] || '' }); });
+      LS = L; attach(); apply(false);
+      if (!r[0] && !r[1]) msg('우리 매물 자료를 불러오지 못했습니다', true);
+    });
   }
   function init() {
     M = new naver.maps.Map('cpMap', { center: new naver.maps.LatLng(37.5254, 127.0271), zoom: 16, scaleControl: false, mapDataControl: false, logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT }, zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_LEFT, style: naver.maps.ZoomControlStyle.SMALL } });
