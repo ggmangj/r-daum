@@ -536,7 +536,7 @@ body.saFull .saMapBox{position:fixed;inset:0;z-index:1000;border-radius:0;border
 }
 </style>
 <script>try{var _s=JSON.parse(localStorage.getItem("daumMgr")||"null");if(_s&&_s.tok&&!(_s.exp&&_s.exp<Date.now()))document.documentElement.classList.add("isMgr")}catch(e){}</script>
-<style id="nvClinicCss">html:not(.isMgr) .nvClinic{display:none!important}.mainNav .nvClinic .nvB:after{content:"직원";font-size:10px;font-weight:700;background:#EDE7FB;color:#5B3FA8;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}</style>
+<style id="nvClinicCss">html:not(.isMgr) .nvClinic{display:none!important}</style>
 <style id="clinicCss">
 /* 섹션 */
 .dtSec{margin-top:40px}
@@ -594,7 +594,6 @@ body.saFull .saMapBox{position:fixed;inset:0;z-index:1000;border-radius:0;border
 .flHos{display:block;font-style:normal;font-size:12px;color:#1F6B5A;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .cdCard .dtSec{margin-top:0}.cdCard .dtSec h2{display:none}
 html:not(.isMgr) .nvClinic{display:none!important}
-.mainNav .nvClinic .nvB:after{content:'직원';font-size:10px;font-weight:700;background:#EDE7FB;color:#5B3FA8;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
 .cpMain{max-width:none;margin:0;padding:22px 24px 28px;font-family:'Noto Sans KR',sans-serif;color:#14191F}
 .cpHead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.cpHead h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-1px}.cpHead p{margin:0;color:#6B7380;font-size:13.5px}
 .cpTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 14px}
@@ -1344,15 +1343,19 @@ html:not(.isMgr) .nvClinic{display:none!important}
     var PUB = 'https://script.google.com/macros/s/AKfycbyevvh7GTqebd5C3a8A2e8dKpkh2ujZeQL0i0xBYo9MvdvMwZ9g67u2yC89kRqKkLoKJg/exec';
     var safe = function (p) { return p.catch(function (e) { if (e && e.message === 'LOGIN') throw e; try { console.warn('[병의원]', e && e.message); } catch (x) { } return null; }); };
     var j = function (u) { return fetch(u).then(function (r) { return r.json(); }); };
-    Promise.all([safe(j(PUB)), safe(call('feed', { w: 'rent' })), safe(call('feed', { w: 'gs' })), safe(j(PUB + '?gs=1'))]).then(function (r) {
-      var seen = {}, L = [];
-      var addIt = function (it) { if (!it || !it.id || seen[it.id]) return; seen[it.id] = 1; L.push(it); };
-      ((r[0] && r[0].items) || []).forEach(addIt); ((r[1] && r[1].items) || []).forEach(addIt);
-      var g = r[2] && r[2].rows ? r[2] : r[3];
+    /* 받는 대로 바로 붙임 (한 곳이 늦거나 멈춰도 나머지는 보이게 · 각 40초 제한) */
+    var SRC = { pub: null, ext: null, gsm: null, gsp: null }, left = 4;
+    var tmo = function (p) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, 40000); })]); };
+    var rebuild = function () {
+      var seen = {}, L = [], addIt = function (it) { if (!it || !it.id || seen[it.id]) return; seen[it.id] = 1; L.push(it); };
+      ((SRC.pub && SRC.pub.items) || []).forEach(addIt); ((SRC.ext && SRC.ext.items) || []).forEach(addIt);
+      var g = SRC.gsm && SRC.gsm.rows ? SRC.gsm : SRC.gsp;
       ((g && g.rows) || []).forEach(function (x) { addIt({ id: x[0], src: 'gs', cats: String(x[1] || '').split(',').filter(Boolean), title: x[3], gu: x[4], dong: x[5], floor: x[6], area: +x[7] || 0, depText: x[10], rentText: x[11], mgmt: x[12], lat: +x[19], lng: +x[20], jb: x[21] || '' }); });
       LS = L; attach(); apply(false);
-      if (!r[0] && !r[1]) msg('우리 매물 자료를 불러오지 못했습니다', true);
-    });
+    };
+    var got = function (k) { return function (v) { SRC[k] = v; left--; rebuild(); if (!left && !SRC.pub && !SRC.ext) msg('매물 자료를 불러오지 못했습니다', true); }; };
+    tmo(safe(j(PUB))).then(got('pub')); tmo(safe(call('feed', { w: 'rent' }))).then(got('ext'));
+    tmo(safe(call('feed', { w: 'gs' }))).then(got('gsm')); tmo(safe(j(PUB + '?gs=1'))).then(got('gsp'));
   }
   function init() {
     M = new naver.maps.Map('cpMap', { center: new naver.maps.LatLng(37.5254, 127.0271), zoom: 16, scaleControl: false, mapDataControl: false, logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT }, zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_LEFT, style: naver.maps.ZoomControlStyle.SMALL } });
