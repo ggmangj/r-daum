@@ -800,6 +800,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cdSt.o:hover,.cdSt.o:focus-visible{transform:translateY(-3px);box-shadow:0 2px 4px rgba(41,70,82,.12),0 10px 20px rgba(41,70,82,.16);border-color:#C2560A;outline:none}
 .cdStats{padding:6px 6px 18px;margin:-6px -6px -18px}
 @media (prefers-reduced-motion:reduce){.cdSt.o{transition:none}.cdSt.o:hover{transform:none}}
+.cdSt.o.ox{background:#F7F4FE;border-color:#CFC2F5}.cdSt.o.ox>span,.cdSt.o.ox>em{color:#5B3FA8}.cdSt.o.ox>span i{background:#5B3FA8}.cdSt.o.ox:hover{border-color:#5B3FA8}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -975,16 +976,16 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   function attach() {
     O = [];
     if (BL.some(function (b) { return b.lo; })) { BL = BL.filter(function (b) { if (b.lo) delete B[b.k]; return !b.lo; }); GRID = {}; BL.forEach(function (b) { var k = gk(b.lat, b.lng); (GRID[k] = GRID[k] || []).push(b); }); }
-    BL.forEach(function (b) { b.o = []; });
+    BL.forEach(function (b) { b.o = []; b.oo = []; });
     LS.forEach(function (it) {
       if (!(it.lat && it.lng)) return;
       var best = nearB(it);
       it.b = best; it.cand = null;
       var clinic = (it.cats || []).indexOf('clinic') >= 0;
-      it.rc = '';
+      it.rc = ''; it.ox = 0;
       if (!clinic) {   /* 병의원 매물 = 키워드 병의원 + 건축물대장상 그 층이 의원 용도인 임대매물 (홈페이지 임대 「병의원」 분류와 같은 기준) */
         var fl = String(it.rf || it.floor || ''), fls = it.reg && it.reg.fl || [];
-        if (!(fl && fls.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], fl); }))) return;
+        if (!(fl && fls.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], fl); }))) { if (best && it.src !== 'gs') { it.ox = 1; best.oo.push(it); } return; }   /* 병의원 외 임대 매물: 병의원 건물에 붙여 두고 상세에서만 (신고 면적 합계 150㎡ 이하일 때) */
         it.rc = '대장상 의원 용도';
       }
       if (!best) {   /* 병의원이 없는 건물의 매물 → 매물 건물로 만들어 건물 상세를 볼 수 있게 (같은 자리 매물은 한 건물로) */
@@ -1006,7 +1007,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     kind: function () { return [['', '전체'], ['의원', '의원'], ['치과의원', '치과의원'], ['한의원', '한의원'], ['병원급', '병원·종합병원'], ['기타', '기타']]; },
     dept: function () { return [['', '전체']].concat(Object.keys(DCNT).sort(function (a, b) { return DCNT[b] - DCNT[a]; }).map(function (d) { return [d, d, DCNT[d]]; })); },
     sbj: function () { return [['', '전체']].concat(Object.keys(SCNT).sort(function (a, b) { return SCNT[b] - SCNT[a]; }).map(function (d) { return [d, d, SCNT[d]]; })); },
-    ar: function () { return [['', '전체'], ['0~150', '150㎡ 이하'], ['150~330', '150~330㎡'], ['330~660', '330~660㎡'], ['660~', '660㎡ 이상']]; },
+    ar: function () { return [['', '전체'], ['0~150', '150㎡ 이하']]; },
     est: function () { return [['', '전체'], ['0.5', '6개월 이내 (신규)'], ['1', '1년 이내'], ['3', '3년 이내'], ['5', '5년 이내'], ['10+', '10년 이상']]; }
   };
   var LBL = { gu: '지역', kind: '종별', dept: '진료과', sbj: '진료과목', est: '개설', ar: '신고면적' };
@@ -1393,14 +1394,14 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
         s += '<g><title>' + esc(o.nm + ' · 신고 ' + Math.round(o.ar * 10) / 10 + '㎡ (' + Math.round(o.ar / PY) + '평)' + (ri.length > 1 ? ' · ' + ri.length + '개 층' : '')) + '</title>' + partBox(i, pwh / w, '#E0A82E', 0, w - L - pwh) + (pwh >= 76 && ri.length === 1 ? '<text x="' + (X0 + L + pwh - 6) + '" y="' + (y(i) + 3 + (RH - 6) / 2 + 4) + '" text-anchor="end" font-size="10" font-weight="800" fill="#A8740E">' + Math.round(o.ar / PY) + '평</text>' : '') + '</g>';
         hl[i] = L + pwh + 2; });
     });
-    var addPill = function (yy, cy, tx) { return '<rect x="' + lx + '" y="' + (cy - 10) + '" width="72" height="20" rx="10" fill="#B0452B"/><text x="' + (lx + 36) + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (tx || '이 매물') + '</text>'; };
+    var addPill = function (yy, cy, tx, ox, dx) { var w = ox ? 92 : 72, x0 = lx + (dx || 0); return '<rect x="' + x0 + '" y="' + (cy - 10) + '" width="' + w + '" height="20" rx="10" fill="' + (ox ? '#5B3FA8' : '#B0452B') + '"/><text x="' + (x0 + w / 2) + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (tx || (ox ? '병의원 외 매물' : '이 매물')) + '</text>'; };
     rows.forEach(function (r, i) {
       if (!r.adds || !r.adds.length) return; var yy = y(i) + 3, cy = yy + (RH - 6) / 2, two = r.here && here.length === 1;
       r.adds.forEach(function (o, k) {
-        var ttl = '이 매물(임대 매물) · ' + (o.floor || '') + (o.area ? ' ' + Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
+        var C = o.ox ? '#6A4BB0' : '#C0392B', ttl = (o.ox ? '병의원 외 임대 매물 · ' : '이 매물(임대 매물) · ') + (o.floor || '') + (o.area ? ' ' + Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
         var ra = part(+o.area, [r]), own = !o.unv && o.src !== 'gs', full = ra >= 0.95 && (own || !used[i]), ov = own && !full && !k && (used[i] || r.here || r.ou) && o.area > 0;   /* 우리 매물은 겹쳐도 제 크기로 · 겹치면 평수는 오른쪽 알약에 */
-        s += '<a href="/#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title>' + (full ? '<rect x="' + (X0 - 3) + '" y="' + (yy - DY - 3) + '" width="' + (wOf(r) + DX + 6) + '" height="' + (RH - 6 + DY + 6) + '" fill="#C0392B" fill-opacity=".08" stroke="#C0392B" stroke-width="2" stroke-dasharray="6 4" rx="3"/>' : partBox(i, Math.min(ra, 0.9), '#C0392B', ov ? 0 : o.area, own && (used[i] || r.here || r.ou) ? wOf(r) * (1 - Math.min(ra, 0.9)) : used[i] || 0)) +
-          (k ? '' : addPill(yy, two ? cy + 11 : cy, ov ? '이 매물 ' + Math.round(o.area) + '평' : '')) + '</a>';
+        s += '<a href="/#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title>' + (full ? '<rect x="' + (X0 - 3) + '" y="' + (yy - DY - 3) + '" width="' + (wOf(r) + DX + 6) + '" height="' + (RH - 6 + DY + 6) + '" fill="' + C + '" fill-opacity=".08" stroke="' + C + '" stroke-width="2" stroke-dasharray="6 4" rx="3"/>' : partBox(i, Math.min(ra, 0.9), C, ov ? 0 : o.area, own && (used[i] || r.here || r.ou) ? wOf(r) * (1 - Math.min(ra, 0.9)) : used[i] || 0)) +
+          (k && !(o.ox && !r.adds.slice(0, k).some(function (q) { return q.ox; }) ) ? '' : addPill(yy, two ? cy + 11 : cy, ov && !o.ox ? '이 매물 ' + Math.round(o.area) + '평' : '', o.ox, k ? 78 : 0)) + '</a>';
         if (!full && !own) used[i] = (used[i] || 0) + pw(r, Math.min(ra, 0.9));
         if (own && !full) r.ou = 1;
       });
@@ -1408,14 +1409,14 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     multi.forEach(function (o) {
       var ix = []; rows.forEach(function (r, i) { if (isHereFloor(r.name, o.rf || o.floor)) ix.push(i); });
       var a = ix[0], z = ix[ix.length - 1], ww = Math.max.apply(null, ix.map(function (i) { return wOf(rows[i]); })), my = (y(a) + y(z) + RH) / 2 + 3;
-      var ttl = '이 매물(임대 매물) · 연층 ' + (o.floor || '') + (o.area ? ' ' + Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
-      s += '<a href="/#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title><rect x="' + (X0 - 4) + '" y="' + (y(a) + 3 - DY - 4) + '" width="' + (ww + DX + 8) + '" height="' + ((z - a + 1) * RH - 6 + DY + 8) + '" fill="#C0392B" fill-opacity=".05" stroke="#C0392B" stroke-width="2.2" stroke-dasharray="7 4" rx="4"/>' +
-        '<rect x="' + lx + '" y="' + (my - 10) + '" width="86" height="20" rx="10" fill="#B0452B"/><text x="' + (lx + 43) + '" y="' + (my + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">이 매물 · 연층</text></a>';
+      var C = o.ox ? '#6A4BB0' : '#C0392B', ttl = (o.ox ? '병의원 외 임대 매물' : '이 매물(임대 매물)') + ' · 연층 ' + (o.floor || '') + (o.area ? ' ' + Math.round(o.area) + '평' : '') + ' · 보증금 ' + (o.depText || '문의') + ' / 월세 ' + (o.rentText || '문의');
+      s += '<a href="/#item/' + encodeURIComponent(o.id) + '" class="flAdd"><title>' + esc(ttl) + '</title><rect x="' + (X0 - 4) + '" y="' + (y(a) + 3 - DY - 4) + '" width="' + (ww + DX + 8) + '" height="' + ((z - a + 1) * RH - 6 + DY + 8) + '" fill="' + C + '" fill-opacity=".05" stroke="' + C + '" stroke-width="2.2" stroke-dasharray="7 4" rx="4"/>' +
+        '<rect x="' + lx + '" y="' + (my - 10) + '" width="' + (o.ox ? 112 : 86) + '" height="20" rx="10" fill="' + (o.ox ? '#5B3FA8' : '#B0452B') + '"/><text x="' + (lx + (o.ox ? 56 : 43)) + '" y="' + (my + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (o.ox ? '병의원 외 매물 · 연층' : '이 매물 · 연층') + '</text></a>';
     });
     if (whole.length) {
-      var wo = whole[0], WW = Math.max.apply(null, rows.map(wOf)) + DX + 12, wy0 = y(0) + 3 - DY - 6, wh = n * RH - 6 + DY + 12, wttl = '임대 매물 · 통임대 · ' + (wo.floor || '') + (wo.area ? ' ' + Math.round(wo.area) + '평' : '') + ' · 보증금 ' + (wo.depText || '문의') + ' / 월세 ' + (wo.rentText || '문의');
-      s += '<a href="/#item/' + encodeURIComponent(wo.id) + '" class="flAdd"><title>' + esc(wttl) + '</title><rect x="' + (X0 - 6) + '" y="' + wy0 + '" width="' + WW + '" height="' + wh + '" fill="#C0392B" fill-opacity=".06" stroke="#C0392B" stroke-width="2.4" stroke-dasharray="7 4" rx="5"/>' +
-        '<rect x="' + lx + '" y="' + (wy0 - 2) + '" width="96" height="20" rx="10" fill="#B0452B"/><text x="' + (lx + 48) + '" y="' + (wy0 + 12) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">이 매물 · 통임대' + (whole.length > 1 ? ' ' + whole.length : '') + '</text></a>';
+      var wo = whole[0], C = wo.ox ? '#6A4BB0' : '#C0392B', WW = Math.max.apply(null, rows.map(wOf)) + DX + 12, wy0 = y(0) + 3 - DY - 6, wh = n * RH - 6 + DY + 12, wttl = '임대 매물 · 통임대 · ' + (wo.floor || '') + (wo.area ? ' ' + Math.round(wo.area) + '평' : '') + ' · 보증금 ' + (wo.depText || '문의') + ' / 월세 ' + (wo.rentText || '문의');
+      s += '<a href="/#item/' + encodeURIComponent(wo.id) + '" class="flAdd"><title>' + esc(wttl) + '</title><rect x="' + (X0 - 6) + '" y="' + wy0 + '" width="' + WW + '" height="' + wh + '" fill="' + C + '" fill-opacity=".06" stroke="' + C + '" stroke-width="2.4" stroke-dasharray="7 4" rx="5"/>' +
+        '<rect x="' + lx + '" y="' + (wy0 - 2) + '" width="' + (wo.ox ? 120 : 96) + '" height="20" rx="10" fill="' + (wo.ox ? '#5B3FA8' : '#B0452B') + '"/><text x="' + (lx + (wo.ox ? 60 : 48)) + '" y="' + (wy0 + 12) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (wo.ox ? '병의원 외 매물 · 통임대' : '이 매물 · 통임대') + (whole.length > 1 ? ' ' + whole.length : '') + '</text></a>';
     }
     if (here.length) {
       var a = here[0], z = here[here.length - 1], ww = Math.max.apply(null, here.map(function (i) { return wOf(rows[i]); })), my = (y(a) + y(z) + RH) / 2;
@@ -1478,13 +1479,13 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   addEventListener('hashchange', route);
   function detail(b) {
     var el = $('cpDet'), live = b.h.filter(function (o) { return !o.gone; });
-    var ours = b.o.slice().sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
+    var ours = b.o.concat(exOf(b)).sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
     var money = function (it) { return [it.depText, it.rentText].filter(Boolean).join(' / '); };
     el.innerHTML = '<div class="cdTop"><button type="button" class="cdBack" id="cdBack">‹ 목록</button><div class="cdTt"><h2>' + esc(b.bn || b.addr.replace(/^서울(특별시)?\s*/, '')) + '</h2><div class="cdSub" id="cdSub">' + esc(b.addr.replace(/^서울(특별시)?\s*/, '') + ' · ' + (b.dong || '')) + '</div></div>' +
       '<div class="cdStats"><div class="cdSt h"><span>운영 병의원</span><b>' + live.length + '<small>곳</small></b></div>' +
       (b.saN ? '<div class="cdSt a"><span>신고 면적 합계</span><b>' + Math.round(b.sa) + '<small>㎡</small></b>' + (b.saN < b.lv ? '<em>' + b.saN + '/' + b.lv + '곳 기준</em>' : '<em>' + Math.round(b.sa / 3.3058) + '평</em>') + '</div>' : '') +
       (b.x && b.x.length ? '<div class="cdSt x"><span>최근 폐업</span><b>' + b.x.length + '<small>곳</small></b></div>' : '') +
-      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>임대 매물<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div></div>' +
+      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div></div>' +
       '<div class="cdRow"><div class="cdMini" id="cdMini"></div><div class="cdPano" id="cdPano"><div class="cdPh">거리뷰를 불러오는 중…</div></div></div>' +
       '<div class="cdRow"><div class="cdCard" id="cdReg"><h4>건축물대장</h4><div class="cdLoad">건축물대장을 불러오는 중…</div></div><div class="cdCard cdFlv"><h4>층별 현황 <small>건축물대장 층별 용도 · 운영 병의원 · 임대 매물</small></h4><div id="cdFlv"><div class="cdLoad">불러오는 중…</div></div></div></div>' +
       '<div class="cdRow"><div class="cdCard"><h4>주변 병의원 <small>진료과별 경쟁 · 막대를 누르면 목록</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳' + (b.x && b.x.length ? ' · 최근 1년 폐업 ' + b.x.length + '곳' : '') + '</small></h4>' + hosTable(b) + '</div></div>' +
@@ -1511,6 +1512,8 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
       try { S2.geocode({ query: b.addr }, function (st, r) { var a = r && r.v2 && r.v2.addresses && r.v2.addresses[0], j = st === S2.Status.OK && a ? jbOf(a.jibunAddress) : ''; if (j) fin(j); else rev(); }); } catch (e) { rev(); }
     });
   }
+  /* 건물 안 운영 병의원 신고 면적 합계가 150㎡ 이하면, 병의원 용도가 아닌 우리 임대 매물도 상세에 「병의원 외 임대 매물」로 */
+  function exOf(b) { return b.saN && b.sa <= CAND_MAX && b.oo ? b.oo : []; }
   function hosTable(b) {
     var L = b.h.concat(b.x || []).sort(function (x, y) { return (x.gone || x.closed ? 1 : 0) - (y.gone || y.closed ? 1 : 0) || Math.max.apply(null, flList(y.fl).concat([-99])) - Math.max.apply(null, flList(x.fl).concat([-99])); });
     if (!L.length) return '<div class="cdLoad">운영 중인 병의원이 없습니다</div>';
@@ -1566,7 +1569,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     var el = $('cdFlv'), rows = [], idx = {};
     if (reg && reg.fl && reg.fl.length) {   /* 대장이 있으면 임대·매매 상세와 같은 입체도 + 층마다 병원·우리 매물 */
       var live3 = b.h.filter(function (o) { return !o.gone; }), unk3 = live3.filter(function (o) { return !o.fl; });
-      var html = flvHtml({ reg: reg, floor: '', elev: '', area: 0, _xs: b.o, _hos: live3, _stopName: (function () { var o = b.o.filter(function (x) { return !/통임대|통건물|건물\s*전체|전층|사옥/.test(String(x.floor || '') + ' ' + String(x.title || '')) && (x.cats || []).indexOf('building') < 0; })[0]; return o ? (o.rf || o.floor) : ''; })() });
+      var html = flvHtml({ reg: reg, floor: '', elev: '', area: 0, _xs: b.o.concat(exOf(b)), _hos: live3, _stopName: (function () { var o = b.o.filter(function (x) { return !/통임대|통건물|건물\s*전체|전층|사옥/.test(String(x.floor || '') + ' ' + String(x.title || '')) && (x.cats || []).indexOf('building') < 0; })[0]; return o ? (o.rf || o.floor) : ''; })() });
       if (html) {
         el.innerHTML = html + (unk3.length ? '<div class="cdUnk"><b>층 미확인</b> ' + unk3.map(function (o) { return '<span class="cdChip h">' + esc(o.nm) + '<small>' + esc(o.dept) + '</small></span>'; }).join('') + '</div>' : '');
         setTimeout(function () { el.querySelectorAll('.flvD').forEach(function (x) { x.classList.add('go'); }); }, 300);
