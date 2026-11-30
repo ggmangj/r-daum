@@ -1179,7 +1179,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
   /* 핀: 실거래가 핀처럼 칸을 나눠 표시 — [진료과] [병원매물|병원외] [폐업 n] */
   function pinHtml(b, cls) {
     var seg = [];
-    if (b.vh.length && b.vo.length) seg.push(['r', '병원매물']); else if (b.vh.length && F.o && exOf(b).length) seg.push(['p', '병원외']);
+    if (b.vh.length && b.vo.length) seg.push(['r', '병원매물']); else if (b.vh.length && F.o && F.ar && exOf(b).length) seg.push(['p', '병원외']);   /* 보라 「병원외」는 신고면적 조건을 골랐을 때만 */
     if ((b.vh.length || b.vo.length) && b.vx.length) seg.push(['g', '폐업 ' + b.vx.length]);
     var sel = SEL === b.k ? ' sel' : '';
     if (!seg.length) return '<div class="cpPin ' + cls + sel + '">' + esc(pinLabel(b)) + '</div>';
