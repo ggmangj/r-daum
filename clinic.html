@@ -704,6 +704,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
 @media (max-width:900px){.cdRow{grid-template-columns:1fr}.cdRow .cdMini{min-height:220px;order:2}.cdRow .cdPano{order:1}}
 
 .cdNa{color:#B5BBC3}.cdT td:nth-child(4){white-space:nowrap}
+.cdSbj{display:block;font-size:11.5px;color:#7A838F;margin-top:2px;line-height:1.35}.cpSbj{font-size:11.5px;color:#7A838F}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -841,8 +842,8 @@ html:not(.isMgr) .nvClinic{display:none!important}
   function prep(cd) {
     var c = cd && cd.cols || [], ix = {}; c.forEach(function (n, i) { ix[n] = i; });
     H = (cd && cd.rows || []).map(function (r) {
-      var o = { nm: String(r[ix['이름']] || '').replace(/&amp;/g, '&'), kind: r[ix['종별']] || '', gu: r[ix['구']], dong: r[ix['동']], addr: r[ix['주소']], fl: r[ix['층']] || '', tel: r[ix['전화']], est: r[ix['개설일']], dr: r[ix['의사수']], lat: +r[ix.lat], lng: +r[ix.lng], url: r[ix['홈페이지']], gone: r[ix['빠진날']] || '', first: r[ix['처음확인']], bn: ix['건물명'] != null ? r[ix['건물명']] || '' : '', ar: ix['신고면적'] != null ? +r[ix['신고면적']] || 0 : 0 };
-      o.dept = deptOf(o.nm, o.kind); o.kg = kindGrp(o.kind); o.bk = bkey(o.addr); o.y = o.est ? +o.est.slice(0, 4) : 0; return o;
+      var o = { nm: String(r[ix['이름']] || '').replace(/&amp;/g, '&'), kind: r[ix['종별']] || '', gu: r[ix['구']], dong: r[ix['동']], addr: r[ix['주소']], fl: r[ix['층']] || '', tel: r[ix['전화']], est: r[ix['개설일']], dr: r[ix['의사수']], lat: +r[ix.lat], lng: +r[ix.lng], url: r[ix['홈페이지']], gone: r[ix['빠진날']] || '', first: r[ix['처음확인']], bn: ix['건물명'] != null ? r[ix['건물명']] || '' : '', ar: ix['신고면적'] != null ? +r[ix['신고면적']] || 0 : 0, sbj: ix['진료과목'] != null ? String(r[ix['진료과목']] || '') : '' };
+      o.sl = o.sbj ? o.sbj.split(/\s*,\s*/).filter(Boolean) : []; o.dept = deptOf(o.nm, o.kind); if (o.sl.length && (o.dept === '기타 의원' || /병원/.test(o.dept))) o.dept = o.sl.length > 3 && /병원/.test(o.kind) ? o.dept : o.sl[0]; o.kg = kindGrp(o.kind); o.bk = bkey(o.addr); o.y = o.est ? +o.est.slice(0, 4) : 0; return o;
     }).filter(function (o) { return o.lat && o.lng; });
     UPD = cd && cd.updated || '';
     B = {}; H.forEach(function (o) { var b = B[o.bk] || (B[o.bk] = { k: o.bk, addr: o.bk, dong: o.dong, gu: o.gu, lat: o.lat, lng: o.lng, h: [], o: [], bn: '', bc: {} }); b.h.push(o); o.b = b; if (o.bn) { var bk2 = o.bn.replace(/\s*[A-Za-z가-힣]동$/, ''); b.bc[bk2] = (b.bc[bk2] || 0) + 1; if (!b.bn || b.bc[bk2] > b.bc[b.bn]) b.bn = bk2; } });
@@ -901,9 +902,9 @@ html:not(.isMgr) .nvClinic{display:none!important}
   var NOWY = new Date().getFullYear() + (new Date().getMonth() / 12);
   function passH(o) {
     if (o.gone) return false;
-    if (F.gu && o.gu !== F.gu) return false; if (F.kind && o.kg !== F.kind) return false; if (F.dept && o.dept !== F.dept) return false;
+    if (F.gu && o.gu !== F.gu) return false; if (F.kind && o.kg !== F.kind) return false; if (F.dept && o.dept !== F.dept && o.sl.indexOf(F.dept) < 0) return false;   /* 간판 진료과 또는 신고 진료과목에 들어 있으면 */
     if (F.est) { if (!o.est) return false; var ey = +o.est.slice(0, 4) + (+o.est.slice(5, 7) - 1) / 12, age = NOWY - ey; if (F.est === '10+' ? age < 10 : age > +F.est) return false; }
-    if (F.q) { var q = F.q.replace(/\s+/g, ''); if ((o.nm + o.addr + o.dept).replace(/\s+/g, '').indexOf(q) < 0) return false; }
+    if (F.q) { var q = F.q.replace(/\s+/g, ''); if ((o.nm + o.addr + o.dept + o.sbj).replace(/\s+/g, '').indexOf(q) < 0) return false; }
     return true;
   }
   function passO(it) { if (it.cand ? !F.c : !F.o) return false; if (F.gu && it.gu !== F.gu) return false; if (F.q) { var q = F.q.replace(/\s+/g, ''); if ((it.title + it.dong + (it.bn || '') + (it.jb || '')).replace(/\s+/g, '').indexOf(q) < 0) return false; } return true; }
@@ -1009,7 +1010,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
       '<div class="cpFl">' + ks.map(function (k) {
         return '<div class="cpFr"><b>' + esc(k) + '</b><div>' + fl[k].map(function (x) {
           if (x.t === 'o') { var it = x.it; return '<div class="cpH"><span class="cpTg ' + (it.cand ? 'c">가능 후보' : it.src === 'gs' ? 'o">공클 매물' : 'o">우리 매물') + '</span><strong>' + esc((it.area ? Math.round(it.area) + '평 · ' : '') + [it.depText, it.rentText].filter(Boolean).join(' / ')) + '</strong>' + (it.cand ? '<br><span>' + esc(it.cand.join(' · ')) + '</span>' : '') + '<a class="lk" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 보기 ›</a></div>'; }
-          var o = x.o; return '<div class="cpH"><span class="cpTg ' + (o.gone ? 'g' : 'h') + '">' + (o.gone ? '빠짐' : '운영') + '</span><strong>' + esc(o.nm) + '</strong><br><span>' + esc([o.dept, o.est ? o.est.slice(0, 7).replace('-', '.') + ' 개설' : '', o.dr ? '의사 ' + o.dr : '', o.ar ? '신고 ' + Math.round(o.ar) + '㎡' : ''].filter(Boolean).join(' · ')) + '</span>' + (o.tel ? '<br><a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</div>';
+          var o = x.o; return '<div class="cpH"><span class="cpTg ' + (o.gone ? 'g' : 'h') + '">' + (o.gone ? '빠짐' : '운영') + '</span><strong>' + esc(o.nm) + '</strong><br><span>' + esc([o.dept, o.est ? o.est.slice(0, 7).replace('-', '.') + ' 개설' : '', o.dr ? '의사 ' + o.dr : '', o.ar ? '신고 ' + Math.round(o.ar) + '㎡' : ''].filter(Boolean).join(' · ')) + '</span>' + (o.sbj && o.sbj !== o.dept ? '<br><span class="cpSbj">진료과목 ' + esc(o.sbj) + '</span>' : '') + (o.tel ? '<br><a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</div>';
         }).join('') + '</div></div>';
       }).join('') + '</div>' + (b.lone ? '' : '<a class="cpGo" href="#b=' + encodeURIComponent(b.k) + '">건물 상세 보기 ›</a>');
     p.hidden = false; p.querySelector('.x').onclick = function () { p.hidden = true; SEL = null; draw(); };
@@ -1263,7 +1264,7 @@ html:not(.isMgr) .nvClinic{display:none!important}
     var L = b.h.slice().sort(function (x, y) { return (x.gone ? 1 : 0) - (y.gone ? 1 : 0) || Math.max.apply(null, flList(y.fl).concat([-99])) - Math.max.apply(null, flList(x.fl).concat([-99])); });
     if (!L.length) return '<div class="cdLoad">운영 중인 병의원이 없습니다</div>';
     return '<table class="cdT"><thead><tr><th>층</th><th>병의원</th><th>진료과</th><th>신고 면적</th><th>개설</th><th>의사</th><th>전화</th></tr></thead><tbody>' + L.map(function (o) {
-      return '<tr class="' + (o.gone ? 'gone' : '') + '"><td>' + esc(o.fl || '-') + '</td><td><b>' + esc(o.nm) + '</b>' + (o.gone ? ' <span class="cpTg g">목록에서 빠짐 ' + esc(o.gone) + '</span>' : '') + '</td><td>' + esc(o.dept) + '</td><td>' + (o.ar ? esc(Math.round(o.ar * 10) / 10 + '㎡ (' + Math.round(o.ar / 3.3058) + '평)') : '<span class="cdNa">-</span>') + '</td><td>' + esc(o.est ? o.est.slice(0, 7).replace('-', '.') : '') + '</td><td>' + (o.dr || '') + '</td><td>' + (o.tel ? '<a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</td></tr>';
+      return '<tr class="' + (o.gone ? 'gone' : '') + '"><td>' + esc(o.fl || '-') + '</td><td><b>' + esc(o.nm) + '</b>' + (o.gone ? ' <span class="cpTg g">목록에서 빠짐 ' + esc(o.gone) + '</span>' : '') + '</td><td>' + esc(o.dept) + (o.sbj && o.sbj !== o.dept ? '<small class="cdSbj">' + esc(o.sbj) + '</small>' : '') + '</td><td>' + (o.ar ? esc(Math.round(o.ar * 10) / 10 + '㎡ (' + Math.round(o.ar / 3.3058) + '평)') : '<span class="cdNa">-</span>') + '</td><td>' + esc(o.est ? o.est.slice(0, 7).replace('-', '.') : '') + '</td><td>' + (o.dr || '') + '</td><td>' + (o.tel ? '<a href="tel:' + esc(o.tel.replace(/[^0-9]/g, '')) + '">' + esc(o.tel) + '</a>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>';
   }
   function near(b) {
