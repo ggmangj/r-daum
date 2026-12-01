@@ -852,6 +852,23 @@ body.cpDetOn .cpTtl{display:none}
 .cdSt.o.cur{border-color:#C2560A;box-shadow:0 0 0 2px #C2560A inset}.cdSt.o.ox.cur{border-color:#5B3FA8;box-shadow:0 0 0 2px #5B3FA8 inset}
 .cdSt.o.hasph{cursor:pointer}
 @media (max-width:900px){.cdMt{right:14px}.cdMv .go{top:auto;bottom:64px;left:14px;right:auto}.cdMv .ar{width:34px;height:34px;font-size:20px}}
+
+/* 사진 칸 B: 왼쪽 큰 사진 + 오른쪽 작은 사진 */
+.cdSvIn{width:100%;height:100%}
+.cdPano.med{background:transparent;overflow:visible}
+.cdMg{position:absolute;inset:0;display:flex;gap:8px}
+.cdMg .cdMv{position:relative;inset:auto;flex:1;min-width:0;height:100%;border-radius:16px;overflow:hidden}
+.cdMg .cdMv .cnt{bottom:14px}
+.cdMg .cdMt{right:120px}
+.cdMg .cdMth{position:static;flex:1;min-width:0;display:grid;gap:8px;overflow:hidden;padding:0}
+.cdMg .cdMth button{width:100%;height:100%;min-height:0;border-radius:10px;border:0;opacity:1;background-color:#E9E6DF;box-shadow:none;transition:filter .15s}
+.cdMg .cdMth button:hover{filter:brightness(1.08)}
+.cdMg .cdMth button.on{box-shadow:inset 0 0 0 3px #C0392B}
+.cdMg .cdMth button:not(.on){filter:saturate(.85) brightness(.92)}
+.cdMg .cdMth button:not(.on):hover{filter:none}
+@media (max-width:900px){.cdPano.med{height:auto}.cdMg{position:static;flex-direction:column}.cdMg .cdMv{width:100%;max-width:none;height:auto;aspect-ratio:4/3}.cdMg .cdMth{display:flex;overflow-x:auto;scrollbar-width:none}.cdMg .cdMth button{flex:none;width:72px;height:54px}.cdMg .cdMt{right:14px}}
+@media (max-width:900px){.cdMg .cdMv .go{top:auto;bottom:12px;left:12px;right:auto}.cdMg .cdMv .cnt{bottom:12px;right:12px}}
+.cdPano,.cdRow>*{min-width:0}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1678,7 +1695,7 @@ body.cpDetOn .cpTtl{display:none}
   var MED = null;
   function media(b) {
     var L = b.o.concat(exOf(b)).filter(function (it) { return phOf(it).length; }).sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
-    MED = { b: b, L: L, t: 0, i: 0 };
+    MED = { b: b, L: L, t: 0, i: 0 }; $('cdPano').classList.remove('med');
     if (!L.length) { pano(b); return; }
     medDraw();
   }
@@ -1686,13 +1703,15 @@ body.cpDetOn .cpTtl{display:none}
   function medDraw() {
     var el = $('cdPano'), M2 = MED, n = M2.L.length, sv = M2.t >= n;
     var tabs = '<div class="cdMt">' + M2.L.map(function (it, k) { return '<button type="button" data-t="' + k + '" class="' + (k === M2.t ? 'on' + (it.ox ? ' ox' : '') : '') + '">' + esc((it.floor || '') + (it.area ? ' ' + Math.round(it.area * 3.3058) + '㎡' : '') + ' · 사진 ' + phOf(it).length) + '</button>'; }).join('') + '<button type="button" data-t="' + n + '" class="' + (sv ? 'on sv' : '') + '">거리뷰</button></div>';
-    if (sv) { el.innerHTML = '<div class="cdSv"></div>' + tabs; pano(M2.b, el.querySelector('.cdSv')); }
+    el.classList.toggle('med', !sv && phOf(M2.L[M2.t]).length > 1);
+    if (sv) { el.innerHTML = '<div class="cdSv"><div class="cdSvIn"></div></div>' + tabs; pano(M2.b, el.querySelector('.cdSvIn')); }   /* 네이버 거리뷰가 담는 칸을 position:relative로 바꿔서 안쪽 칸에 넣음 */
     else {
       var it = M2.L[M2.t], P = phOf(it), i = Math.max(0, Math.min(P.length - 1, M2.i)); M2.i = i;
-      el.innerHTML = '<div class="cdMv"><img src="' + phUrl(P[i]) + '" alt="' + esc((it.floor || '') + ' 매물 사진 ' + (i + 1)) + '" referrerpolicy="no-referrer">' +
+      el.innerHTML = '<div class="cdMg"><div class="cdMv"><img src="' + phUrl(P[i]) + '" alt="' + esc((it.floor || '') + ' 매물 사진 ' + (i + 1)) + '" referrerpolicy="no-referrer">' +
         (P.length > 1 ? '<button type="button" class="ar l" data-d="-1" aria-label="이전 사진">‹</button><button type="button" class="ar r" data-d="1" aria-label="다음 사진">›</button>' : '') +
-        '<span class="cnt">' + (i + 1) + ' / ' + P.length + '</span><a class="go" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 ↗</a></div>' + tabs +
-        (P.length > 1 ? '<div class="cdMth">' + P.map(function (id, k) { return '<button type="button" data-i="' + k + '" class="' + (k === i ? 'on' : '') + '" style="background-image:url(\'' + phUrl(id, 240) + '\')" aria-label="사진 ' + (k + 1) + '"></button>'; }).join('') + '</div>' : '');
+        '<span class="cnt">' + (i + 1) + ' / ' + P.length + '</span><a class="go" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 ↗</a>' + tabs + '</div>' +
+        (P.length > 1 ? '<div class="cdMth">' + P.map(function (id, k) { return '<button type="button" data-i="' + k + '" class="' + (k === i ? 'on' : '') + '" style="background-image:url(\'' + phUrl(id, 400) + '\')" aria-label="사진 ' + (k + 1) + '"></button>'; }).join('') + '</div>' : '') + '</div>';
+      thFit();
     }
     el.onclick = function (e) {
       var t = e.target.closest('[data-t]'); if (t) { medTab(+t.dataset.t); return; }
@@ -1701,6 +1720,22 @@ body.cpDetOn .cpTtl{display:none}
     };
     document.querySelectorAll('#cpDet .cdSt.o').forEach(function (c) { var k = M2.L.findIndex(function (x) { return x.id === c.dataset.mid; }); c.classList.toggle('cur', !sv && k === M2.t); });
   }
+  /* 오른쪽 작은 사진: 칸 크기에 맞춰 열 수를 골라 빈 곳 없이 4:3에 가깝게 채움 */
+  function thFit() {   /* 작은 사진을 4:3으로 빈칸 없이 쌓고, 남는 너비를 큰 사진에 줌 (큰 사진이 너무 넓적해지지 않게 열 수를 고름) */
+    var el = $('cdPano'), g = el && el.querySelector('.cdMth'); if (!g) return;
+    if (window.innerWidth <= 900) { g.style.cssText = ''; return; }
+    var n = g.children.length, T = el.clientWidth, H = el.clientHeight, gap = 8, best = null;
+    if (!T || !H) return;
+    for (var c = 1; c <= Math.min(5, n); c++) {
+      var r = Math.ceil(n / c), th = (H - (r - 1) * gap) / r, tw = th * 4 / 3, pw = c * tw + (c - 1) * gap, ba = (T - pw - gap) / H;
+      if (ba < .9) continue;
+      var sc = (r * c - n) * .6 + Math.abs(Math.log(ba / 1.5));
+      if (!best || sc < best.sc) best = { sc: sc, c: c, r: r, pw: pw };
+    }
+    if (!best) { best = { c: 2, r: Math.ceil(n / 2), pw: T * .3 }; }
+    g.style.cssText = 'flex:none;width:' + Math.round(best.pw) + 'px;grid-template-columns:repeat(' + best.c + ',1fr);grid-template-rows:repeat(' + best.r + ',1fr)';
+  }
+  window.addEventListener('resize', function () { clearTimeout(thFit.t); thFit.t = setTimeout(thFit, 120); });
   /* 위쪽 임대 매물 카드: 사진이 있으면 누를 때 사진 칸을 그 매물로 (↗는 매물 상세) */
   document.addEventListener('click', function (e) {
     var c = e.target.closest('#cpDet .cdSt.o.hasph'); if (!c || e.target.closest('.go') || !MED) return;
