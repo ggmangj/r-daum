@@ -1022,7 +1022,7 @@ body.cpDetOn .cpTtl{display:none}
   function gk(la, ln) { return Math.floor(la / 0.0003) + ':' + Math.floor(ln / 0.0003); }
   function nearB(it) {
     var a = Math.floor(it.lat / 0.0003), c = Math.floor(it.lng / 0.0003), best = null, bd = 25;
-    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) (GRID[(a + i) + ':' + (c + j)] || []).forEach(function (b) { var d = dist(it, b); if (d < bd) { bd = d; best = b; } });
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) (GRID[(a + i) + ':' + (c + j)] || []).forEach(function (b) { if (it.nb && it.nb[b.k]) return; var d = dist(it, b); if (d < bd) { bd = d; best = b; } });
     return best;
   }
   /* 매물: 병의원 매물(주황 · 우리 매물 + 공클) + 병의원 가능 후보(보라 · 우리 매물) — 같은 건물(25m 안) 병원 묶음에 붙임 */
@@ -1047,6 +1047,41 @@ body.cpDetOn .cpTtl{display:none}
         if (BL.indexOf(best) < 0) { BL.push(best); var gk2 = gk(best.lat, best.lng); (GRID[gk2] = GRID[gk2] || []).push(best); } it.b = best;
       }
       O.push(it); if (best) best.o.push(it);
+    });
+    setTimeout(jbCheck, 0);
+  }
+  /* 번지 확인: 25m 안 병의원 건물에 붙인 매물이라도 매물 번지와 그 건물 번지가 다르면 떼어 냄 (바로 옆 건물 매물이 섞이지 않게) */
+  var JBC = {}; try { JBC = JSON.parse(localStorage.getItem('cpJb1') || '{}') || {}; } catch (e) { }
+  var JBRUN = 0;
+  function lotsOf(t) { return (String(t || '').match(/산?\d+(?:-\d+)?/g) || []).map(function (x) { return x.replace(/^산/, '산'); }); }
+  function jbRoad(b) {   /* 도로명주소로만 지번을 찾음 (좌표 역검색은 옆 필지가 나올 수 있어 번지 확인에 쓰지 않음) */
+    return new Promise(function (res) {
+      var S2 = naver.maps.Service; if (!S2 || !S2.geocode || !b.addr) return res('');
+      var t = setTimeout(function () { res(''); }, 6000);
+      try { S2.geocode({ query: b.addr }, function (st, r) { clearTimeout(t); var a = r && r.v2 && r.v2.addresses && r.v2.addresses[0]; res(st === S2.Status.OK && a ? jbOf(a.jibunAddress) : ''); }); } catch (e) { clearTimeout(t); res(''); }
+    });
+  }
+  function jbCheck() {
+    if (JBRUN) return;
+    var todo = BL.filter(function (b) { return !b.lo && b.o.concat(b.oo || []).some(function (it) { return it.jb && !(it.ck && it.ck[b.k]); }); });
+    if (!todo.length) return;
+    JBRUN = 1; var moved = 0, k = 0;
+    var one = function (b) {
+      var c = JBC[b.k] || (b.lo ? b.jb0 : '');
+      return (c ? Promise.resolve(c) : jbRoad(b)).then(function (jb) {
+        if (!jb) return; b.jb0 = b.jb0 || jb; if (!JBC[b.k]) { JBC[b.k] = jb; try { localStorage.setItem('cpJb1', JSON.stringify(JBC)); } catch (e) { } }
+        var m = /([가-힣0-9]+(?:동|가))\s+(산?\d+(?:-\d+)?)$/.exec(jb); if (!m) return;
+        b.o.concat(b.oo || []).forEach(function (it) {
+          if (!it.jb) return; it.ck = it.ck || {}; if (it.ck[b.k]) return; it.ck[b.k] = 1;
+          if ((it.dong && it.dong !== m[1]) || lotsOf(it.jb).indexOf(m[2]) < 0) { it.nb = it.nb || {}; it.nb[b.k] = 1; moved++; }
+        });
+      }).catch(function () { });
+    };
+    var next = function () { if (k >= todo.length) return Promise.resolve(); var b = todo[k++]; return one(b).then(next); };
+    Promise.all([next(), next(), next()]).then(function () {
+      JBRUN = 0; if (!moved) return;
+      attach(); try { apply(false); } catch (e) { }
+      if (DET.k && B[DET.k] && $('cpDet').innerHTML) { var st = document.querySelector('#cpDet .cdStats'); if (st) st.outerHTML = statsHtml(B[DET.k]); try { media(B[DET.k]); if (B[DET.k].reg) flv(B[DET.k], B[DET.k].reg); } catch (e) { } }
     });
   }
   function dist(a, b) { var R = 6371000, toR = Math.PI / 180, dLat = (b.lat - a.lat) * toR, dLng = (b.lng - a.lng) * toR, x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
@@ -1572,7 +1607,7 @@ body.cpDetOn .cpTtl{display:none}
       '<div class="cdRow"><div class="cdCard"><h4>주변 병의원 <small>진료과별 경쟁 · 막대를 누르면 목록</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳' + (b.x && b.x.length ? ' · 최근 1년 폐업 ' + b.x.length + '곳' : '') + '</small></h4>' + hosTable(b) + '</div></div>' +
       '<div class="cdOffice"><b>부동산다움공인중개사사무소</b><span>서울 강남구 논현로175길 11 일상빌딩 1층 101호 · 압구정역 5번출구</span><a href="tel:025551165">02-555-1165</a><span>airbbb@naver.com · r-daum.com</span></div>';
     $('cdBack').onclick = function () { if (history.length > 1 && /#b=/.test(location.hash)) history.back(); else location.hash = ''; };
-    NR.d = ''; NR.all = 0; near(b); media(b); mini(b); flv(b, null);
+    NR.d = ''; NR.all = 0; near(b); media(b); mini(b); flv(b, null); setTimeout(jbCheck, 0);
     loadReg(b);
   }
   /* 건축물대장: 못 받으면 이유 + 「다시 불러오기」 (층별 현황은 병의원·매물 층 목록으로 대신) */
@@ -1757,6 +1792,7 @@ body.cpDetOn .cpTtl{display:none}
       ((SRC.pub && SRC.pub.items) || []).forEach(addIt); ((SRC.ext && SRC.ext.items) || []).forEach(addIt);
       var g = SRC.gsm && SRC.gsm.rows ? SRC.gsm : SRC.gsp;
       ((g && g.rows) || []).forEach(function (x) { addIt({ id: x[0], src: 'gs', cats: String(x[1] || '').split(',').filter(Boolean), title: x[3], gu: x[4], dong: x[5], floor: x[6], area: +x[7] || 0, depText: x[10], rentText: x[11], mgmt: x[12], lat: +x[19], lng: +x[20], jb: x.length >= 25 ? x[21] || '' : '', rcg: x.length >= 26 ? +x[25] || 0 : 0 }); });
+      var jm = SRC.ext && SRC.ext.jb || {}, bm = SRC.ext && SRC.ext.bn || {}; L.forEach(function (it) { if (!it.jb && jm[it.id]) it.jb = jm[it.id]; if (!it.bn && bm[it.id]) it.bn = bm[it.id]; });   /* 공개 매물은 번지가 따로 옴 (매니저 전용) */
       LS = L; attach(); apply(false);
     };
     var got = function (k) { return function (v) { SRC[k] = v; left--; rebuild(); if (!left && !SRC.pub && !SRC.ext) msg('매물 자료를 불러오지 못했습니다', true); }; };
