@@ -829,6 +829,11 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .dot.p{background:#6A4BB0}.dot.n{background:#D9822B}
 .cpPin.p{background:#6A4BB0}.cpPin.p:after{border-top-color:#6A4BB0}
 .cpK.p{background:#6A4BB0}.cpTg.p{background:#F4F0FB;color:#5B3FA8}
+
+/* 제목·조건 한 줄 */
+.cpTtl{margin:0 6px 0 0;font-size:22px;font-weight:900;letter-spacing:-.8px;white-space:nowrap;flex:none;align-self:center}
+@media (max-width:900px){.cpTtl{font-size:19px}}
+body.cpDetOn .cpTtl{display:none}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -860,8 +865,8 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 </div>
 </header>
 <main class="cpMain">
-<div class="cpHead"><h1>병의원 지도</h1><p id="cpSub">심평원 운영 병의원을 불러오는 중…</p></div>
 <div class="cpTools" id="cpTools">
+<h1 class="cpTtl">병의원 지도</h1>
 <div class="cpChip" data-k="gu"><button type="button"><b>지역</b><i>강남·서초</i></button></div>
 <div class="cpChip" data-k="kind"><button type="button"><b>종별</b><i>전체</i></button></div>
 <div class="cpChip" data-k="dept"><button type="button"><b>진료과</b><i>전체</i></button></div>
@@ -882,7 +887,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 <div class="cpList"><div class="cpLh"><b id="cpLc">지도 안 0곳</b><span>지도 가운데에서 가까운 순</span></div><div id="cpLb" class="cpLb"></div></div>
 </div>
 <div id="cpDet" class="cpDet"></div>
-<p class="cpNote">자료: 건강보험심사평가원 병원정보서비스 (요양기관 신고 기준) · 행정안전부 의원·병원 인허가 (신고 면적·진료과목·폐업) — 매일 새벽 자동 갱신. 「신규」는 개설 6개월 이내입니다. 층은 주소에 적힌 층 기준이며 적혀 있지 않으면 「층 미확인」으로 표시합니다. 직원 전용 화면입니다.</p>
+<p class="cpNote"><span id="cpSub">자료를 불러오는 중…</span> · 자료: 건강보험심사평가원 병원정보서비스 · 행정안전부 의원·병원 인허가</p>
 </main>
 
 <footer class="siteFoot" style="background: #294652; color: #C6CED7; font-size: 14px">
@@ -1671,7 +1676,7 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
     var go = function (cd) {
       prep(cd);
       var gn = H.filter(function (o) { return !o.gone && o.gu === '강남구'; }).length, sn = H.filter(function (o) { return !o.gone && o.gu === '서초구'; }).length;
-      $('cpSub').textContent = H.length ? '심평원 운영 병의원 · 매일 새벽 자동 갱신 (' + (UPD || '-') + ') · 강남구 ' + gn.toLocaleString() + ' · 서초구 ' + sn.toLocaleString() + '곳' : '병의원 자료가 아직 없습니다 — 홈페이지 연동 스크립트에서 setupClinics를 한 번 실행해 주세요';
+      $('cpSub').textContent = H.length ? '자동 갱신 ' + (UPD || '-') + ' · 운영 병의원 강남구 ' + gn.toLocaleString() + ' · 서초구 ' + sn.toLocaleString() + '곳' : '병의원 자료가 아직 없습니다';
       apply(false); route();
     };
     if (c && c.cd && Date.now() - c.t < 6 * 3600e3) go(c.cd);
