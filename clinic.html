@@ -834,6 +834,24 @@ u.nw{color:#C2560A}u.xx{color:#7B8494}
 .cpTtl{margin:0 6px 0 0;font-size:22px;font-weight:900;letter-spacing:-.8px;white-space:nowrap;flex:none;align-self:center}
 @media (max-width:900px){.cpTtl{font-size:19px}}
 body.cpDetOn .cpTtl{display:none}
+
+/* 사진 칸: 매물별 탭 + 넘겨보기 + 작은 사진 (A안) */
+.cdMv{position:absolute;inset:0;background:#1d2428;display:flex;align-items:center;justify-content:center}
+.cdMv img{width:100%;height:100%;object-fit:cover}
+.cdMv .ar{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#14191F;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cdMv .ar.l{left:14px}.cdMv .ar.r{right:14px}.cdMv .ar:hover{background:#fff}
+.cdMv .cnt{position:absolute;right:14px;bottom:64px;background:rgba(20,25,31,.7);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.cdMv .go{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.94);color:#A84A06;font-weight:800;font-size:12.5px;border-radius:999px;padding:6px 12px;text-decoration:none}
+.cdMt{position:absolute;left:14px;top:14px;right:130px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}
+.cdMt button{pointer-events:auto;border:0;border-radius:999px;padding:6px 12px;font:700 12.5px 'Noto Sans KR',sans-serif;background:rgba(255,255,255,.9);color:#4A5563;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.cdMt button.on{background:#C0392B;color:#fff}.cdMt button.on.ox{background:#6A4BB0}.cdMt button.on.sv{background:#294652}
+.cdMth{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3}
+.cdMth button{flex:none;width:64px;height:44px;border-radius:6px;border:2px solid rgba(255,255,255,.7);background-size:cover;background-position:center;cursor:pointer;opacity:.75;padding:0}
+.cdMth button.on{border-color:#fff;opacity:1;box-shadow:0 0 0 2px #C0392B}
+.cdSv{position:absolute;inset:0}
+.cdSt.o.cur{border-color:#C2560A;box-shadow:0 0 0 2px #C2560A inset}.cdSt.o.ox.cur{border-color:#5B3FA8;box-shadow:0 0 0 2px #5B3FA8 inset}
+.cdSt.o.hasph{cursor:pointer}
+@media (max-width:900px){.cdMt{right:14px}.cdMv .go{top:auto;bottom:64px;left:14px;right:auto}.cdMv .ar{width:34px;height:34px;font-size:20px}}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1134,6 +1152,7 @@ body.cpDetOn .cpTtl{display:none}
   function runQ() {
     var q = $('cpQ').value.trim(), m = JRE.exec(q);
     if (!q && QMK) { QMK.setMap(null); QMK = null; }
+    if (!(m && q)) pickClose();   /* 번지 검색이 아니면 동 고르기 창을 닫음 */
     if (m && q) { if (F.q) { F.q = ''; apply(false); } jibun(m); return; }
     F.q = q; apply(!!q);
     if (/^[A-Za-z][A-Za-z0-9]{4,}$/.test(q)) { var id = q.toUpperCase(), it = O.filter(function (x) { return String(x.id || '').toUpperCase() === id; })[0] || O.filter(function (x) { return String(x.id || '').toUpperCase().indexOf(id) === 0; })[0];
@@ -1534,7 +1553,7 @@ body.cpDetOn .cpTtl{display:none}
     return '<div class="cdStats"><div class="cdSt h"><span>운영 병의원</span><b>' + live.length + '<small>곳</small></b></div>' +
       (b.saN ? '<div class="cdSt a"><span>신고 면적 합계</span><b>' + Math.round(b.sa) + '<small>㎡</small></b>' + (b.saN < b.lv ? '<em>' + b.saN + '/' + b.lv + '곳 기준</em>' : '<em>' + Math.round(b.sa / 3.3058) + '평</em>') + '</div>' : '') +
       (b.x && b.x.length ? '<div class="cdSt x"><span>최근 폐업</span><b>' + b.x.length + '<small>곳</small></b></div>' : '') +
-      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + ' — 매물 상세 보기') + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div>';
+      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + (phOf(it).length ? ' hasph' : '') + '" data-mid="' + esc(it.id) + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + (phOf(it).length ? ' — 누르면 사진 · ↗는 매물 상세' : ' — 매물 상세 보기')) + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true" class="go">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em></a>'; }).join('') : '') + '</div>';
   }
   /* 건물 대장을 받으면: 대장 없이 「병의원 외」로 분류됐던 매물 중 그 층이 의원 용도면 병원 매물로 옮김 */
   function promote(b, reg) {
@@ -1553,7 +1572,7 @@ body.cpDetOn .cpTtl{display:none}
       '<div class="cdRow"><div class="cdCard"><h4>주변 병의원 <small>진료과별 경쟁 · 막대를 누르면 목록</small></h4><div id="cdNear"></div></div><div class="cdCard"><h4>이 건물 병의원 <small>' + live.length + '곳' + (b.x && b.x.length ? ' · 최근 1년 폐업 ' + b.x.length + '곳' : '') + '</small></h4>' + hosTable(b) + '</div></div>' +
       '<div class="cdOffice"><b>부동산다움공인중개사사무소</b><span>서울 강남구 논현로175길 11 일상빌딩 1층 101호 · 압구정역 5번출구</span><a href="tel:025551165">02-555-1165</a><span>airbbb@naver.com · r-daum.com</span></div>';
     $('cdBack').onclick = function () { if (history.length > 1 && /#b=/.test(location.hash)) history.back(); else location.hash = ''; };
-    NR.d = ''; NR.all = 0; near(b); pano(b); mini(b); flv(b, null);
+    NR.d = ''; NR.all = 0; near(b); media(b); mini(b); flv(b, null);
     loadReg(b);
   }
   /* 건축물대장: 못 받으면 이유 + 「다시 불러오기」 (층별 현황은 병의원·매물 층 목록으로 대신) */
@@ -1618,8 +1637,47 @@ body.cpDetOn .cpTtl{display:none}
     var mm = new naver.maps.Map('cdMini', { center: new naver.maps.LatLng(b.lat, b.lng), zoom: 17, scaleControl: false, mapDataControl: false, zoomControl: false, draggable: true, scrollWheel: false });
     new naver.maps.Marker({ map: mm, position: new naver.maps.LatLng(b.lat, b.lng), icon: { content: '<div class="cpPin h">' + esc(b.bn || '이 건물') + '</div>', anchor: new naver.maps.Point(0, 0) } });
   }
-  function pano(b) {
-    var el = $('cdPano'); if (!naver.maps.Panorama) { el.innerHTML = '<div class="cdPh">거리뷰를 쓸 수 없습니다</div>'; return; }
+  /* ---------- 사진 칸: 우리 매물 사진(매물별 탭 · 넘겨보기 · 작은 사진) + 마지막 탭 거리뷰 ---------- */
+  function phOf(it) { var a = it && (it.photos || it.ph || []); return Array.isArray(a) ? a.filter(Boolean) : []; }
+  function phUrl(id, w) { return /^https?:/.test(id) ? id : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1600); }
+  var MED = null;
+  function media(b) {
+    var L = b.o.concat(exOf(b)).filter(function (it) { return phOf(it).length; }).sort(function (p, q) { return flNum(String(q.floor || '').replace(/지하\s*(\d+)/, 'B$1')) - flNum(String(p.floor || '').replace(/지하\s*(\d+)/, 'B$1')); });
+    MED = { b: b, L: L, t: 0, i: 0 };
+    if (!L.length) { pano(b); return; }
+    medDraw();
+  }
+  function medTab(t) { if (!MED) return; MED.t = t; MED.i = 0; medDraw(); }
+  function medDraw() {
+    var el = $('cdPano'), M2 = MED, n = M2.L.length, sv = M2.t >= n;
+    var tabs = '<div class="cdMt">' + M2.L.map(function (it, k) { return '<button type="button" data-t="' + k + '" class="' + (k === M2.t ? 'on' + (it.ox ? ' ox' : '') : '') + '">' + esc((it.floor || '') + (it.area ? ' ' + Math.round(it.area * 3.3058) + '㎡' : '') + ' · 사진 ' + phOf(it).length) + '</button>'; }).join('') + '<button type="button" data-t="' + n + '" class="' + (sv ? 'on sv' : '') + '">거리뷰</button></div>';
+    if (sv) { el.innerHTML = '<div class="cdSv"></div>' + tabs; pano(M2.b, el.querySelector('.cdSv')); }
+    else {
+      var it = M2.L[M2.t], P = phOf(it), i = Math.max(0, Math.min(P.length - 1, M2.i)); M2.i = i;
+      el.innerHTML = '<div class="cdMv"><img src="' + phUrl(P[i]) + '" alt="' + esc((it.floor || '') + ' 매물 사진 ' + (i + 1)) + '" referrerpolicy="no-referrer">' +
+        (P.length > 1 ? '<button type="button" class="ar l" data-d="-1" aria-label="이전 사진">‹</button><button type="button" class="ar r" data-d="1" aria-label="다음 사진">›</button>' : '') +
+        '<span class="cnt">' + (i + 1) + ' / ' + P.length + '</span><a class="go" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">매물 상세 ↗</a></div>' + tabs +
+        (P.length > 1 ? '<div class="cdMth">' + P.map(function (id, k) { return '<button type="button" data-i="' + k + '" class="' + (k === i ? 'on' : '') + '" style="background-image:url(\'' + phUrl(id, 240) + '\')" aria-label="사진 ' + (k + 1) + '"></button>'; }).join('') + '</div>' : '');
+    }
+    el.onclick = function (e) {
+      var t = e.target.closest('[data-t]'); if (t) { medTab(+t.dataset.t); return; }
+      var d = e.target.closest('[data-d]'); if (d) { var P2 = phOf(MED.L[MED.t]); MED.i = (MED.i + (+d.dataset.d) + P2.length) % P2.length; medDraw(); return; }
+      var k = e.target.closest('[data-i]'); if (k) { MED.i = +k.dataset.i; medDraw(); }
+    };
+    document.querySelectorAll('#cpDet .cdSt.o').forEach(function (c) { var k = M2.L.findIndex(function (x) { return x.id === c.dataset.mid; }); c.classList.toggle('cur', !sv && k === M2.t); });
+  }
+  /* 위쪽 임대 매물 카드: 사진이 있으면 누를 때 사진 칸을 그 매물로 (↗는 매물 상세) */
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('#cpDet .cdSt.o.hasph'); if (!c || e.target.closest('.go') || !MED) return;
+    var k = MED.L.findIndex(function (x) { return x.id === c.dataset.mid; }); if (k < 0) return;
+    e.preventDefault(); medTab(k); var el = $('cdPano'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!MED || !document.body.classList.contains('cpDetOn') || MED.t >= MED.L.length || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { var P = phOf(MED.L[MED.t]); if (P.length < 2) return; MED.i = (MED.i + (e.key === 'ArrowRight' ? 1 : -1) + P.length) % P.length; medDraw(); }
+  });
+  function pano(b, into) {
+    var el = into || $('cdPano'); if (!naver.maps.Panorama) { el.innerHTML = '<div class="cdPh">거리뷰를 쓸 수 없습니다</div>'; return; }
     el.innerHTML = ''; var pos = new naver.maps.LatLng(b.lat, b.lng);
     try {
       var p = new naver.maps.Panorama(el, { position: pos, pov: { pan: 0, tilt: 12, fov: 100 }, logoControl: false, zoomControl: true, aroundControl: false });
