@@ -1321,7 +1321,8 @@ body.cpDetOn .cpTtl{display:none}
   function flShort(f) { f = String(f || '').replace(/\s+/g, ''); var m = /(?:연층|통임대|통건물)?\(?((?:지하)?\d+)층?~((?:지하)?\d+)층\)?/.exec(f); if (/통임대|통건물|건물전체|전층|사옥/.test(f)) return '통임대'; if (m) return m[1] + '~' + m[2] + '층'; return f.replace(/^.*?((?:지하)?\d+층).*$/, '$1') || f; }
   function lsParts(L) { var t = lsLabel(L).split(' · '); return t.length > 1 ? [t[0], t.slice(1).join(' · ')] : [t[0], '']; }   /* [층, 평(외 n)] → 핀에서 구분선으로 */
   function lsLabel(L) {
-    L = L.slice().sort(function (a, b) { return (regNo(flShort(a.rf || a.floor)) || 0) - (regNo(flShort(b.rf || b.floor)) || 0); });
+    var fk = function (x) { var n = regNo(flShort(x.floor)) || 0; return n < 0 ? 5000 - n : n; };   /* 대표 층: 지상 낮은 층부터, 지하는 지상 매물이 없을 때만 */
+    L = L.slice().sort(function (a, b) { return fk(a) - fk(b); });
     var a = L[0], fl = /통임대|통건물|건물\s*전체|전층|사옥/.test(String(a.floor || '') + ' ' + String(a.title || '')) || (a.cats || []).indexOf('building') >= 0 ? '통임대' : flShort(a.floor);
     return (fl || '매물') + (a.area ? ' · ' + Math.round(a.area) + '평' : '') + (L.length > 1 ? ' 외 ' + (L.length - 1) : '');
   }
