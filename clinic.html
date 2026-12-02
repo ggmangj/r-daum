@@ -914,7 +914,7 @@ body.cpDetOn .cpTtl{display:none}
 <div class="cpChip" data-k="ar"><button type="button"><b>신고면적</b><i>전체</i></button></div>
 <span class="cpSep"></span>
 <button type="button" class="cpTog on" data-t="o" title="건축물대장상 그 층이 의원 용도인 우리 임대·공클 매물"><span class="dot o"></span>병의원 매물 <em id="cpNo"></em></button>
-<button type="button" class="cpTog on" data-t="p" title="병의원이 있는 건물에서 「운영 병의원 신고 면적 합계 + 매물 층 전체 면적(건축물대장)」이 500㎡ 이하인, 의원 용도가 아닌 임대 매물 (층을 나눠 쓰는 곳·같은 층에 병의원이 있는 곳은 제외)"><span class="dot p"></span>병의원 외 매물 <em id="cpNp"></em></button>
+<button type="button" class="cpTog on" data-t="p" title="의원 용도가 아닌 임대 매물 중 ① 병의원이 있는 건물: 운영 병의원 신고 면적 합계 + 매물 층 전체 면적(건축물대장) 500㎡ 이하 ② 폐업한 병의원이 있던 건물(운영 병의원 없음): 매물 층 전체 면적 500㎡ 이하 (층을 나눠 쓰는 곳·같은 층에 병의원이 있는 곳은 제외)"><span class="dot p"></span>병의원 외 매물 <em id="cpNp"></em></button>
 <span class="cpSep"></span>
 <button type="button" class="cpTog" data-t="h"><span class="dot h"></span>운영 병의원 <em id="cpNh"></em></button>
 <div class="cpChip" data-k="pd" title="최근 개업·최근 폐업을 찾을 기간 (지금부터 최대 15년)"><button type="button"><b>기간</b><i>기본</i></button></div>
@@ -1666,7 +1666,7 @@ body.cpDetOn .cpTtl{display:none}
     return '<div class="cdStats"><div class="cdSt h"><span>운영 병의원</span><b>' + live.length + '<small>곳</small></b></div>' +
       (b.saN ? '<div class="cdSt a"><span>신고 면적 합계</span><b>' + Math.round(b.sa) + '<small>㎡</small></b>' + (b.saN < b.lv ? '<em>' + b.saN + '/' + b.lv + '곳 기준</em>' : '<em>' + Math.round(b.sa / 3.3058) + '평</em>') + '</div>' : '') +
       (b.x && b.x.length ? '<div class="cdSt x"><span>' + (F.pd ? F.pd + '년 안 폐업' : '최근 폐업') + '</span><b>' + b.x.length + '<small>곳</small></b></div>' : '') +
-      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + (phOf(it).length ? ' hasph' : '') + '" data-mid="' + esc(it.id) + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + (phOf(it).length ? ' — 누르면 사진 · ↗는 매물 상세' : ' — 매물 상세 보기')) + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true" class="go">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em>' + (it.ox && it.ex && it.ex.ok ? '<i class="exs">의원 ' + Math.round(b.sa) + ' + 이 층 ' + Math.round(it.ex.ft) + ' = ' + Math.round(it.ex.sum) + '㎡</i>' : '') + '</a>'; }).join('') : '') + '</div>';
+      (ours.length ? '<i class="cdStSep"></i>' + ours.map(function (it) { return '<a class="cdSt o' + (it.ox ? ' ox' : '') + (phOf(it).length ? ' hasph' : '') + '" data-mid="' + esc(it.id) + '" href="/#item/' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener" title="' + esc((it.title || '') + (phOf(it).length ? ' — 누르면 사진 · ↗는 매물 상세' : ' — 매물 상세 보기')) + '"><span>' + (it.ox ? '병의원 외 임대 매물' : '임대 매물') + '<i aria-hidden="true" class="go">↗</i></span><b class="t">' + esc((it.floor || '') + (it.area ? ' · ' + Math.round(it.area * 3.3058) + '㎡ · ' + Math.round(it.area) + '평' : '')) + '</b><em>' + esc(money(it)) + '</em>' + (it.ox && it.ex && it.ex.ok ? '<i class="exs">' + (it.ex.cx ? '폐업 병의원 건물 · 이 층 ' + Math.round(it.ex.ft) + '㎡' : '의원 ' + Math.round(b.sa) + ' + 이 층 ' + Math.round(it.ex.ft) + ' = ' + Math.round(it.ex.sum) + '㎡') + '</i>' : '') + '</a>'; }).join('') : '') + '</div>';
   }
   /* 건물 대장을 받으면: 대장 없이 「병의원 외」로 분류됐던 매물 중 그 층이 의원 용도면 병원 매물로 옮김 */
   function promote(b, reg) {
@@ -1721,7 +1721,8 @@ body.cpDetOn .cpTtl{display:none}
    * 빠지는 경우: 신고 면적 모르는 병의원이 있음 · 그 층 대장 면적을 모름 · 같은 층에 병의원 · 층을 나눠 씀(매물 면적이 층 면적의 절반 미만) */
   function regOf(it, b) { var ok = function (r) { return r && r.fl && r.fl.length ? r : null; }; if (ok(it.reg)) return it.reg; if (ok(b.reg)) return b.reg; var L = (b.o || []).concat(b.oo || []); for (var i = 0; i < L.length; i++) if (ok(L[i].reg)) return L[i].reg; return null; }
   function exInfo(it, b) {
-    if (!b.lv) return { ok: 0, why: '건물에 운영 병의원 없음' };
+    var cx = !b.lv && b.xa && b.xa.length;   /* 운영 병의원은 없지만 예전에 병의원이 있던(폐업) 건물 → 매물 층 면적만 500㎡ 이하면 */
+    if (!b.lv && !cx) return { ok: 0, why: '건물에 병의원 없음' };
     if (b.saN < b.lv) return { ok: 0, why: '신고 면적 모르는 병의원 ' + (b.lv - b.saN) + '곳' };
     var fl = String(it.rf || it.floor || ''), reg = regOf(it, b); if (!fl) return { ok: 0, why: '매물 층 모름' };
     if (b.h.some(function (o) { return !o.gone && o.fl && isHereFloor(o.fl, fl); })) return { ok: 0, why: '같은 층에 병의원' };
@@ -1729,13 +1730,13 @@ body.cpDetOn .cpTtl{display:none}
     var ft = 0; reg.fl.forEach(function (f) { var a = +f[3]; if (a > 0 && isHereFloor(f[0], fl)) ft += a; });
     if (!(ft > 0)) return { ok: 0, why: '대장에 그 층 면적 없음' };
     var me = (+it.area || 0) * 3.3058; if (me > 0 && me < ft * 0.5) return { ok: 0, ft: ft, why: '층을 나눠 씀 (매물 ' + Math.round(me) + '㎡ / 층 ' + Math.round(ft) + '㎡)' };
-    var sum = b.sa + ft; return { ok: sum <= CAND_MAX, ft: ft, sum: sum, why: sum <= CAND_MAX ? '' : '합계 ' + Math.round(sum) + '㎡ (500㎡ 넘음)' };
+    var sum = (cx ? 0 : b.sa) + ft; return { ok: sum <= CAND_MAX, ft: ft, sum: sum, cx: cx ? 1 : 0, why: sum <= CAND_MAX ? '' : '합계 ' + Math.round(sum) + '㎡ (500㎡ 넘음)' };
   }
   /* 병의원 외 매물 판정에 층 면적이 필요한 건물만 건축물대장을 미리 받아 둠 (2곳씩 차례로 · 이 브라우저에 7일 보관) */
   var RGC = (function () { try { var o = JSON.parse(localStorage.getItem('cpReg1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })(), RGQ = 0, RGT = 0;
   function regPre() {
     if (RGQ) return; var now = Date.now();
-    var need = BL.filter(function (b) { if (!b.lv || b.saN < b.lv || b.sa >= CAND_MAX || !(b.oo && b.oo.length)) return false; if (b.oo.every(function (it) { return regOf(it, b); })) return false;
+    var need = BL.filter(function (b) { if (!b.lv && !(b.xa && b.xa.length)) return false; if (b.lv && b.saN < b.lv || b.sa >= CAND_MAX || !(b.oo && b.oo.length)) return false; if (b.oo.every(function (it) { return regOf(it, b); })) return false;
       var c = RGC[b.k]; if (c && now - c.t < 7 * 864e5) { if (c.fl) b.reg = b.reg || { fl: c.fl }; return false; } return true; });
     if (!need.length) return; RGQ = 1; var i = 0, done = 0;
     var save = function () { try { localStorage.setItem('cpReg1', JSON.stringify(RGC)); } catch (e) { } clearTimeout(RGT); RGT = setTimeout(function () { try { apply(false); } catch (e) { } }, 400); };
