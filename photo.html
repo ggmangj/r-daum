@@ -22,14 +22,14 @@ html,body{margin:0;background:#F4F1EA;color:#1C2A31;font-family:'Noto Sans KR',s
 .hd h1{margin:0;font-size:22px;font-weight:900}
 .hd p{margin:3px 0 0;font-size:15px;color:#5A6770;font-weight:500}
 .hd .cnt{margin-left:auto;font-size:13px;color:#5A6770;font-weight:700}
-.gal{display:flex;gap:10px;height:min(70vh,640px)}
-.big{flex:1;min-width:0;position:relative;background:#E4E0D6;border-radius:10px;overflow:hidden}
-.big img{width:100%;height:100%;object-fit:contain;display:block;background:#1C2A31}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#294652;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gal{background:#fff;border:1px solid #E2DDD2;border-radius:10px;overflow:hidden}
+.th{display:flex;gap:4px;overflow-x:auto;padding:8px;border-bottom:1px solid #ECE8DF;background:#fff}
+.th button{flex:0 0 96px;height:72px;border:0;padding:0;background:#D9D4C8 center/cover no-repeat;cursor:pointer;outline:3px solid transparent;outline-offset:-3px}
+.th button.on{outline-color:#E0332B}
+.big{position:relative;background:#fff;height:min(68vh,620px);padding:14px}
+.big img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid #D9D4C8;background:rgba(255,255,255,.92);color:#294652;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .nav.p{left:12px}.nav.n{right:12px}
-.th{display:grid;gap:6px;align-content:stretch}
-.th button{border:0;padding:0;border-radius:6px;background:#D9D4C8 center/cover no-repeat;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;min-height:0}
-.th button.on{outline-color:#C0392B}
 .th button:focus-visible,.nav:focus-visible,.btn:focus-visible{box-shadow:0 0 0 3px #C9A46A}
 .act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid #294652;color:#294652;background:#fff}
@@ -40,10 +40,8 @@ html,body{margin:0;background:#F4F1EA;color:#1C2A31;font-family:'Noto Sans KR',s
 .top{padding:9px 14px}.top .bar,.top .sub{display:none}
 .wrap{padding:14px 12px 22px}
 .hd h1{font-size:19px}
-.gal{flex-direction:column;height:auto}
-.big{aspect-ratio:4/3;flex:none}
-.th{display:flex !important;overflow-x:auto;gap:6px;padding-bottom:4px}
-.th button{flex:0 0 84px;height:63px}
+.big{height:auto;aspect-ratio:4/3;padding:6px}
+.th button{flex:0 0 76px;height:57px}
 }
 </style>
 </head>
@@ -68,22 +66,16 @@ html,body{margin:0;background:#F4F1EA;color:#1C2A31;font-family:'Noto Sans KR',s
   var cur = 0, n = P.length;
   document.title = (D.t || '매물') + ' 사진 | 부동산다움';
   app.innerHTML = '<div class="hd"><div><h1>' + esc(D.t || '매물 사진') + '</h1>' + (D.m ? '<p>' + esc(D.m) + '</p>' : '') + '</div><span class="cnt" id="cnt"></span></div>' +
-    '<div class="gal"><div class="big"><img id="bi" alt=""><button type="button" class="nav p" id="pv" aria-label="이전 사진">‹</button><button type="button" class="nav n" id="nx" aria-label="다음 사진">›</button></div><div class="th" id="th"></div></div>' +
+    '<div class="gal"><div class="th" id="th"></div><div class="big"><img id="bi" alt=""><button type="button" class="nav p" id="pv" aria-label="이전 사진">‹</button><button type="button" class="nav n" id="nx" aria-label="다음 사진">›</button></div></div>' +
     '<div class="act">' + (D.i ? '<a class="btn pri" href="https://r-daum.com/' + (/^S/.test(D.i) ? 'buildings.html' : '') + '#item/' + encodeURIComponent(D.i) + '">매물 상세 보기</a>' : '') + '<a class="btn" href="tel:025551165">02-555-1165 문의</a></div>' +
     '<p class="note">부동산다움공인중개사사무소 · 서울 강남구 신사동 578-1 일상빌딩 1층 101호 (압구정역 5번출구) · r-daum.com</p>';
   var th = document.getElementById('th'), bi = document.getElementById('bi');
   th.innerHTML = P.map(function (f, i) { return '<button type="button" data-i="' + i + '" aria-label="사진 ' + (i + 1) + '" style="background-image:url(\'' + U(f, 400) + '\')"></button>'; }).join('');
-  /* 장수에 맞춰 오른쪽 칸 수를 정함: 큰 사진 높이를 꽉 채우도록 */
-  function fit() {
-    if (innerWidth <= 760) { th.style.width = ''; th.style.gridTemplateColumns = ''; th.style.gridTemplateRows = ''; return; }
-    var rows = n <= 2 ? n : n <= 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 5, cols = Math.ceil(n / rows), H = th.parentNode.offsetHeight, gap = 6, ch = (H - gap * (rows - 1)) / rows, cw = ch * 4 / 3;
-    th.style.gridTemplateRows = 'repeat(' + rows + ',1fr)'; th.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)'; th.style.width = Math.round(cw * cols + gap * (cols - 1)) + 'px';
-  }
   function show(i) {
     cur = (i + n) % n; bi.src = U(P[cur], 1600); bi.alt = (D.t || '매물') + ' 사진 ' + (cur + 1);
     document.getElementById('cnt').textContent = '사진 ' + (cur + 1) + ' / ' + n;
     [].forEach.call(th.children, function (b, k) { b.classList.toggle('on', k === cur); });
-    var b = th.children[cur]; if (b && b.scrollIntoView && innerWidth <= 760) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    var b = th.children[cur]; if (b && th.scrollWidth > th.clientWidth) th.scrollLeft = b.offsetLeft - (th.clientWidth - b.offsetWidth) / 2;
     var nx = new Image(); nx.src = U(P[(cur + 1) % n], 1600);
   }
   th.onclick = function (e) { var b = e.target.closest('[data-i]'); if (b) show(+b.getAttribute('data-i')); };
@@ -93,7 +85,7 @@ html,body{margin:0;background:#F4F1EA;color:#1C2A31;font-family:'Noto Sans KR',s
   addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); });
   var sx = null; bi.parentNode.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
   bi.parentNode.addEventListener('touchend', function (e) { if (sx == null) return; var d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) show(cur + (d < 0 ? 1 : -1)); });
-  addEventListener('resize', fit); fit(); show(0);
+  show(0);
 })();
 </script>
 </body>
