@@ -1214,7 +1214,7 @@ body.cpDetOn .cpTtl{display:none}
   }
   /* 「병의원 매물」 아래 세 갈래 (켜고 끄기) */
   var MMS = [['o', '병의원 용도', '건축물대장상 그 층이 의원 용도이거나, 병의원으로 분류한 임대 매물', 'cpNo'], ['p', '병의원외 용도', '운영 병의원이 있는 건물에서 「병의원 신고 면적 합계 + 매물 층 전체 면적」이 500㎡ 이하인 한 층 매물', 'cpNp'], ['z', '폐업건물 병의원외 용도', '운영 병의원은 없고 폐업 기록이 있는 건물에서, 매물 층 전체 면적이 500㎡ 이하인 의원 용도가 아닌 매물', 'cpNz']];
-  function mmPaint(p) { p.innerHTML = MMS.map(function (m) { return '<button type="button" data-s="' + m[0] + '" class="' + (F[m[0]] ? 'on' : '') + '" title="' + esc(m[2]) + '"><span class="dot ' + m[0] + '"></span>' + esc(m[1]) + '<small>' + esc($(m[3]).textContent || '0') + '</small></button>'; }).join('') + '<p class="cpArNote">지도에서는 한 핀으로 보이고, 건물 상세에서 색으로 나뉩니다.</p>'; }
+  function mmPaint(p) { p.innerHTML = MMS.map(function (m) { return '<button type="button" data-s="' + m[0] + '" class="' + (F[m[0]] ? 'on' : '') + '" title="' + esc(m[2]) + '"><span class="dot ' + m[0] + '"></span>' + esc(m[1]) + '<small>' + esc($(m[3]).textContent || '0') + '</small></button>'; }).join('') + '<p class="cpArNote">' + (RGP ? '<b>건물 층 면적 확인 중 ' + RGP.f + ' / ' + RGP.n + '</b> — 끝나면 병의원외 용도 숫자가 늘어납니다.<br>' : '') + '지도에서는 한 핀으로 보이고, 건물 상세에서 색으로 나뉩니다.</p>'; }
   function popClose() { var p = document.querySelector('.cpPop'); if (p) p.remove(); }
   document.addEventListener('click', function (e) {
     var ch = e.target.closest('.cpChip>button');
@@ -1780,18 +1780,19 @@ body.cpDetOn .cpTtl{display:none}
   }
   /* 병의원 외 매물 판정에 층 면적이 필요한 건물만 건축물대장을 미리 받아 둠 (2곳씩 차례로 · 이 브라우저에 7일 보관) */
   var RGC = (function () { try { var o = JSON.parse(localStorage.getItem('cpReg1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })(), RGQ = 0, RGT = 0;
+  var RGA = 0, RGP = null;
   function regPre() {
-    if (RGQ) return; var now = Date.now();
+    if (RGQ) { RGA = 1; return; } RGA = 0; var now = Date.now();   /* 확인 중에 매물(공클 등)이 늦게 들어오면 끝난 뒤 다시 확인 */
     var need = BL.filter(function (b) { if (!b.lv && !(b.xa && b.xa.length) && !(b.h && b.h.length)) return false; if (b.lv && b.saN < b.lv || b.sa >= CAND_MAX || !(b.oo && b.oo.length)) return false; if (b.oo.every(function (it) { return regOf(it, b); })) return false;
       var c = RGC[b.k]; if (c && now - c.t < 7 * 864e5) { if (c.fl) b.reg = b.reg || { fl: c.fl }; return false; } return true; });
-    if (!need.length) return; RGQ = 1; var i = 0, done = 0, fin = 0, N = need.length;
-    var save = function () { try { localStorage.setItem('cpReg1', JSON.stringify(RGC)); } catch (e) { } clearTimeout(RGT); RGT = setTimeout(function () { try { apply(false); } catch (e) { } }, 400); };
+    if (!need.length) { RGP = null; return; } RGQ = 1; var i = 0, done = 0, fin = 0, N = need.length; RGP = { f: 0, n: N };
+    var save = function () { var js = JSON.stringify(RGC); try { localStorage.setItem('cpReg1', js); } catch (e) { try { localStorage.removeItem(CK); localStorage.setItem('cpReg1', js); } catch (x) { } }   /* 저장 칸이 모자라면 병의원 자료 임시 저장을 비우고 층 면적을 남김 */ clearTimeout(RGT); RGT = setTimeout(function () { try { apply(false); } catch (e) { } }, 400); };
     var one = function () {
-      if (i >= need.length) { if (++done === 4) { RGQ = 0; msg('병의원 외 매물: 건물 ' + N + '곳 층 면적 확인을 마쳤습니다'); } return; } var b = need[i++];
+      if (i >= need.length) { if (++done === 4) { RGQ = 0; RGP = null; msg('병의원 매물: 건물 ' + N + '곳 층 면적 확인을 마쳤습니다'); try { apply(false); } catch (e) { } if (RGA) setTimeout(regPre, 300); } return; } var b = need[i++];
       findJb(b).then(function (jb) { return call('cbld', { addr: b.addr, jb: jb }); }).then(function (j) {
         var fl = j && j.ok && j.b && j.b.reg && j.b.reg.fl && j.b.reg.fl.length ? j.b.reg.fl : null;
         if (fl) { b.reg = b.reg || j.b.reg; RGC[b.k] = { t: Date.now(), fl: fl.map(function (f) { return [f[0], '', f[2], f[3]]; }) }; save(); } else if (j && j.ok && !j.err) RGC[b.k] = { t: Date.now() };
-      }).catch(function () { }).then(function () { fin++; if (fin < N) msg('병의원 외 매물: 건물 층 면적 확인 중 ' + fin + ' / ' + N + ' (숫자가 늘어납니다)', true); one(); });
+      }).catch(function () { }).then(function () { fin++; RGP = { f: fin, n: N }; if (fin < N) msg('병의원 매물: 건물 층 면적 확인 중 ' + fin + ' / ' + N + ' (병의원외 용도 숫자가 늘어납니다)', true); var pp = document.querySelector('.cpMmPop'); if (pp) mmPaint(pp); one(); });
     };
     one(); one(); one(); one();
   }
