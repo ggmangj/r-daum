@@ -2585,7 +2585,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         if (!d || !d.rows) throw new Error((d && d.error) || '매매 데이터 없음');
         if (!d.rows.some(function (r) { return 'priv' in r; }) && d.rows.length) throw new Error('홈페이지 연동 스크립트가 아직 새 버전으로 배포되지 않았습니다 (배포 관리 → 새 버전)');
         var jb = {}, bn = {}; d.rows.forEach(function (r) { if (r.jb) jb[r.id] = r.jb; if (r.bn) bn[r.id] = r.bn; });
-        var o = { extra: d.rows.filter(function (r) { return r.priv; }), jb: jb, bn: bn, hid: [] };   // r.orig: 노출 칸이 「비공개」면 보라 save(o); apply(o, true);
+        var o = { extra: d.rows.filter(function (r) { return r.priv; }), jb: jb, bn: bn, hid: [] };   /* r.orig: 노출 칸이 「비공개」면 보라 핀 */ save(o); apply(o, true);
         if (!cached) toast('매니저 모드 — 비공개 매매 ' + o.extra.length + '건을 더했습니다');
       }).catch(fail);
       return;
