@@ -885,6 +885,7 @@ body.cpDetOn .cpTtl{display:none}
 .flvR.az{background:#EEF3FB;box-shadow:inset 3px 0 #2B5C9E}
 .cpPin.cpSplit>i+b{border-left:1px solid rgba(255,255,255,.55)}
 .cpPin.cpSplit.o:after{border-top-color:#C0392B}
+.cpCl,.cpCl.mix{background:rgba(58,98,113,.94);border:3px solid #fff;font:900 15px/1 Inter,'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1337,18 +1338,18 @@ body.cpDetOn .cpTtl{display:none}
     if (!M) return;
     MK.forEach(function (m) { m.setMap(null); }); MK = [];
     var bd = M.getBounds(), z = M.getZoom(), pj = M.getProjection(), inb = VIS.filter(function (b) { return bd.hasLatLng(new naver.maps.LatLng(b.lat, b.lng)); });
-    var cells = {}, CS = z >= 18 ? 0 : z >= 16 ? 54 : 70;
+    var cells = {}, CS = z >= 19 ? 0 : 66;   /* 임대 지도처럼: 화면에서 66px 안에 둘 이상이면 숫자 동그라미 (가장 크게 확대하면 모두 핀) */
     inb.forEach(function (b) {
       if (!CS) { (cells[b.k] = [b]); return; }
       var pt = pj.fromCoordToOffset(new naver.maps.LatLng(b.lat, b.lng)), k = Math.floor(pt.x / CS) + ':' + Math.floor(pt.y / CS); (cells[k] = cells[k] || []).push(b);
     });
     Object.keys(cells).forEach(function (k) {
       var g = cells[k];
-      if (g.length === 1 || (z >= 17 && g.length <= 3)) { g.forEach(function (b) { addPin(b); }); return; }
+      if (g.length === 1) { addPin(g[0]); return; }
       var n = 0, no = 0, la = 0, ln = 0; g.forEach(function (b) { n += b.vh.length + b.vx.length; no += b.vo.length + b.vp.length + b.vz.length; la += b.lat; ln += b.lng; });
-      var s = Math.min(64, 34 + Math.round(Math.sqrt(n + no) * 2.2)), mk = new naver.maps.Marker({ map: M, position: new naver.maps.LatLng(la / g.length, ln / g.length), zIndex: 50,
-        icon: { content: '<div class="cpCl' + (no ? ' mix' : '') + '" style="--s:' + s + 'px"><span>' + (n + no) + (no ? '<small>매물 ' + no + '</small>' : '') + '</span></div>', anchor: new naver.maps.Point(0, 0) } });
-      naver.maps.Event.addListener(mk, 'click', function () { M.morph(mk.getPosition(), Math.min(19, z + 2)); });
+      var t = n + no, s = t >= 50 ? 62 : t >= 20 ? 54 : t >= 5 ? 46 : 40, mk = new naver.maps.Marker({ map: M, position: new naver.maps.LatLng(la / g.length, ln / g.length), zIndex: 50,
+        icon: { content: '<div class="cpCl" style="--s:' + s + 'px">' + t + '</div>', anchor: new naver.maps.Point(0, 0) } });
+      naver.maps.Event.addListener(mk, 'click', function () { var bb = new naver.maps.LatLngBounds(); g.forEach(function (x) { bb.extend(new naver.maps.LatLng(x.lat, x.lng)); }); var near = g.every(function (x) { return dist(x, g[0]) < 40; }); if (near || z >= 18) M.morph(mk.getPosition(), Math.min(20, Math.max(19, z + 1))); else M.fitBounds(bb, { top: 80, right: 80, bottom: 80, left: 80 }); });
       MK.push(mk);
     });
     list(inb);
