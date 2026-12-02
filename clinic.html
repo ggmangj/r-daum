@@ -883,6 +883,8 @@ body.cpDetOn .cpTtl{display:none}
 .cpMmPop{grid-template-columns:1fr;min-width:250px}.cpMmPop button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;color:#7A8390}.cpMmPop button .dot{width:10px;height:10px;border-radius:50%;opacity:.35;flex:none}.cpMmPop button.on{color:#14191F}.cpMmPop button.on .dot{opacity:1}.cpMmPop button small{margin-left:auto}.cpMmPop .cpArNote{grid-column:1/-1;margin:4px 2px 0}
 .cdSt.o.ox.oz{background:#F1F5FC;border-color:#BCD0EE}.cdSt.o.ox.oz>span,.cdSt.o.ox.oz>em{color:#2B5C9E}.cdSt.o.ox.oz>span i{background:#2B5C9E}.cdSt.o.ox.oz .exs{color:#2B5C9E}
 .flvR.az{background:#EEF3FB;box-shadow:inset 3px 0 #2B5C9E}
+.cpPin.cpSplit>i+b{border-left:1px solid rgba(255,255,255,.55)}
+.cpPin.cpSplit.o:after{border-top-color:#C0392B}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -922,7 +924,7 @@ body.cpDetOn .cpTtl{display:none}
 <div class="cpChip" data-k="sbj"><button type="button"><b>진료과목</b><i>전체</i></button></div>
 <div class="cpChip" data-k="ar"><button type="button"><b>신고면적</b><i>전체</i></button></div>
 <span class="cpSep"></span>
-<div class="cpChip cpMm" data-k="mm"><button type="button" class="cpTog on" data-t="mm" title="병의원 용도 · 병의원외 용도 · 폐업건물 병의원외 용도 — 눌러서 하나씩 켜고 끌 수 있습니다"><span class="dot o"></span>병의원 매물 <em id="cpNm"></em><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><span hidden><em id="cpNo"></em><em id="cpNp"></em><em id="cpNz"></em></span></div>
+<div class="cpChip cpMm" data-k="mm"><button type="button" class="cpTog on" data-t="mm" title="병의원 용도 · 병의원외 용도 · 폐업건물 병의원외 용도 — 눌러서 하나씩 켜고 끌 수 있습니다"><span class="dot o"></span>병의원 매물 <em id="cpNm"></em></button><span hidden><em id="cpNo"></em><em id="cpNp"></em><em id="cpNz"></em></span></div>
 <span class="cpSep"></span>
 <button type="button" class="cpTog" data-t="h"><span class="dot h"></span>운영중 병의원<em id="cpNh" hidden></em></button>
 <div class="cpChip cpTw" data-k="np"><button type="button" class="cpTog" data-t="n" title="누르면 기간을 골라 그 기간 안에 개설한 병의원을 봅니다"><span class="dot n"></span><span class="tl">개업</span><em id="cpNn" hidden></em></button></div>
@@ -1316,9 +1318,16 @@ body.cpDetOn .cpTtl{display:none}
     draw();
   }
   var VIS = [];
+  function flShort(f) { f = String(f || '').replace(/\s+/g, ''); var m = /(?:연층|통임대|통건물)?\(?((?:지하)?\d+)층?~((?:지하)?\d+)층\)?/.exec(f); if (/통임대|통건물|건물전체|전층|사옥/.test(f)) return '통임대'; if (m) return m[1] + '~' + m[2] + '층'; return f.replace(/^.*?((?:지하)?\d+층).*$/, '$1') || f; }
+  function lsParts(L) { var t = lsLabel(L).split(' · '); return t.length > 1 ? [t[0], t.slice(1).join(' · ')] : [t[0], '']; }   /* [층, 평(외 n)] → 핀에서 구분선으로 */
+  function lsLabel(L) {
+    L = L.slice().sort(function (a, b) { return (regNo(flShort(a.rf || a.floor)) || 0) - (regNo(flShort(b.rf || b.floor)) || 0); });
+    var a = L[0], fl = /통임대|통건물|건물\s*전체|전층|사옥/.test(String(a.floor || '') + ' ' + String(a.title || '')) || (a.cats || []).indexOf('building') >= 0 ? '통임대' : flShort(a.floor);
+    return (fl || '매물') + (a.area ? ' · ' + Math.round(a.area) + '평' : '') + (L.length > 1 ? ' 외 ' + (L.length - 1) : '');
+  }
   function pinLabel(b) {
     if (!b.vh.length && !b.vo.length && !b.vp.length && !b.vz.length && b.vx.length) { var x0 = b.vx[0]; return (x0.st.indexOf('휴업') === 0 ? '휴업 ' : '폐업 ') + x0.dept + (x0.fl ? ' · ' + x0.fl : '') + (b.vx.length > 1 ? ' 외 ' + (b.vx.length - 1) : ''); }
-    var LL = b.vo.concat(b.vp, b.vz); if (LL.length && !b.vh.length) { var whl = LL.some(function (x) { return /통임대|통건물|건물\s*전체|전층|사옥/.test(String(x.floor || '') + ' ' + String(x.title || '')) || (x.cats || []).indexOf('building') >= 0; }); return '병원매물' + (whl ? ' · 통임대' : '') + (LL.length > 1 ? ' ' + LL.length : ''); }   /* 운영 병의원이 없는 건물의 매물 핀 (층·평수는 목록·미리보기에서) */
+    var LL = b.vo.concat(b.vp, b.vz); if (LL.length && !b.vh.length) return lsLabel(LL);   /* 매물 핀: 층 · 평 (여러 건이면 「외 n」) */
     var c = {}; b.vh.forEach(function (o) { c[o.dept] = (c[o.dept] || 0) + 1; });
     var ds = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; });
     var t = ds.slice(0, 2).join('·'); t = b.vh.length > 1 ? t + ' ' + b.vh.length : t; return F.ar && b.saN ? t + ' · ' + Math.round(b.sa) + '㎡' : t;
@@ -1346,9 +1355,10 @@ body.cpDetOn .cpTtl{display:none}
   /* 핀: 실거래가 핀처럼 칸을 나눠 표시 — [진료과] [병원매물|병원외] [폐업 n] */
   function pinHtml(b, cls) {
     var seg = [];
-    var nl = b.vo.length + b.vp.length + b.vz.length; if (b.vh.length && nl) seg.push(['r', '병원매물' + (nl > 1 ? ' ' + nl : '')]);   /* 보라 「병원외」는 신고면적 조건을 골랐을 때만 */
+    var nl = b.vo.length + b.vp.length + b.vz.length; if (b.vh.length && nl) lsParts(b.vo.concat(b.vp, b.vz)).forEach(function (t) { if (t) seg.push(['r', t]); });   /* 보라 「병원외」는 신고면적 조건을 골랐을 때만 */
     if ((b.vh.length || b.vo.length || b.vz.length) && b.vx.length) seg.push(['g', '폐업 ' + b.vx.length]);
     var sel = SEL === b.k ? ' sel' : '';
+    if (!b.vh.length && nl) { var pp = lsParts(b.vo.concat(b.vp, b.vz)); if (pp[1]) return '<div class="cpPin cpSplit o' + sel + '"><i>' + esc(pp[0]) + '</i><b class="r">' + esc(pp[1]) + '</b>' + seg.map(function (x) { return '<b class="' + x[0] + '">' + esc(x[1]) + '</b>'; }).join('') + '</div>'; }   /* 매물 핀: 층 | 평 */
     if (!seg.length) return '<div class="cpPin ' + cls + sel + '">' + esc(pinLabel(b)) + '</div>';
     return '<div class="cpPin cpSplit ' + cls + sel + '"><i>' + esc(pinLabel(b)) + '</i>' + seg.map(function (x) { return '<b class="' + x[0] + '">' + esc(x[1]) + '</b>'; }).join('') + '</div>';
   }
