@@ -1050,7 +1050,7 @@ body.cpDetOn .cpTtl{display:none}
   function lotKeys(t, dong) {   /* 「신사동 576-5, 576-4」 → ['신사동|576-5','신사동|576-4'] (동이 없으면 dong 인자) */
     var out = [], cur = dong || '';
     String(t || '').split(/[,，、\/]+|\s+외\s*/).forEach(function (part) {
-      var dm = /([가-힣0-9]+(?:동|가))/.exec(part); if (dm) cur = dm[1];
+      var dm = /([가-힣0-9]+(?:동|가))/.exec(part); if (dm) cur = dm[1].replace(/^([가-힣]+?)\d+동$/, '$1동');   /* 옛 행안부 자료의 행정동(논현1동·서초4동) → 법정동 */
       (part.replace(/[가-힣0-9]+(?:동|가)/, '').match(/산?\s*\d+(?:\s*-\s*\d+)?/g) || []).forEach(function (x) { x = x.replace(/\s+/g, '').replace(/-0+$/, ''); if (cur) out.push(cur + '|' + x); });
     });
     return out;
@@ -1721,7 +1721,7 @@ body.cpDetOn .cpTtl{display:none}
    * 빠지는 경우: 신고 면적 모르는 병의원이 있음 · 그 층 대장 면적을 모름 · 같은 층에 병의원 · 층을 나눠 씀(매물 면적이 층 면적의 절반 미만) */
   function regOf(it, b) { var ok = function (r) { return r && r.fl && r.fl.length ? r : null; }; if (ok(it.reg)) return it.reg; if (ok(b.reg)) return b.reg; var L = (b.o || []).concat(b.oo || []); for (var i = 0; i < L.length; i++) if (ok(L[i].reg)) return L[i].reg; return null; }
   function exInfo(it, b) {
-    var cx = !b.lv && b.xa && b.xa.length;   /* 운영 병의원은 없지만 예전에 병의원이 있던(폐업) 건물 → 매물 층 면적만 500㎡ 이하면 */
+    var cx = !b.lv && ((b.xa && b.xa.length) || (b.h && b.h.length));   /* 운영 병의원은 없지만 예전에 병의원이 있던 건물(행안부 폐업 · 심평원 목록에서 빠짐) → 매물 층 면적만 500㎡ 이하면 */
     if (!b.lv && !cx) return { ok: 0, why: '건물에 병의원 없음' };
     if (b.saN < b.lv) return { ok: 0, why: '신고 면적 모르는 병의원 ' + (b.lv - b.saN) + '곳' };
     var fl = String(it.rf || it.floor || ''), reg = regOf(it, b); if (!fl) return { ok: 0, why: '매물 층 모름' };
@@ -1736,18 +1736,18 @@ body.cpDetOn .cpTtl{display:none}
   var RGC = (function () { try { var o = JSON.parse(localStorage.getItem('cpReg1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })(), RGQ = 0, RGT = 0;
   function regPre() {
     if (RGQ) return; var now = Date.now();
-    var need = BL.filter(function (b) { if (!b.lv && !(b.xa && b.xa.length)) return false; if (b.lv && b.saN < b.lv || b.sa >= CAND_MAX || !(b.oo && b.oo.length)) return false; if (b.oo.every(function (it) { return regOf(it, b); })) return false;
+    var need = BL.filter(function (b) { if (!b.lv && !(b.xa && b.xa.length) && !(b.h && b.h.length)) return false; if (b.lv && b.saN < b.lv || b.sa >= CAND_MAX || !(b.oo && b.oo.length)) return false; if (b.oo.every(function (it) { return regOf(it, b); })) return false;
       var c = RGC[b.k]; if (c && now - c.t < 7 * 864e5) { if (c.fl) b.reg = b.reg || { fl: c.fl }; return false; } return true; });
-    if (!need.length) return; RGQ = 1; var i = 0, done = 0;
+    if (!need.length) return; RGQ = 1; var i = 0, done = 0, fin = 0, N = need.length;
     var save = function () { try { localStorage.setItem('cpReg1', JSON.stringify(RGC)); } catch (e) { } clearTimeout(RGT); RGT = setTimeout(function () { try { apply(false); } catch (e) { } }, 400); };
     var one = function () {
-      if (i >= need.length) { if (++done === 2) RGQ = 0; return; } var b = need[i++];
+      if (i >= need.length) { if (++done === 4) { RGQ = 0; msg('병의원 외 매물: 건물 ' + N + '곳 층 면적 확인을 마쳤습니다'); } return; } var b = need[i++];
       findJb(b).then(function (jb) { return call('cbld', { addr: b.addr, jb: jb }); }).then(function (j) {
         var fl = j && j.ok && j.b && j.b.reg && j.b.reg.fl && j.b.reg.fl.length ? j.b.reg.fl : null;
         if (fl) { b.reg = b.reg || j.b.reg; RGC[b.k] = { t: Date.now(), fl: fl.map(function (f) { return [f[0], '', f[2], f[3]]; }) }; save(); } else if (j && j.ok && !j.err) RGC[b.k] = { t: Date.now() };
-      }).catch(function () { }).then(one);
+      }).catch(function () { }).then(function () { fin++; if (fin < N) msg('병의원 외 매물: 건물 층 면적 확인 중 ' + fin + ' / ' + N + ' (숫자가 늘어납니다)', true); one(); });
     };
-    one(); one();
+    one(); one(); one(); one();
   }
   function exOf(b) { return (b.oo || []).filter(function (it) { var r = exInfo(it, b); it.ex = r; return r.ok; }); }
   function hosTable(b) {
