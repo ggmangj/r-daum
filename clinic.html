@@ -1285,7 +1285,7 @@ body.cpDetOn .cpTtl{display:none}
     var nh = 0, nx = 0, np = 0, nz = 0; BL.forEach(function (b) {
       var okA = !AR || (b.saN > 0 && (AR[0] == null || b.sa >= AR[0]) && (AR[1] == null || b.sa <= AR[1]));   /* 신고면적: 건물 안 운영 병의원 신고 면적 합계 */
       b.vh = okA ? b.h.filter(function (o) { return (F.h || (F.n && nwOk(o))) && passH(o); }) : []; nh += b.vh.length;   /* 운영 병의원 · 최근 개업(6개월) */
-      b.vo = okA ? b.o.filter(function (it) { return passO(it); }) : []; b.vx = okA && F.x && !b.lv && ((b.o && b.o.length) || (b.oo && b.oo.length)) ? b.x.filter(passX) : []; nx += b.vx.length;   /* 폐업: 운영 병의원이 없고 임대 매물이 나와 있는 건물만 */
+      b.vo = okA ? b.o.filter(function (it) { return passO(it); }) : []; b.vx = okA && F.x && !b.lv && ((b.o && b.o.length) || (b.oo && b.oo.length)) && !(b._li != null ? b._li : (b._li = liveIn(b))) ? b.x.filter(passX) : []; nx += b.vx.length;   /* 폐업: 운영 병의원이 없고 임대 매물이 나와 있는 건물만 */
       var ex = okA && (F.p || F.z) ? exOf(b).filter(function (it) { return passO(it, 1); }) : [];
       b.vp = F.p ? ex.filter(function (it) { return !it.ex.cx; }) : []; np += b.vp.length;   /* 병의원 외 매물 (운영 병의원 건물) */
       b.vz = F.z ? ex.filter(function (it) { return it.ex.cx; }) : []; nz += b.vz.length; });   /* 병의원 외 · 폐업 기록 건물 매물 */
@@ -1726,8 +1726,21 @@ body.cpDetOn .cpTtl{display:none}
    * (의원 용도 합계가 500㎡ 이하면 표시변경만으로 가능 · 넘으면 장애인 편의시설 등 필요 — 사용자 실무 기준)
    * 빠지는 경우: 신고 면적 모르는 병의원이 있음 · 그 층 대장 면적을 모름 · 같은 층에 병의원 · 층을 나눠 씀(매물 면적이 층 면적의 절반 미만) */
   function regOf(it, b) { var ok = function (r) { return r && r.fl && r.fl.length ? r : null; }; if (ok(it.reg)) return it.reg; if (ok(b.reg)) return b.reg; var L = (b.o || []).concat(b.oo || []); for (var i = 0; i < L.length; i++) if (ok(L[i].reg)) return L[i].reg; return null; }
+  /* 운영 병의원이 같은 건물에 있는지: 이 건물 + 번지가 같은 건물 + 30m 안 건물 (주소 표기가 달라 건물이 둘로 나뉜 경우까지) */
+  var LIVEH = null, LIVEL = {};
+  function liveIn(b, it) {
+    if (b.lv) return true;
+    var L = bLots(b).concat(it && it.jb ? lotKeys(it.jb, it.dong) : []);
+    if (L.some(function (q) { return (LOTX[q] || []).some(function (x) { return x.lv > 0; }); })) return true;
+    if (LIVEH !== H) { LIVEH = H; LIVEL = {}; H.forEach(function (o) { if (!o.gone && o.jb) lotKeys(o.jb, o.dong).forEach(function (q) { LIVEL[q] = 1; }); }); }
+    if (L.some(function (q) { return LIVEL[q]; })) return true;
+    var a = Math.floor(b.lat / 0.0003), c = Math.floor(b.lng / 0.0003);
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) if ((GRID[(a + i) + ':' + (c + j)] || []).some(function (x) { return x !== b && x.lv > 0 && dist(x, b) < 30 && (!L.length || !bLots(x).length || bLots(x).some(function (q) { return L.indexOf(q) >= 0; })); })) return true;
+    return false;
+  }
   function exInfo(it, b) {
-    var cx = !b.lv && ((b.xa && b.xa.length) || (b.h && b.h.length));   /* 운영 병의원은 없지만 예전에 병의원이 있던 건물(행안부 폐업 · 심평원 목록에서 빠짐) → 매물 층 면적만 500㎡ 이하면 */
+    var cx = !b.lv && ((b.xa && b.xa.length) || (b.h && b.h.length));
+    if (cx && liveIn(b, it)) return { ok: 0, why: '같은 건물(번지)에 운영 병의원 있음' };   /* 운영 병의원은 없지만 예전에 병의원이 있던 건물(행안부 폐업 · 심평원 목록에서 빠짐) → 매물 층 면적만 500㎡ 이하면 */
     if (!b.lv && !cx) return { ok: 0, why: '건물에 병의원 없음' };
     if (b.saN < b.lv) return { ok: 0, why: '신고 면적 모르는 병의원 ' + (b.lv - b.saN) + '곳' };
     var fl = String(it.rf || it.floor || ''), reg = regOf(it, b); if (!fl) return { ok: 0, why: '매물 층 모름' };
