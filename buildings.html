@@ -2195,6 +2195,10 @@ window.MGR = (function () {
   function $(id) { return document.getElementById(id); }
   function call(api, p) {
     var b = { api: api, tok: S && S.tok }; for (var k in p) b[k] = p[k];
+    if (api === 'feed') return Promise.race([call0(b), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('서버가 100초 넘게 답하지 않음 (잠시 뒤 새로고침)')); }, 100000); })]);   /* 매물 목록이 끝없이 「불러오는 중…」으로 남지 않게 */
+    return call0(b);
+  }
+  function call0(b) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.text(); })
       .then(function (t) { try { return JSON.parse(t); } catch (x) { var m = /<title>([^<]*)|TypeError[^<]*|Exception[^<]*|오류[^<]{0,80}/.exec(t); throw new Error('서버 응답 오류 (' + (m ? (m[1] || m[0]) : t.slice(0, 120).replace(/<[^>]+>/g, ' ')) + ')'); } })
       .then(function (j) { if (j && j.ok === false && /LOGIN_REQUIRED/.test(j.error || '')) { expire(); throw new Error('LOGIN'); } return j; });
@@ -2240,8 +2244,8 @@ window.MGR = (function () {
     var d = document.createElement('div'); d.id = 'mgBar';
     d.innerHTML = '<span class="t">MANAGER</span><span class="who" id="mgWho"></span>' +
       ['o', 'h', 'g'].map(function (s) { return '<label data-s="' + s + '"' + (SHOW[s] === 0 ? ' class="off"' : '') + '><i style="background:' + { o: '#3A6271', h: '#7C4DBA', g: '#1E8E5A' }[s] + '"></i>' + LBL[s] + ' <em id="mgN' + s + '">0</em></label>'; }).join('') +
-      '<span id="mgSt" style="font-size:11.5px;color:#AEB7C0;white-space:nowrap">불러오는 중…</span><button id="mgFavB">★ 즐겨찾기 <b id="mgNf">0</b></button><button id="mgListB">매물 리스트</button><button id="mgOut">로그아웃</button>';
-    document.body.appendChild(d);
+      '<span id="mgSt" style="font-size:11.5px;color:#AEB7C0;white-space:nowrap">' + (READY ? '' : '불러오는 중…') + '</span><button id="mgFavB">★ 즐겨찾기 <b id="mgNf">0</b></button><button id="mgListB">매물 리스트</button><button id="mgOut">로그아웃</button>';
+    document.body.appendChild(d); if (READY || ERR) status(ERR);   /* 데이터가 먼저 들어왔으면 바로 상태 표시 */
     d.addEventListener('click', function (e) {
       var l = e.target.closest('label[data-s]');
       if (l) { var s = l.getAttribute('data-s'); SHOW[s] = SHOW[s] === 0 ? 1 : 0; l.classList.toggle('off', SHOW[s] === 0); try { localStorage.setItem(KEY + '.show', JSON.stringify(SHOW)); } catch (x) { } if (hp) hp.applyFilters(false); return; }
@@ -2575,7 +2579,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     };
     if (cached) apply(cached); else toast('매니저 모드 — 비공개 매물·공클을 불러오는 중…');
     var save = function (o) { o.t = Date.now(); try { localStorage.setItem(CK, JSON.stringify(o)); } catch (e) { try { o.hid = []; localStorage.setItem(CK, JSON.stringify(o)); } catch (x) { } } };
-    var fail = function (e) { if (String(e.message) === 'LOGIN') return; if (cached) { toast('최신 매니저 데이터를 받지 못해 저장본으로 보여 드립니다'); return; } toast('매니저 데이터를 받지 못했습니다: ' + e.message); status(e.message); };
+    var fail = function (e) { if (String(e.message) === 'LOGIN') return; if (cached) { toast('최신 매니저 데이터를 받지 못해 저장본으로 보여 드립니다 (아래 ⚠를 누르면 이유)'); status('저장본(' + new Date(cached.t).toLocaleString('ko-KR') + ')으로 보는 중 — 최신 데이터를 받지 못함: ' + e.message); return; } toast('매니저 데이터를 받지 못했습니다: ' + e.message); status(e.message); };   /* 저장본으로 보더라도 「불러오는 중…」에 멈춰 있지 않고 이유를 보여 줌 */
     if (h.SM) {
       call('feed', { w: 'sale' }).then(function (d) {
         if (!d || !d.rows) throw new Error((d && d.error) || '매매 데이터 없음');
