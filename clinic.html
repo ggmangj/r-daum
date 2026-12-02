@@ -886,6 +886,7 @@ body.cpDetOn .cpTtl{display:none}
 .cpPin.cpSplit>i+b{border-left:1px solid rgba(255,255,255,.55)}
 .cpPin.cpSplit.o:after{border-top-color:#C0392B}
 .cpCl,.cpCl.mix{background:rgba(58,98,113,.94);border:3px solid #fff;font:900 15px/1 Inter,'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cpCl.ls{background:rgba(192,57,43,.95)}.cpCl.hs{background:rgba(47,125,107,.94)}.cpCl.xs{background:rgba(140,144,150,.94)}
 </style>
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=panorama,geocoder"></script>
 </head>
@@ -1348,7 +1349,7 @@ body.cpDetOn .cpTtl{display:none}
       if (g.length === 1) { addPin(g[0]); return; }
       var n = 0, no = 0, la = 0, ln = 0; g.forEach(function (b) { n += b.vh.length + b.vx.length; no += b.vo.length + b.vp.length + b.vz.length; la += b.lat; ln += b.lng; });
       var t = n + no, s = t >= 50 ? 62 : t >= 20 ? 54 : t >= 5 ? 46 : 40, mk = new naver.maps.Marker({ map: M, position: new naver.maps.LatLng(la / g.length, ln / g.length), zIndex: 50,
-        icon: { content: '<div class="cpCl" style="--s:' + s + 'px">' + t + '</div>', anchor: new naver.maps.Point(0, 0) } });
+        icon: { content: '<div class="cpCl' + (no ? ' ls' : g.some(function (b) { return b.vh.length; }) ? ' hs' : ' xs') + '" style="--s:' + s + 'px">' + t + '</div>', anchor: new naver.maps.Point(0, 0) } });
       naver.maps.Event.addListener(mk, 'click', function () { var bb = new naver.maps.LatLngBounds(); g.forEach(function (x) { bb.extend(new naver.maps.LatLng(x.lat, x.lng)); }); var near = g.every(function (x) { return dist(x, g[0]) < 40; }); if (near || z >= 18) M.morph(mk.getPosition(), Math.min(20, Math.max(19, z + 1))); else M.fitBounds(bb, { top: 80, right: 80, bottom: 80, left: 80 }); });
       MK.push(mk);
     });
