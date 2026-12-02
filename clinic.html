@@ -1054,10 +1054,12 @@ body.cpDetOn .cpTtl{display:none}
   /* 번지로 같은 건물 찾기: 병의원 지번(행안부 인허가)과 매물 지번을 「동|번지」로 맞춤. 거리(25m)는 지번을 모를 때만 */
   var LOTX = {};
   function lotKeys(t, dong) {   /* 「신사동 576-5, 576-4」 → ['신사동|576-5','신사동|576-4'] (동이 없으면 dong 인자) */
-    var out = [], cur = dong || '';
-    String(t || '').split(/[,，、\/]+|\s+외\s*/).forEach(function (part) {
-      var dm = /([가-힣0-9]+(?:동|가))/.exec(part); if (dm) cur = dm[1].replace(/^([가-힣]+?)\d+동$/, '$1동');   /* 옛 행안부 자료의 행정동(논현1동·서초4동) → 법정동 */
-      (part.replace(/[가-힣0-9]+(?:동|가)/, '').match(/산?\s*\d+(?:\s*-\s*\d+)?/g) || []).forEach(function (x) { x = x.replace(/\s+/g, '').replace(/-0+$/, ''); if (cur) out.push(cur + '|' + x); });
+    var out = [], cur = dong || '', main = '';
+    String(t || '').replace(/\s*외\s*\d*\s*(필지|개)?[^,，、\/]*/g, '').split(/[,，、\/·]+/).forEach(function (part) {   /* 「564-18외1」 → 564-18 */
+      var dm = /([가-힣0-9]+(?:동|가))/.exec(part); if (dm) { cur = dm[1].replace(/^([가-힣]+?)\d+동$/, '$1동'); main = ''; }   /* 옛 행안부 자료의 행정동(논현1동·서초4동) → 법정동 */
+      var rest = part.replace(/[가-힣0-9]+(?:동|가)/, '').trim();
+      if (main && /^\d+$/.test(rest)) { if (cur) out.push(cur + '|' + main + '-' + rest); return; }   /* 「564-18,19」 → 564-19 */
+      (rest.match(/산?\s*\d+(?:\s*-\s*\d+)?/g) || []).forEach(function (x) { x = x.replace(/\s+/g, '').replace(/-0+$/, ''); main = /-/.test(x) ? x.split('-')[0] : ''; if (cur) out.push(cur + '|' + x); });
     });
     return out;
   }
@@ -1951,6 +1953,10 @@ body.cpDetOn .cpTtl{display:none}
       var g = SRC.gsm && SRC.gsm.rows ? SRC.gsm : SRC.gsp;
       ((g && g.rows) || []).forEach(function (x) { addIt({ id: x[0], src: 'gs', cats: String(x[1] || '').split(',').filter(Boolean), title: x[3], gu: x[4], dong: x[5], floor: x[6], area: +x[7] || 0, depText: x[10], rentText: x[11], mgmt: x[12], lat: +x[19], lng: +x[20], jb: x.length >= 25 ? x[21] || '' : '', rcg: x.length >= 26 ? +x[25] || 0 : 0 }); });
       var jm = SRC.ext && SRC.ext.jb || {}, bm = SRC.ext && SRC.ext.bn || {}; L.forEach(function (it) { if (!it.jb && jm[it.id]) it.jb = jm[it.id]; if (!it.bn && bm[it.id]) it.bn = bm[it.id]; });   /* 공개 매물은 번지가 따로 옴 (매니저 전용) */
+      /* 공클 중 우리 매물과 같은 매물(같은 층 · 필지가 하나라도 같음 · 전용 ±15%)은 뺌 — 우리는 「564-18, 564-19」, 공클은 「564-18」처럼 적어도 */
+      var OWN = {}, fk = function (f) { return String(f || '').replace(/\s+/g, ''); };
+      L.forEach(function (it) { if (it.src === 'gs' || !it.jb) return; lotKeys(it.jb, it.dong).forEach(function (q) { (OWN[q + '|' + fk(it.floor)] = OWN[q + '|' + fk(it.floor)] || []).push(it); }); });
+      L = L.filter(function (it) { if (it.src !== 'gs' || !it.jb) return true; return !lotKeys(it.jb, it.dong).some(function (q) { return (OWN[q + '|' + fk(it.floor)] || []).some(function (o) { var a = +it.area || 0, b = +o.area || 0; return !a || !b || Math.abs(a - b) <= Math.max(a, b) * 0.15; }); }); });
       MGRON = !!(SRC.ext && SRC.ext.items); LS = L; attach(); apply(false); nbNote();
     };
     var got = function (k) { return function (v) { SRC[k] = v; left--; rebuild(); if (!left && !SRC.pub && !SRC.ext) msg('매물 자료를 불러오지 못했습니다', true); }; };
