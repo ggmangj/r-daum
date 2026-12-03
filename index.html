@@ -4353,7 +4353,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain">' + gal +
       (it.sale ? (it.shop ? shopSumHtml(it) + bldMsg : saleSumHtml(it) + bldMsg + saleRentHtml(it) + saleCmpHtml(it)) +
-      bldGroup(it.reg ? flvHtml(it.sale ? { reg: it.reg, floor: it.shop ? it.floor : '', elev: it.elev, area: it.shop ? it.area : 0, rent: rentCalc(it) } : it) : '', regHtml) +
+      bldGroup(it.reg ? flvHtml(it.sale ? { reg: it.reg, floor: it.shop ? it.floor : '', elev: it.elev, area: it.shop ? it.area : 0, rentRoll: rentCalc(it) } : it) : '', regHtml) +
         saleLandHtml(it, it.shop) + salePhotoPg(it) +
       '<section class="dtSec"><h2>위치 정보</h2><div class="slLoc"><div class="slLocM"><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '</div>' + (it.shop ? '' : saleTrHtml(it, 1)) + '</div><p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.' + (it.shop ? '' : '<br>※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.') + '</p></section>' +
         ''
@@ -5176,7 +5176,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function regUse(t) { var m = /^(.*?) \((.*)\)$/.exec(String(t || '').trim()); return m ? m[2].trim() : String(t || '').trim(); }
   function flvHtml(it) {
     var rows = floorRows(it.reg); if (!rows.length) return '';
-    var RT = it.rent || null, shortUse = function (r) { var u = regUse(r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].full) || ''; var m = /\(([^)]+)\)/.exec(u); u = m ? m[1] : u.replace(/^제\d종/, '').replace(/근린생활시설/, '근생'); return u.length > 9 ? u.slice(0, 8) + '…' : u; };
+    var RT = it.rentRoll && it.rentRoll.rows ? it.rentRoll : null, shortUse = function (r) { var u = regUse(r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].full) || ''; var m = /\(([^)]+)\)/.exec(u); u = m ? m[1] : u.replace(/^제\d종/, '').replace(/근린생활시설/, '근생'); return u.length > 9 ? u.slice(0, 8) + '…' : u; };
     var PY = 3.3058, n = rows.length, RH = n > 16 ? 40 : 46, TOP = 30, X0 = 96, MAXW = 200, DX = 22, DY = 12;
     var isRoof = function (r) { return /옥탑|탑층/.test(r.name); }, isUnder = function (r) { return /^(지하|지\d|B\d)/i.test(String(r.name).replace(/\s+/g, '')); };
     rows.forEach(function (r) { r.roof = isRoof(r); r.under = isUnder(r); r.here = isHereFloor(r.name, it.rf || it.floor); r.cat = r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].cat; });
