@@ -4356,7 +4356,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       (it.sale ? (it.shop ? shopSumHtml(it) + bldMsg : saleSumHtml(it) + bldMsg + saleRentHtml(it) + saleCmpHtml(it)) +
       bldGroup(it.reg ? flvHtml(it.sale ? { reg: it.reg, floor: it.shop ? it.floor : '', elev: it.elev, area: it.shop ? it.area : 0, rent: rentCalc(it) } : it) : '', regHtml) +
         saleLandHtml(it, it.shop) + salePhotoPg(it) +
-      '<section class="dtSec"><h2>위치 정보</h2><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '<p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.</p>' + (it.shop ? '' : saleTrHtml(it)) + '</section>' +
+      '<section class="dtSec"><h2>위치 정보</h2><div class="slLoc"><div class="slLocM"><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '</div>' + (it.shop ? '' : saleTrHtml(it, 1)) + '</div><p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.' + (it.shop ? '' : '<br>※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.') + '</p></section>' +
         ''
       : price +
       '<section class="dtSec"><div class="dtH2r"><h2>매물 정보</h2><span class="dtNo"><small>매물번호</small><b>' + esc(it.id) + '</b><button type="button" class="dtNoCp" onclick="var b=this;try{navigator.clipboard.writeText(\'' + esc(it.id) + '\').then(function(){b.textContent=\'복사됨\';setTimeout(function(){b.textContent=\'복사\'},1500)})}catch(e){}">복사</button></span></div>' + (it.sale ? '' : bldMsg) + '<div class="dtInfoGrid solo">' + info + '</div>' +
@@ -4612,6 +4612,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       host.querySelectorAll('.walkEnd,.walkBox,div[style*="C4553A"],path[stroke]').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.height < H * 1.5 && r.width < W * 1.5 && r.bottom > hr.top && r.top < hr.bottom) { ys.push(r.top - hr.top, r.bottom - hr.top); } });
       if (ys.length) { var mn = Math.max(0, Math.min.apply(null, ys) - 16), mx = Math.min(H, Math.max.apply(null, ys) + 16); if (mx - mn > h2) h2 = Math.min(H, Math.round(mx - mn)); y0 = Math.round(Math.min(Math.max((mn + mx) / 2 - h2 / 2, 0), H - h2)); }
     } catch (e) { }   // PDF는 지도를 가로로 길게(위아래를 조금 잘라 냄 · 동선은 가운데)
+    if (host.parentNode && host.parentNode.classList.contains('slLocM') && host.parentNode.parentNode.querySelector('.slTr')) { h2 = H; y0 = 0; }   /* 옆에 교통 칸이 있으면 지도를 자르지 않고 그 높이만큼 채움 */
     sv.setAttribute('class', 'dtMapSnap'); sv.setAttribute('viewBox', '0 ' + y0 + ' ' + W + ' ' + h2); sv.setAttribute('preserveAspectRatio', 'xMidYMid slice'); sv.style.aspectRatio = W + ' / ' + h2;
     fo.setAttribute('x', 0); fo.setAttribute('y', 0); fo.setAttribute('width', W); fo.setAttribute('height', H);
     fo.appendChild(cl); sv.appendChild(fo);
@@ -5860,6 +5861,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '.slTrR{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0EBE2;font-size:14px}.slTrR:first-of-type{border-top:0}.slTrR b{font-weight:700;color:#1F3644}.slTrR em{font-style:normal;font-size:12.5px;color:#6B757D;white-space:nowrap}.slTrR .ln{display:flex;gap:3px}.slTrR .ln i{font-style:normal;color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:9px;white-space:nowrap}' +
       '.slTrR.bus{grid-template-columns:1fr auto}.slTrR.bus b small{font-weight:500;color:#8A939A;font-size:11.5px}.slTrR .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.slTrR .rt i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:6px;background:#fff}' +
       '@media print{.slTr{break-inside:avoid}}' +
+      '.slLoc:has(>.slTr){display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}.slLocM{display:flex;flex-direction:column;min-width:0}.slLocM .dtMap{flex:1 1 auto;min-height:340px}.slLoc>.slTr{margin-top:0;grid-template-columns:1fr;align-content:start}' +
+      '@media (max-width:760px){.slLoc:has(>.slTr){grid-template-columns:1fr}}' +
+      '@media print{.slLoc:has(>.slTr){grid-template-columns:minmax(0,1fr) 64mm!important}.slLocM{min-height:62mm}.slLocM .dtMapSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slLoc>.slTr{grid-template-columns:1fr!important;gap:6px}.slLoc .slTrC{padding:8px 10px}.slLoc .slTrR{padding:4px 0;font-size:12.5px}' +
+      '.slVwMapW .slVwSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slCsSnap{aspect-ratio:auto!important}}' +
       '@media (max-width:760px){.slVwT{grid-template-columns:1fr}}' +
       '@media print{.slCs{grid-template-columns:200px minmax(0,1fr)!important;align-items:stretch!important}.slCsMap{height:auto!important;min-height:0}.slCsSnap{height:100%!important;object-fit:cover}.slVwT{grid-template-columns:230px minmax(0,1fr)!important}.slVwMap{min-height:0}.slTr{grid-template-columns:1fr 1fr!important}.slPjT{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slVwMap.nv{display:none!important}.slVwSnap{display:block;width:100%;height:auto}.slJg svg{max-height:42mm}.slJg{padding:8px 12px}.slVwT{break-inside:avoid}.slJg{break-inside:avoid}' +
       '.slPhPg{display:block;break-before:page}.slPhPg .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.slPhPg .g.n4{grid-template-columns:repeat(2,1fr)}.slPhPg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.slPhPg .g .w{grid-column:span 2;grid-row:span 2}.slPhPg .g .w img{height:100%;aspect-ratio:auto}}' +
@@ -5888,7 +5893,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   /* 교통: 지하철역(도보 15분 이내 4곳) + 버스 정류장(300m 안 4곳 · 서울시 정류소정보) */
   var BUSC = { '간선': '#0068B7', '지선': '#3B9B2F', '광역': '#E60012', '순환': '#E2A400', '마을': '#7CB342', '공항': '#7B858C', '경기': '#0E8A7E', '인천': '#5A7FB5', '공용': '#7B858C' };
-  function saleTrHtml(it) {
+  function saleTrHtml(it, side) {
     var st = (it.st || []).filter(function (s) { return s[2] <= 15; }), b = it.bus || [];
     if (!st.length && !b.length) return '';
     var h = '<div class="slTr">';
@@ -5901,7 +5906,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       return '<div class="slTrR bus"><b>' + esc(p.nm) + ' <small>' + esc(p.ars) + '</small></b><em>' + p.d + 'm · 도보 ' + Math.max(1, Math.round(p.d * 1.3 / 67)) + '분</em><div class="rt">' +
         Object.keys(g).map(function (k) { return g[k].map(function (n) { return '<i style="border-color:' + (BUSC[k] || '#7B858C') + ';color:' + (BUSC[k] || '#7B858C') + '" title="' + esc(k) + '">' + esc(n) + '</i>'; }).join(''); }).join('') + '</div></div>';
     }).join('') + '</div>';
-    return h + '</div><p class="dtNote">※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.</p>';
+    return h + '</div>' + (side ? '' : '<p class="dtNote">※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.</p>');
   }
   function saleStHtml(it) {
     var st = (it.st || []).filter(function (s) { return s[2] <= 10; });   // 도보 10분 이내 역만
