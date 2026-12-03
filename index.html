@@ -1794,8 +1794,11 @@ body.bookMode{overflow:hidden}
 .bkPg>.bkIn{position:absolute;top:12mm;left:0;transform-origin:0 0;margin-left:20mm}
 .bkPg>.bkIn>.dtWrap{margin:0!important;max-width:none!important;padding:0!important;width:100%!important}
 .bkCv{height:100%;display:flex;flex-direction:column;color:#1C2A31}
-.bkLogo{border-bottom:3px solid #294652;padding-bottom:10mm;margin-bottom:34mm}
-.bkLogo .dmLock{transform:scale(1.25);transform-origin:0 50%}
+.bkLogo{border-bottom:3px solid #294652;padding-bottom:8mm;margin-bottom:30mm;display:flex;align-items:flex-end;justify-content:space-between;gap:10mm}
+.bkLogo .dmLock{transform:scale(1.25);transform-origin:0 100%}
+.bkOf{text-align:right;font-size:12.5px;color:#5A6770;line-height:1.75}
+.bkOf b{display:block;font-size:15px;color:#1C2A31;font-weight:800;margin-bottom:1mm}
+.bkOf .bkE{display:inline-block;color:#1C2A31;font-weight:700}
 .bkL{margin:0 0 2mm;font-size:12px;color:#7A858C;font-weight:700}
 .bkE{outline:none;border-bottom:1.5px dashed #C9A46A;min-height:1.2em}
 .bkE:empty:before{content:attr(data-ph);color:#B8B0A0}
@@ -1806,9 +1809,10 @@ body.bookMode{overflow:hidden}
 .bkToc li{display:flex;align-items:baseline;gap:8px;padding:2.2mm 0}
 .bkToc li i{flex:1;border-bottom:1px dotted #C9C2B4}
 .bkToc li b{color:#294652;font-weight:800}
-.bkFoot{margin-top:auto;border-top:2px solid #294652;padding-top:5mm;font-size:12.5px;color:#5A6770;line-height:1.8}
-.bkFoot .bkWho{display:flex;gap:6px;flex-wrap:wrap;color:#1C2A31;font-weight:700}
-.bkFoot .bkWho .bkE{display:inline-block}
+.bkFoot{margin-top:auto;background:#294652;color:#E6EBEE;border-radius:3mm;padding:6mm 7mm;font-size:12.5px;line-height:1.9}
+.bkFoot div:first-child{color:#fff;font-weight:700}
+.bkAddOff{display:none!important}
+#bookView .bkSide .bkAd{display:flex;gap:6px;align-items:center;margin:-2px 0 6px 47px;font-size:11.5px;color:#E2C58F;cursor:pointer}
 .bkMapPg img{position:absolute;left:50%;top:50%;width:254mm;height:auto;transform:translate(-50%,-50%) rotate(-90deg);margin-left:5mm}
 .bkMiss{padding:60mm 10mm;text-align:center;color:#5A6770;line-height:1.8}
 .bkMiss b{display:block;font-size:20px;color:#1C2A31;margin-bottom:6mm}
@@ -1825,6 +1829,11 @@ body.bookMode{overflow:hidden}
   .bkE{border-bottom-color:transparent}
   .bkE:empty:before{content:''}
   .bkMapPg img{margin-left:0}
+}
+@media print{
+  @page:right{@bottom-left{content:"부동산다움공인중개사사무소 · 02-555-1165 · r-daum.com";font-size:8pt;color:#8A939A}@bottom-right{content:counter(page);font-size:9pt;color:#294652;font-weight:700}}
+  @page:left{@bottom-left{content:counter(page);font-size:9pt;color:#294652;font-weight:700}@bottom-right{content:"부동산다움공인중개사사무소 · 02-555-1165 · r-daum.com";font-size:8pt;color:#8A939A}}
+  @page:first{@bottom-left{content:none}@bottom-right{content:none}}
 }
 </style>
 
@@ -5532,6 +5541,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   async function bookRun(o) {
     var ids = o.ids.slice(0, 60);
     await bkWait(function () { return ITEMS.length && ids.every(function (id) { return byId(id); }); }, 30000);
+    await bkWait(function () { return window.naver && naver.maps && naver.maps.Map && M && M.kind === 'naver'; }, 15000);   // 네이버 지도가 준비된 뒤에 (안 그러면 빈 바탕 지도로 그려짐)
     var pages = [], toc = [], n = 0;
     for (var k = 0; k < ids.length; k++) {
       var id = ids[k], it = byId(id); $('bkWt').textContent = '매물 상세 만드는 중… ' + (k + 1) + ' / ' + ids.length;
@@ -5541,6 +5551,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       await bkWait(function () { return !it.bldBusy && [].every.call(DT.el.querySelectorAll('.dtGal img'), function (im) { return im.complete; }); }, 12000);
       await bkWait(function () { var h = $('dtMap'); return !h || h.querySelector('.walkTag') || h.querySelector('img'); }, 6000);
       await bkSleep(1500);
+      await bkWait(function () { var h = $('dtMap'); return !h || [].every.call(h.querySelectorAll('img'), function (im) { return im.complete; }); }, 8000);   // 지도 조각 그림이 다 받아질 때까지 (덜 받으면 지도 한쪽이 빔)
+      await bkSleep(600);
       await new Promise(function (r) { loadMapPrint(r); });
       await bkSleep(200);
       var w = DT.el.querySelector('.dtWrap'); if (!w) { pages.push(['miss', id]); continue; }
@@ -5548,9 +5560,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       try { pg1Unwrap(); unkeepHeads(); } catch (e) { }
       [].slice.call(a.children).forEach(function (c) { if (!c.classList.contains('pg1')) c.remove(); });
       var p1 = b.querySelector('.pg1'); if (p1) p1.remove();
-      [a, b].forEach(function (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); }); });
-      pages.push(['dt', a, it, 1], ['dt', b, it, 2]);
-      toc.push({ t: [it.dong, it.floor, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 2, it: it });
+      [a, b].forEach(function (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); });
+        x.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; im.removeAttribute('loading'); if (im.currentSrc && im.currentSrc !== im.src) im.src = im.currentSrc; }); });   // 책자 아래쪽 사진도 바로 받게 (늦게 받기면 인쇄에 안 나옴)
+      var adN = (a.querySelector('.dtAdd') || b.querySelector('.dtAdd')) ? (a.querySelectorAll('.dtAdd .adList li').length + b.querySelectorAll('.dtAdd .adList li').length - 1) : 0;
+      [a, b].forEach(function (x) { x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.add('bkAddOff'); }); });   // 같은 건물 추가 임대: 기본은 빼 둠 → 왼쪽 목록에서 매물마다 넣기
+      pages.push(['dt', a, it, 1, k], ['dt', b, it, 2, k]);
+      toc.push({ t: [it.dong, it.floor, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 2, it: it, k: k, ad: adN });
     }
     try { document.body.classList.remove('detailMode'); DT.el.hidden = true; DT.el.innerHTML = ''; } catch (e) { }
     bookPaint(o, pages, toc);
@@ -5565,23 +5580,24 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     bookPrintCss();
     var cv = o.cv || {}, main = $('bkMain'), side = $('bkSide'), logo = (function () { var m = document.querySelector('.siteHead .dmLock'); return m ? m.outerHTML : '<b>DAUM REAL ESTATE</b>'; })();
     var today = new Date(), dt = today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일';
-    var pg = 2, list = toc.map(function (x) { var s = pg; pg += x.n; return { t: x.t, p: s, it: x.it }; }), mapN = (o.map || []).length;
+    var pg = 2, list = toc.map(function (x) { var s = pg; pg += x.n; return { t: x.t, p: s, it: x.it, k: x.k, ad: x.ad }; }), mapN = (o.map || []).length;
     var E = function (cls, v, ph) { return '<div class="bkE ' + cls + '" contenteditable="true" spellcheck="false" data-ph="' + esc(ph) + '">' + esc(v || '') + '</div>'; };
-    main.innerHTML = '<section class="bkPg bkCover" data-p="1"><div class="bkCv"><div class="bkLogo">' + logo + '</div>' +
+    main.innerHTML = '<section class="bkPg bkCover" data-p="1"><div class="bkCv"><div class="bkLogo"><div class="bkLg">' + logo + '</div><div class="bkOf"><b>부동산다움공인중개사사무소</b><div>작성일 ' + E('bkD', dt, '날짜') + '</div><div>담당자 ' + E('bkN', cv.name, '이름') + ' · ' + E('bkTel', cv.tel || '02-555-1165', '전화') + '</div></div></div>' +
       '<p class="bkL">받는 곳</p>' + E('bkTo', cv.to, '받는 회사·고객 이름 (눌러서 입력)') +
       '<p class="bkL">제목</p>' + E('bkT', cv.title || '매물 브리핑', '제목') + E('bkS', cv.sub, '한 줄 설명 (조건·건수 등)') +
       '<ol class="bkToc">' + list.map(function (x, i) { return '<li><span>' + (i + 1) + '. ' + esc(x.t) + '</span><i></i><b>' + x.p + '–' + (x.p + 1) + '쪽</b></li>'; }).join('') + (mapN ? '<li><span>매물 지도</span><i></i><b>' + pg + (mapN > 1 ? '–' + (pg + mapN - 1) : '') + '쪽</b></li>' : '') + '</ol>' +
-      '<div class="bkFoot">' + E('bkD', dt, '날짜') + '<div class="bkWho">부동산다움공인중개사사무소 · ' + E('bkN', cv.name, '담당자') + E('bkTel', cv.tel || '02-555-1165', '전화') + '</div><div>서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 (압구정역 5번출구) · r-daum.com</div></div></div></section>';
+      '<div class="bkFoot"><div>부동산다움공인중개사사무소 · 개업공인중개사 안혁준</div><div>중개사무소 등록번호 제11680-2021-00537호 · 사업자등록번호 415-16-62854</div><div>서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 (압구정역 5번출구)</div><div>전화 02-555-1165 · 이메일 airbbb@naver.com · 홈페이지 r-daum.com</div></div></div></section>';
     var p = 2;
     pages.forEach(function (x) {
       var sec = document.createElement('section'); sec.className = 'bkPg'; sec.setAttribute('data-p', p++);
       if (x[0] === 'miss') { sec.innerHTML = '<div class="bkMiss"><b>No.' + esc(x[1]) + ' 매물을 찾지 못했습니다</b><p>계약·광고 종료된 매물이거나, 비공개 매물입니다.<br>비공개 매물은 이 창에서 홈페이지 매니저 모드에 로그인한 뒤 매니저 화면에서 「📘 상세」를 다시 눌러 주세요.</p></div>'; main.appendChild(sec); return; }
-      sec.classList.add('bkDt'); var box = document.createElement('div'); box.className = 'bkIn'; box.appendChild(x[1]); sec.appendChild(box); main.appendChild(sec);
+      sec.classList.add('bkDt'); sec.setAttribute('data-k', x[4]); var box = document.createElement('div'); box.className = 'bkIn'; box.appendChild(x[1]); sec.appendChild(box); main.appendChild(sec);
     });
     (o.map || []).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg'; sec.setAttribute('data-p', p++);
       sec.innerHTML = '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">'; main.appendChild(sec); });
     var total = p - 1;
-    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + 1) + '</i>' + esc(x.t) + '</button>'; }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
+    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + 1) + '</i>' + esc(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
+    side.onchange = function (e) { var c = e.target.closest('[data-ad]'); if (!c) return; main.querySelectorAll('.bkDt[data-k="' + c.getAttribute('data-ad') + '"] .dtAdd').forEach(function (x) { x.classList.toggle('bkAddOff', !c.checked); }); bookFit(); };
     side.onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; var t = main.querySelector('.bkPg[data-p="' + b.getAttribute('data-go') + '"]'); if (t) t.scrollIntoView({ block: 'start' }); };
     document.addEventListener('keydown', function (e) { if (e.target.isContentEditable || !/^(PageDown|PageUp|ArrowRight|ArrowLeft)$/.test(e.key)) return; var P = [].slice.call(main.querySelectorAll('.bkPg')), cur = 0, y = main.scrollTop + 40;
       P.forEach(function (q, i) { if (q.offsetTop <= y) cur = i; }); var to = P[Math.max(0, Math.min(P.length - 1, cur + (/Down|Right/.test(e.key) ? 1 : -1)))]; if (to) { e.preventDefault(); to.scrollIntoView({ block: 'start' }); } });
@@ -5597,7 +5613,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function bookFit() {
     var mm = 3.7795, W = 180 * mm, H = 273 * mm, base = 229 * mm;   // 홈페이지 PDF는 0.78배로 찍힘 → 같은 비율(180 ÷ 0.785)로 짠 뒤 줄임
     document.querySelectorAll('#bookView .bkDt .bkIn').forEach(function (b) {
-      b.style.transform = 'none'; b.style.width = base + 'px'; var h = b.scrollHeight || 1, s = Math.min(W / base, H / h);
+      b.style.transform = 'none'; b.style.width = base + 'px';
+      b.querySelectorAll('.dtMapSnap').forEach(function (m) { m.style.width = '100%'; m.style.height = 'auto'; m.style.maxWidth = '100%'; });
+      var h = b.scrollHeight || 1, s = Math.min(W / base, H / h);
       b.style.transform = 'scale(' + s.toFixed(4) + ')'; b.style.left = ((W - base * s) / 2).toFixed(1) + 'px';
     });
   }
