@@ -1791,14 +1791,15 @@ body.bookMode{overflow:hidden}
 #bookView .bkMain{overflow:auto;padding:24px 0 60px}
 #bookView .bkWait{color:#E8ECEF;text-align:center;padding:120px 20px;display:flex;flex-direction:column;gap:10px;align-items:center}
 #bookView .bkWait small{color:#AEB7C0}
-.bkPg{width:210mm;height:297mm;box-sizing:border-box;padding:12mm 10mm 12mm 20mm;margin:0 auto 18px;background:#fff;position:relative;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.35)}
-.bkPg>.bkIn{position:absolute;top:12mm;left:0;transform-origin:0 0;margin-left:20mm}
+.bkPg{width:210mm;height:297mm;box-sizing:border-box;padding:12mm 10mm 18mm 20mm;margin:0 auto 18px;background:#fff;position:relative;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.35)}
+.bkPg>.bkIn{position:absolute;top:12mm;left:0;margin-left:20mm;width:180mm;height:267mm;overflow:hidden;box-sizing:border-box}.bkPg.ev>.bkIn{margin-left:10mm}.bkPg.ev{padding:12mm 20mm 18mm 10mm}
 .bkPg>.bkIn>.dtWrap{margin:0!important;max-width:none!important;padding:0!important;width:100%!important}
 .bkCv{height:100%;display:flex;flex-direction:column;color:#1C2A31}
 .bkLogo{border-bottom:3px solid #294652;padding-bottom:8mm;margin-bottom:30mm;display:flex;align-items:flex-end;justify-content:space-between;gap:10mm}
 .bkLogo .dmLock{transform:scale(1.25);transform-origin:0 100%}
-.bkOf{text-align:right;font-size:12.5px;color:#5A6770;line-height:1.75}
-.bkOf b{display:block;font-size:15px;color:#1C2A31;font-weight:800;margin-bottom:1mm}
+.bkOf{text-align:right;font-size:13.5px;color:#5A6770;line-height:1.45;margin-bottom:-.5mm}
+.bkOf b{display:block;font-size:16px;line-height:1.6;color:#1C2A31;font-weight:800;margin-bottom:1.5mm}
+.bkOf>div+div{margin-top:.6mm}
 .bkOf .bkE{display:inline-block;color:#1C2A31;font-weight:700}
 .bkL{margin:0 0 2mm;font-size:12px;color:#7A858C;font-weight:700}
 .bkE{outline:none;border-bottom:1.5px dashed #C9A46A;min-height:1.2em}
@@ -1812,28 +1813,30 @@ body.bookMode{overflow:hidden}
 .bkToc li b{color:#294652;font-weight:800}
 .bkFoot{margin-top:auto;background:#294652;color:#E6EBEE;border-radius:3mm;padding:6mm 7mm;font-size:12.5px;line-height:1.9}
 .bkFoot div:first-child{color:#fff;font-weight:700}
-.bkAddOff{display:none!important}
+.bkAddOff,.bkNoAdd .dtAdd,.bkNoAdd .flAdd{display:none!important}.bkNoAdd .flvR.ad:not(.me){background:none!important;box-shadow:none!important}
 #bookView .bkSide .bkAd{display:flex;gap:6px;align-items:center;margin:-2px 0 6px 47px;font-size:11.5px;color:#E2C58F;cursor:pointer}
-.bkMapPg img{position:absolute;left:50%;top:50%;width:254mm;height:auto;transform:translate(-50%,-50%) rotate(-90deg);margin-left:5mm}
+.bkMapPg img{position:absolute;left:50%;top:50%;width:250mm;height:auto;transform:translate(-50%,-50%) rotate(-90deg);margin-left:5mm;margin-top:-3mm}.bkMapPg.ev img{transform:translate(-50%,-50%) rotate(90deg);margin-left:-5mm}
 .bkMiss{padding:60mm 10mm;text-align:center;color:#5A6770;line-height:1.8}
 .bkMiss b{display:block;font-size:20px;color:#1C2A31;margin-bottom:6mm}
 @media print{
-  @page{size:A4 portrait;margin:12mm 10mm 12mm 20mm}
+  @page{size:A4 portrait;margin:12mm 10mm 18mm 20mm}
+  @page:left{margin:12mm 20mm 18mm 10mm}
   body.bookMode{overflow:visible}
   body.bookMode>*:not(#bookView){display:none!important}
   #bookView{position:static;display:block;background:#fff}
   #bookView .bkBar,#bookView .bkSide{display:none!important}
   #bookView .bkMain{overflow:visible;padding:0}
-  .bkPg{width:180mm;height:273mm;padding:0;margin:0;box-shadow:none;break-after:page;page-break-after:always}
+  .bkPg,.bkPg.ev{width:180mm;height:267mm;padding:0;margin:0;box-shadow:none;break-after:page;page-break-after:always;break-inside:avoid}
+  .bkPg *{break-before:auto!important;break-after:auto!important;page-break-before:auto!important;page-break-after:auto!important}
   .bkPg:last-child{break-after:auto;page-break-after:auto}
-  .bkPg>.bkIn{top:0;margin-left:0}
+  .bkPg>.bkIn,.bkPg.ev>.bkIn{top:0;margin-left:0}
   .bkE{border-bottom-color:transparent}
   .bkE:empty:before{content:''}
-  .bkMapPg img{margin-left:0}
+  .bkMapPg img,.bkMapPg.ev img{margin-left:0}
 }
 @media print{
-  @page:right{@bottom-left{content:"부동산다움공인중개사사무소 · 02-555-1165 · r-daum.com";font-size:8pt;color:#8A939A}@bottom-right{content:counter(page);font-size:9pt;color:#294652;font-weight:700}}
-  @page:left{@bottom-left{content:counter(page);font-size:9pt;color:#294652;font-weight:700}@bottom-right{content:"부동산다움공인중개사사무소 · 02-555-1165 · r-daum.com";font-size:8pt;color:#8A939A}}
+  @page:right{@bottom-left{vertical-align:top;padding-top:3mm;content:"부동산다움공인중개사사무소 · 02-555-1165 · r-daum.com";font-size:8pt;color:#8A939A}@bottom-right{vertical-align:top;padding-top:3mm;content:counter(page);font-size:9pt;color:#294652;font-weight:700}}
+  @page:left{@bottom-left{vertical-align:top;padding-top:3mm;content:counter(page);font-size:9pt;color:#294652;font-weight:700}@bottom-right{vertical-align:top;padding-top:3mm;content:"부동산다움공인중개사사무소 · 02-555-1165 · r-daum.com";font-size:8pt;color:#8A939A}}
   @page:first{@bottom-left{content:none}@bottom-right{content:none}}
 }
 </style>
@@ -5590,15 +5593,15 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<div class="bkFoot"><div>부동산다움공인중개사사무소 · 개업공인중개사 안혁준</div><div>중개사무소 등록번호 제11680-2021-00537호 · 사업자등록번호 415-16-62854</div><div>서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 (압구정역 5번출구)</div><div>전화 02-555-1165 · 이메일 airbbb@naver.com · 홈페이지 r-daum.com</div></div></div></section>';
     var p = 2;
     pages.forEach(function (x) {
-      var sec = document.createElement('section'); sec.className = 'bkPg'; sec.setAttribute('data-p', p++);
+      var sec = document.createElement('section'); sec.className = 'bkPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);
       if (x[0] === 'miss') { sec.innerHTML = '<div class="bkMiss"><b>No.' + esc(x[1]) + ' 매물을 찾지 못했습니다</b><p>계약·광고 종료된 매물이거나, 비공개 매물입니다.<br>비공개 매물은 이 창에서 홈페이지 매니저 모드에 로그인한 뒤 매니저 화면에서 「📘 상세」를 다시 눌러 주세요.</p></div>'; main.appendChild(sec); return; }
-      sec.classList.add('bkDt'); sec.setAttribute('data-k', x[4]); var box = document.createElement('div'); box.className = 'bkIn'; box.appendChild(x[1]); sec.appendChild(box); main.appendChild(sec);
+      sec.classList.add('bkDt', 'bkNoAdd'); sec.setAttribute('data-k', x[4]);   /* 추가 임대는 기본 빼 둠: 목록 + 건물 그림의 노란 표시 */ var box = document.createElement('div'); box.className = 'bkIn'; box.appendChild(x[1]); sec.appendChild(box); main.appendChild(sec);
     });
-    (o.map || []).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg'; sec.setAttribute('data-p', p++);
+    (o.map || []).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);   /* 짝수 쪽은 묶음이 오른쪽 → 지도 위쪽이 묶음 쪽으로 */
       sec.innerHTML = '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">'; main.appendChild(sec); });
     var total = p - 1;
     side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + 1) + '</i>' + esc(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
-    side.onchange = function (e) { var c = e.target.closest('[data-ad]'); if (!c) return; main.querySelectorAll('.bkDt[data-k="' + c.getAttribute('data-ad') + '"] .dtAdd').forEach(function (x) { x.classList.toggle('bkAddOff', !c.checked); }); bookFit(); };
+    side.onchange = function (e) { var c = e.target.closest('[data-ad]'); if (!c) return; main.querySelectorAll('.bkDt[data-k="' + c.getAttribute('data-ad') + '"]').forEach(function (x) { x.classList.toggle('bkNoAdd', !c.checked); x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.toggle('bkAddOff', !c.checked); }); }); bookFit(); };
     side.onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; var t = main.querySelector('.bkPg[data-p="' + b.getAttribute('data-go') + '"]'); if (t) t.scrollIntoView({ block: 'start' }); };
     document.addEventListener('keydown', function (e) { if (e.target.isContentEditable || !/^(PageDown|PageUp|ArrowRight|ArrowLeft)$/.test(e.key)) return; var P = [].slice.call(main.querySelectorAll('.bkPg')), cur = 0, y = main.scrollTop + 40;
       P.forEach(function (q, i) { if (q.offsetTop <= y) cur = i; }); var to = P[Math.max(0, Math.min(P.length - 1, cur + (/Down|Right/.test(e.key) ? 1 : -1)))]; if (to) { e.preventDefault(); to.scrollIntoView({ block: 'start' }); } });
@@ -5611,13 +5614,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     $('bkPdf').disabled = false; side.querySelector('[data-go]').classList.add('on');
   }
   /* 매물 1쪽·2쪽: 쪽 안에 딱 맞게 줄임 (층이 많아 넘치는 건물도 2쪽 안에) */
-  function bookFit() {
-    var mm = 3.7795, W = 180 * mm, H = 273 * mm, base = 229 * mm;   // 홈페이지 PDF는 0.78배로 찍힘 → 같은 비율(180 ÷ 0.785)로 짠 뒤 줄임
+  function bookFit() {   /* 줄이기는 zoom으로 (transform으로 줄이면 인쇄 때 원래 높이로 쪽이 나뉘어 위치 지도·건축물 대장이 빠짐) */
+    var mm = 3.7795, W = 180 * mm, H = 267 * mm, base = 229 * mm;
     document.querySelectorAll('#bookView .bkDt .bkIn').forEach(function (b) {
-      b.style.transform = 'none'; b.style.width = base + 'px';
+      var d = b.firstElementChild; if (!d) return;
+      b.style.transform = 'none'; b.style.paddingLeft = '0'; d.style.zoom = '1'; d.style.width = base + 'px';
       b.querySelectorAll('.dtMapSnap').forEach(function (m) { m.style.width = '100%'; m.style.height = 'auto'; m.style.maxWidth = '100%'; });
-      var h = b.scrollHeight || 1, s = Math.min(W / base, H / h);
-      b.style.transform = 'scale(' + s.toFixed(4) + ')'; b.style.left = ((W - base * s) / 2).toFixed(1) + 'px';
+      var h = d.scrollHeight || 1, s = Math.min(W / base, H / h) * 0.985;
+      d.style.zoom = s.toFixed(4); b.style.paddingLeft = Math.max(0, (W - base * s) / 2).toFixed(1) + 'px';
     });
   }
   function route(fromEvent, ev) {
