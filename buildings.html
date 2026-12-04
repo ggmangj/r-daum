@@ -2673,7 +2673,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!(g && g.rows)) status('공클 전체 목록을 받지 못함 (공개 공클만 표시)' + (g && g.error ? ': ' + g.error : ''));
     }).catch(fail);
   }
-  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); } };
+  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, ddet: function (p) { return call('ddet', p); } };
 })();
 </script>
 <script>
@@ -2721,7 +2721,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   var has = function (it, t) { return t === 'all' || (it.cats || []).indexOf(t) >= 0; };
   var photoUrl = function (id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); };
   var areaText = function (a) { return a ? '전용 ' + Math.round(a) + '평' : '면적 문의'; };
-  var byId = function (id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; };
+  var RTD = {};   /* 실거래 상세(#deal?…, 직원 전용)로 연 거래 */
+  var byId = function (id) { if (RTD[id]) return RTD[id]; for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; };
 
   /* ---------- 추천 매물 카드 ---------- */
   function fitPr(root) {   /* 금액 칸: 한 줄에 안 들어가면 그 카드만 글자를 조금씩 줄임 */
@@ -4256,7 +4257,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       ? '<div class="dtGal"><div class="dtMainWrap">' + (isFinite(it.lat) && it.lat ? '<button type="button" class="dtSvBtn" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6M9 21l3-7 3 7M7 11l5-2 5 2"/></svg><span>거리뷰 보기</span></button>' : '') + '<button type="button" class="dtMainImg" aria-label="사진 크게 보기"><img src="' + photoUrl(photos[0], 1600) + '" alt="' + esc(it.title) + ' 대표 사진" referrerpolicy="no-referrer">' + wmHtml() + '<span class="dtCount">1 / ' + photos.length + '</span></button>' +
         (photos.length > 1 ? '<button type="button" class="dtNav prev" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="dtNav next" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' +
         (photos.length > 1 ? '<div class="dtThumbs dtThumb5" role="list">' + photos.map(function (p, i) { return p ? '<button type="button" role="listitem" data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="' + (i + 1) + '번째 사진"><img src="' + photoUrl(p, 400) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>' : '<span class="dtThumbEmpty" aria-hidden="true"></span>'; }).join('') + '</div>' : '') + '</div>'
-      : '<div class="dtNoPhoto" id="dtNoPhoto"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#BC975E" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg><b>현장 사진 준비 중</b><span>실제 내부 사진과 도면은 상담 시 바로 보내드립니다.<br>02-555-1165</span></div>';
+      : '<div class="dtNoPhoto" id="dtNoPhoto"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#BC975E" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg>' + (it.rt ? '<b>거리뷰 불러오는 중</b><span>실거래 건물은 사진 대신 네이버 거리뷰로 보여 드립니다.</span>' : '<b>현장 사진 준비 중</b><span>실제 내부 사진과 도면은 상담 시 바로 보내드립니다.<br>02-555-1165</span>') + '</div>';
     var price = it.sale ? salePriceHtml(it) : '<div class="dtPrice"><div><small>보증금</small><b>' + esc(it.depText || '문의') + '</b></div><div class="rent"><small>월세</small><b>' + esc(it.rentText || '문의') + '</b></div>' +
       '<div><small>관리비</small><b>' + esc(it.mgmt || (it.unv ? '확인요청' : '문의')) + '</b></div><div class="prem"><small>권리금</small><b>' + esc(premMgr(it) || it.premium || (it.unv ? '확인요청' : '문의')) + '</b></div></div>';
     var desc = nz(it.desc) ? esc(it.desc) :
@@ -4336,7 +4337,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     }
     var office = '<div class="dtOffice">' + OFFICE_INFO.map(function (o) { return '<div><b>' + o[0] + '</b><span>' + o[1] + '</span></div>'; }).join('') + '</div>';
     var callSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>';
-    var side = '<aside class="dtSide">' + simSide(simBase(it)) + simMapCard(simBase(it)) +
+    var side; if (it.rt) side = dealSide(it); else side = '<aside class="dtSide">' + simSide(simBase(it)) + simMapCard(simBase(it)) +
       '<div class="dtCard"><form class="dtForm" id="dtForm" novalidate aria-label="이 매물 문의">' +
       '<h3>이 매물 문의하기</h3><p class="lead">남겨주시면 당일 연락드립니다. 현장 안내 일정도 함께 잡아드려요.</p>' +
       '<div class="dtRow2"><label>이름 *<input type="text" name="name" maxlength="30" autocomplete="name" placeholder="홍길동"></label>' +
@@ -4348,13 +4349,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '' + (/^https:\/\/([a-z0-9-]+\.)*(naver\.me|land\.naver\.com)\//i.test(nz(it.naverUrl)) ? '<a href="' + esc(it.naverUrl) + '" target="_blank" rel="noopener" class="dtNaver"><span class="dtN">N</span>네이버 부동산에서 보기</a>' : '') + '<p class="dtSmall">※ 매물 정보는 등록 시점 기준이며 실제와 다를 수 있습니다. 계약 전 현장과 공부서류를 반드시 확인해 주세요.</p></aside>';
     return '<div class="dtWrap' + (it.shop ? ' shopDt' : '') + '"><div class="dtPrintHead" aria-hidden="true">' + (function () { var m = document.querySelector('.siteHead .dmLock'); return m ? '<span class="dtPhLogo">' + m.outerHTML + '</span>' : '<b>DAUM REAL ESTATE</b>'; })() + '<div class="dtPhTx"><span>부동산다움공인중개사사무소 · 개업공인중개사 안혁준 · 등록번호 제11680-2021-00537호</span><span>서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 · 02-555-1165 · r-daum.com</span></div></div>' +
       '<nav class="dtCrumb" aria-label="현재 위치"><button type="button" class="dtBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>목록으로</button>' +
-      '<span><a href="#top">홈</a> <i>›</i> ' + (DT.from === 'listings' || DT.from === 'fa' ? '<a href="#allList">매물 리스트</a>' : '<a href="#map">' + (it.sale ? '빌딩 매매' : '상가·사무실 임대') + '</a>') + ' <i>›</i> No.' + esc(it.id) + '</span></nav>' +
-      '<div class="dtHead"><div><div class="dtBadges">' + badges + (window.MGR && MGR.on() ? MGR.dtRow(it) : '') + '</div><h1 class="dtTitle">' + titleHi(it.title) + '</h1>' +
+      '<span><a href="#top">홈</a> <i>›</i> ' + (it.rt ? '<a href="deals.html">빌딩 실거래가</a> <i>›</i> ' + esc(it.dong + ' ' + it.jb) + '</span></nav>' : '') + (it.rt ? '' : (DT.from === 'listings' || DT.from === 'fa' ? '<a href="#allList">매물 리스트</a>' : '<a href="#map">' + (it.sale ? '빌딩 매매' : '상가·사무실 임대') + '</a>') + ' <i>›</i> No.' + esc(it.id) + '</span></nav>') +
+      '<div class="dtHead"><div><div class="dtBadges">' + badges + (window.MGR && MGR.on() && !it.rt ? MGR.dtRow(it) : '') + (it.rt ? '<span class="dtBadge gold">직원 전용</span>' : '') + '</div><h1 class="dtTitle">' + titleHi(it.title) + '</h1>' +
       '</div>' +
-      '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
-      '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
+      '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
+      '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
-      (it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
+      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
+       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
         ''
@@ -4363,7 +4365,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 정확한 위치는 상담 시 안내해 드립니다.</p></section>' +
       bldGroup(it.reg ? (isDanji(it) ? '<section class="dtSec dtFlv"><h2>층별 현황</h2><p class="dtNote">※ 단지 상가는 호실별로 나뉜 집합건물이라 층별 현황 대신 상담 시 해당 호실의 건축물대장으로 안내해 드립니다.</p></section>' : flvHtml(it)) : '', regHtml, addHtml(it)) +
       '<section class="dtSec"><h2>위치 정보</h2><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '<p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.</p></section>') +
-      '<section class="dtSec"><h2>중개사무소 정보</h2>' + office + '</section>' +
+      (it.rt ? '' : '<section class="dtSec"><h2>중개사무소 정보</h2>' + office + '</section>') +
       '</div>' + side + '</div>' +
       '</div>';
   }
@@ -4981,6 +4983,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       });
     });
     // 문의 폼
+    if (!$('dtForm')) return;   /* 실거래 상세: 문의 폼 없음 */
     var f = $('dtForm'), msg = f.querySelector('.dtMsg'), btn = f.querySelector('.dtSubmit'), opened = Date.now();
     f.elements.memo.value = '[매물번호 ' + it.id + '] ' + it.title + ' 매물 문의드립니다.\n';
     var mark = function (x, bad) { if (x.type === 'checkbox') x.closest('label').classList.toggle('bad', bad); else x.setAttribute('aria-invalid', bad ? 'true' : 'false'); };
@@ -5015,10 +5018,15 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       DT.el.innerHTML = '<div class="dtWrap"><div class="dtMissing"><b>매물을 찾을 수 없습니다</b><p>계약이 완료되었거나 광고가 종료된 매물입니다.<br>비슷한 조건의 매물은 상담으로 안내해 드립니다.</p><a href="#map">지도에서 매물 찾기</a></div></div>';
       document.title = '매물 안내 | 부동산다움'; window.scrollTo(0, 0); return;
     }
+    if (it.rt && !(window.MGR && MGR.on())) {   /* 실거래 상세는 직원 전용 */
+      DT.el.innerHTML = '<div class="dtWrap"><div class="dtMissing"><b>직원 전용 화면입니다</b><p>실거래 상세는 부동산다움 직원(매니저 모드)만 볼 수 있습니다.</p><a href="deals.html">빌딩 실거래가 보기</a></div></div>';
+      document.title = '빌딩 실거래가 | 부동산다움'; window.scrollTo(0, 0); return;
+    }
     document.title = it.title + ' | 부동산다움';
     paintDetail(it);
     window.scrollTo(0, 0);
-    if ((it.unv || it.sale) && !it.bldDone) loadGsBld(it);   // 업종현황은 표시하지 않음
+    if (it.rt) { if (!it.bldDone) loadDeal(it); }
+    else if ((it.unv || it.sale) && !it.bldDone) loadGsBld(it);   // 업종현황은 표시하지 않음
   }
   /* ---------- 업종현황 (소상공인시장진흥공단 상가업소 정보) ---------- */
   function shopsInner(it) {
@@ -5048,6 +5056,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     [/^위치/, 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', '지하철 출구까지 도보 동선 · 동 단위 표시'],
     [/^이 매물과 비슷한|^주변 비슷한/, 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', ''],
     [/^중개사무소/, 'M5 3h14v18H5zM9 3v3h6V3M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 18c.8-2 2.2-3 4-3s3.2 1 4 3', '「공인중개사법」에 따른 중개사무소 표시사항'],
+    [/^이 지번 거래 이력/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', function (it) { return '국토교통부 실거래가 · ' + ((it.hist || []).length) + '건 · 직전 거래 대비 변동'; }],
     [/^임대 현황/, 'M4 21V7l8-4 8 4v14M4 21h16M9 11h6M9 15h6', function (it) { var R = it.sinfo && it.sinfo.rent; return R && R.d ? R.d.replace(/-/g, '.') + ' 확인 · 매도인 제공 자료' : '매도인 제공 자료 · 층별 임대 조건'; }],
     [/^가격 판단|^이달의/, 'M4 20V10M10 20V4M16 20v-8M3 20h18', '주변 실거래·시세와 비교'],
     [/^토지/, 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', '토지특성 · 용도지역 · 공시지가'],
@@ -5096,6 +5105,63 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       it.bldBusy = 0;
       if (DT.it === it && DT.el && !DT.el.hidden && document.body.classList.contains('detailMode')) { var y = window.scrollY; paintDetail(it); window.scrollTo(0, y); }
     }).catch(function () { it.bldDone = 0; done('※ 건축물대장 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); });
+  }
+  /* ===== 실거래 상세 (직원 전용): 실거래가 페이지에서 지번을 찾은 거래 → 매매 상세와 같은 모양 =====
+   * 주소: buildings.html#deal?gu=강남구&dong=논현동&jb=133-1&dt=2026-11-24&amt=750000&la=306.6&ba=650.2&yr=1995&z=제2종일반주거&u=근린생활시설&lat=…&lng=…&gb=중개거래 */
+  function dealItem(qs) {
+    var q = {}; String(qs || '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { } } });
+    if (!q.gu || !q.dong || !q.jb || !q.dt) return null;
+    var la = +q.la || 0, ba = +q.ba || 0, amt = +q.amt || 0, id = 'R' + q.dt.replace(/\D/g, '').slice(2) + '-' + q.dong + q.jb;
+    if (RTD[id]) return RTD[id];
+    var it = { id: id, rt: 1, sale: 1, src: 'rt', cats: ['building'], catLabel: '빌딩 실거래', gu: q.gu, dong: q.dong, jb: q.jb, building: '', bf: 0, ff: 0, yr: +q.yr || 0,
+      area: la / PYC, landM2: la, bldM2: ba, bldPy: ba / PYC, priceMan: amt, zone: q.z || '', parking: '', elev: '', date: q.dt, lat: +q.lat || 0, lng: +q.lng || 0, st: [], jiga: 0,
+      photos: [], tags: [], point: '', desc: '', options: '', station: '', premium: '', mgmt: '', reg: null, usage: q.u || '', structure: '', totArea: 0, parkTotal: '', bldElev: 0,
+      dealGb: q.gb || '', dealShare: q.sh === '1', dealCf: q.cf || '' };
+    it.pp = it.area ? amt / it.area : 0; it.dep = amt / 10000; it.rent = it.pp / 10000; it.depText = eokT(amt); it.rentText = eok2(it.pp);
+    it.floor = ''; it.totalFloor = ''; it.approval = it.yr ? it.yr + '년' : '';
+    it.title = it.dong + ' ' + it.jb + ' 빌딩 실거래 · ' + it.date.replace(/-/g, '.') + ' · ' + eokT(amt);
+    return it;
+  }
+  function loadDeal(it) {
+    if (it.bldBusy) return;
+    var msg = function (t) { it.bldMsg = t; var w = DT.el && DT.el.querySelector('#dtBldMsg'); if (w && DT.it === it) { w.className = 'dtBldMsg off'; w.textContent = t; } };
+    if (!(window.MGR && MGR.on() && MGR.ddet)) { msg('※ 실거래 상세는 직원(매니저 모드) 전용입니다. 다움 매물 리스트에서 홈페이지 매니저 모드로 들어와 주세요.'); return; }
+    it.bldBusy = 1;
+    MGR.ddet({ gu: it.gu, dong: it.dong, jb: it.jb, lat: it.lat || '', lng: it.lng || '', zone: it.zone || '' }).then(function (d) {
+      it.bldBusy = 0;
+      if (!(d && d.ok)) { msg('※ 이 거래의 건축물대장·토지 정보를 불러오지 못했습니다 (' + ((d && d.error) || '서버 응답 없음') + ')'); return; }
+      it.bldDone = 1; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; it.st = d.st || [];
+      if (d.lat > 30 && d.lng > 120) { it.lat = d.lat; it.lng = d.lng; }
+      if (d.L) { it.jiga = +d.L[8] || 0; if (!it.zone) it.zone = d.L[2] || ''; }
+      it.hist = d.hist || [];
+      it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
+      if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
+        it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
+        if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); } }
+      else it.bldMsg = d.bErr ? '※ ' + d.bErr + '.' : '';
+      if (DT.it === it && DT.el && !DT.el.hidden) { var y = window.scrollY; paintDetail(it); window.scrollTo(0, y); }
+    }).catch(function (e) { it.bldBusy = 0; msg(String(e && e.message) === 'LOGIN' ? '※ 매니저 로그인이 끝났습니다. 다움 매물 리스트에서 다시 들어와 주세요.' : '※ 이 거래 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); });
+  }
+  function rtWord(h) { return String(h || '').replace(/이 매물/g, '이 거래'); }
+  function dealSide(it) {
+    var gb = it.dealGb || '', H = it.hist || [];
+    var rows = [['계약일', it.date.replace(/-/g, '.')], ['거래가', it.depText], ['대지 평당가', it.rentText], ['연면적 평당가', eok2(it.bldPy ? it.priceMan / it.bldPy : 0)], ['거래 구분', gb || '-'],
+      ['이 지번 거래', H.length ? H.length + '건' : '-']].concat(it.dealShare || /지분|일부/.test(it.dealCf) ? [['비고', '지분·일부 거래']] : []);
+    return '<aside class="dtSide"><div class="dtCard rtSide"><h3>실거래 정보</h3><dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
+      '<a class="mpopBtn" href="deals.html">실거래가 지도로 돌아가기</a><p class="dtSmall">※ 직원 전용 화면입니다. 지번은 부동산다움이 건축물대장·토지대장으로 찾은 지번이며, 거래 내용은 국토교통부 실거래가 공개자료 기준입니다.</p></div></aside>';
+  }
+  /* 이 지번 거래 이력 (실거래 상세) */
+  function dealHistHtml(it) {
+    var H = it.hist || []; if (!H.length) return '';
+    var py1 = function (v) { return v ? (Math.round(v / PYC * 10) / 10).toLocaleString('ko-KR') + '평' : '-'; };
+    var rows = H.map(function (x, i) {
+      var p = H[i + 1], ch = p && p.amt && !x.sh && !p.sh ? (x.amt / p.amt - 1) * 100 : null, cur = x.dt === it.date && Math.abs(x.amt - it.priceMan) < 1;
+      var yrs = p ? (new Date(x.dt) - new Date(p.dt)) / 31557600000 : 0, cg = ch != null && yrs >= 1 ? (Math.pow(x.amt / p.amt, 1 / yrs) - 1) * 100 : null;
+      return '<tr' + (cur ? ' class="me"' : '') + '><td>' + esc(x.dt.replace(/-/g, '.')) + (cur ? ' <small>이 거래</small>' : '') + '</td><td>' + eokT(x.amt) + (x.sh || /지분|일부/.test(x.cf) ? ' <small>지분·일부</small>' : '') + '</td><td>' + (x.la ? eok2(x.amt / (x.la / PYC)) : '-') + '</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td>' + esc(x.gbn || '-') + '</td><td>' +
+        (ch == null ? '-' : '<b class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(0) + '%</b>' + (cg != null ? '<small> 연 ' + (cg >= 0 ? '+' : '') + cg.toFixed(1) + '%</small>' : '')) + '</td></tr>';
+    }).join('');
+    return '<section class="dtSec slHist"><h2>이 지번 거래 이력</h2><div class="slTbW"><table class="slPjTb"><thead><tr><th>계약일</th><th>거래가</th><th>대지 평당가</th><th>대지 / 연면적</th><th>거래 구분</th><th>직전 대비</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (H.length < 2 ? '<p class="dtNote">※ 2006년 이후 공개된 실거래 중 이 지번 거래는 이 한 건입니다.</p>' : '<p class="dtNote">※ 연 상승률은 직전 거래부터 이 거래까지 기간으로 나눈 연평균(복리)입니다. 지분·일부 거래는 비교하지 않습니다.</p>') + '</section>';
   }
   /* ===== 층별 현황 그림 (건축물대장 층별개요 → 층별 면적으로 그린 건물 단면) ===== */
   var FCAT = {   // 홈페이지 네이비·골드·아이보리 톤에 맞춘 차분한 색
@@ -5469,6 +5535,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     });
   }
   function closeByUser() {
+    if (DT.it && DT.it.rt) { location.href = 'deals.html'; return; }   /* 실거래 상세 → 실거래가 지도로 */
     if (innerWidth > 760 && DT.from !== 'fa') document.body.classList.add('mapFull');   // 목록으로 → 지도 크게 보기로 (컴퓨터 화면만, 추천 매물 전체 보기에서 온 경우는 그 창으로)
     if (DT.internal) { var dp = DT.depth || 0; DT.depth = 0; DT.internal = false; DT.restore = true; history.go(-(1 + dp)); return; }   // 상세끼리 이동한 만큼 한 번에 목록으로
     // 공유 링크로 바로 들어온 경우: 지도(또는 추천 매물) 목록으로
@@ -5643,6 +5710,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function route(fromEvent, ev) {
     if (/^#book=/.test(location.hash)) { bookStart(); return; }
+    if (/^#deal\?/.test(location.hash)) { var dit = dealItem(location.hash.slice(6)); if (dit) { RTD[dit.id] = dit; openDetail(dit.id); } return; }
     var sh = /^#(?:no=)?([Dd][0-9A-Fa-f]{6}[A-Za-z]?)$/.exec(location.hash);
     if (sh) { history.replaceState(null, '', location.pathname + '#item/' + sh[1].toUpperCase()); }
     var qn = /[?&]no=([^&#]+)/.exec(location.search);
@@ -5861,6 +5929,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '.slVwG{margin:0 0 8px}.slVwG b{display:block;font-size:12px;color:#6B757D;font-weight:600;margin-bottom:4px}.slVwG span{display:inline-block;margin:0 5px 5px 0;padding:3px 9px;border-radius:999px;background:#F2EEE6;color:#33414B;font-size:12.5px}.slVwG span.c{background:#FBF0D9;color:#7A5205}.slVwG span i{font-style:normal;margin-left:4px;font-size:11px;color:#9C7A47}.slVwMsg{margin:4px 0;font-size:12.5px;color:#8A939A}' +
       '.slJg{margin-top:12px}.slJg svg{width:100%;height:auto;display:block}' +
       '.slPhPg{display:none}' +
+      '.rtSide h3{margin:0 0 10px;font-size:17px;color:#294652}.rtSide dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:14px}.rtSide dt{color:#6B757D}.rtSide dd{margin:0;text-align:right;font-weight:700;color:#1F2A30}.rtSide .mpopBtn{display:block;text-align:center}.slHist .up{color:#B0452B}.slHist .dn{color:#2C6FB0}.slHist td small{color:#8A8F94;font-weight:400}' +
       '@media print{.dtRelax .dtKeep,.dtRelax .slTmp{break-inside:auto!important}.dtRelax .slIt{break-inside:avoid}.dtRelax .slTmp{padding:9px 14px;border-left-width:4px}.dtRelax .slTmp .slIt+.slIt{margin-top:7px;padding-top:7px}.dtRelax .slGuide{display:none!important}.dtRelax .slHr{margin-bottom:3px}.dtRelax .slHr b{font-size:13.5px}.dtRelax .slIt p{font-size:11.5px;line-height:1.5;margin:0}.dtRelax .slSrc{margin-top:7px;padding-top:6px;display:flex;flex-wrap:wrap;gap:0 12px}.dtRelax .slSrc a{font-size:9.5px;text-decoration:none}.dtRelax>h2,.dtRelax .dtKeep>h2{break-after:avoid}}' +
       '.busMk{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:none}.busMk i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0068B7;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box}.busMk span{font:700 11px/1 \'Noto Sans KR\',sans-serif;color:#0B4F8A;background:rgba(255,255,255,.9);padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
       '.busLg{display:inline-block;width:11px;height:11px;border-radius:3px;background:#0068B7;vertical-align:-1px;margin:0 2px}' +
@@ -5957,13 +6026,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var spec = tiles.length ? '<div class="slSpec" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + esc(t[0]) + '</small><b>' + esc(t[1]) + '</b>' + (t[2] ? '<em>' + esc(t[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>' : '';
     var mg = window.MGR && MGR.on() && it.sinfo && !it.sinfo.err ? it.sinfo : null, R0 = mg && mg.rent || {};
     var lines = function (t) { return String(t || '').split(/\n+/).map(function (x) { return x.replace(/^[\s·•\-●○■□▪◆◇※✔✓▶►*]+/, '').trim(); }).filter(Boolean); }, pts = lines(R0.pts), cond = lines(R0.cond);
-    var addr = mg ? '<div class="slAddr"><span><small>소재지</small>' + esc('서울 ' + (it.gu || '') + ' ' + (it.dong || '') + ' ' + (mg.jb || it.jb || '')) + '</span>' + (mg.road ? '<span><small>도로명</small>' + esc(mg.road) + '</span>' : '') + '<em>고객 전달용 · 홈페이지에는 동까지만 표시</em></div>' : '';
+    if (it.rt && !mg && window.MGR && MGR.on()) mg = { jb: it.jb, road: '' };
+    var addr = mg ? '<div class="slAddr"><span><small>소재지</small>' + esc('서울 ' + (it.gu || '') + ' ' + (it.dong || '') + ' ' + (mg.jb || it.jb || '')) + '</span>' + (mg.road ? '<span><small>도로명</small>' + esc(mg.road) + '</span>' : '') + '<em>' + (it.rt ? '직원 전용 · 부동산다움이 찾은 지번' : '고객 전달용 · 홈페이지에는 동까지만 표시') + '</em></div>' : '';
     var ptb = mg && (pts.length || cond.length) ? '<div class="slPts">' + (pts.length ? '<div><b>투자 포인트</b>' + pts.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + (cond.length ? '<div><b>매도 조건</b>' + cond.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + '</div>' : '';
-    return addr + '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span>' + (zn ? '<span>' + esc(zn) + '</span>' : '') + '<span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span></div><div class="slSumP"><div class="main"><small>매매가</small><b>' + esc(it.depText) + '</b></div>' +
+    return addr + '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span>' + (zn ? '<span>' + esc(zn) + '</span>' : '') + (it.rt ? '<span>' + esc(it.date.replace(/-/g, '.')) + ' 계약</span>' + (it.dealGb ? '<span>' + esc(it.dealGb) + '</span>' : '') + '<span class="no">국토교통부 실거래가</span>' : '<span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span>') + '</div><div class="slSumP"><div class="main"><small>' + (it.rt ? '거래가' : '매매가') + '</small><b>' + esc(it.depText) + '</b></div>' +
       '<div><small>대지 평당가</small><b>' + esc(it.rentText) + '</b></div><div><small>연면적 평당가</small><b>' + eok2(it.bldPy ? it.priceMan / it.bldPy : 0) + '</b></div>' +
       '<div><small>공시지가 대비</small><b>' + (jp && it.pp ? (it.pp / jp).toFixed(1) + '배' : '-') + '</b></div></div>' +
       spec + '</div>' + ptb +
-      (mg ? '' : '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 정확한 위치는 상담 시 안내해 드립니다.</p>');
+      (it.rt ? '<p class="dtNote">※ 거래가·대지·연면적은 국토교통부 실거래 신고 기준이며, 건물 정보는 현재 건축물대장 기준입니다. 거래 뒤 증축·용도변경이 있었다면 다를 수 있습니다.' + (it.dealShare || /지분|일부/.test(it.dealCf) ? ' <b>지분·일부 거래</b>라 평당가는 참고만 하세요.' : '') + '</p>' : mg ? '' : '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 정확한 위치는 상담 시 안내해 드립니다.</p>');
   }
   // ② 가격 판단: 평당가(대지·연면적)는 한 표에 나란히 · 공시지가는 따로 · 주변 매매 사례는 하나씩
   function saleCmpHtml(it) {
@@ -6192,6 +6262,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   window.addEventListener('beforeprint', function () { try { slCsSnap(); } catch (e) { } });
   // 매니저 모드: 임대 현황 · 지번 · 도로명 (매니저 「다움 매물 리스트」 수정창에서 입력)
   function saleInfoGet(it) {
+    if (it.rt) return;
     if (!(window.MGR && MGR.on() && MGR.sinfo) || !it.sale || it.shop || it.sinfo || it.sinfoBusy) return; it.sinfoBusy = 1;
     MGR.sinfo(it.id).then(function (d) { it.sinfo = d && d.ok ? d : { err: (d && d.error) || '불러오지 못함' }; }).catch(function (e) { it.sinfo = { err: String(e && e.message || e) }; }).then(function () {
       it.sinfoBusy = 0; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); }

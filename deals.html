@@ -134,7 +134,7 @@ h1{margin:6px 0 8px;font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacin
 .pop .pr{font-size:22px;font-weight:900;color:#C0533A;margin-top:4px}
 .pop dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0}.pop dt{color:#6B757D}.pop dd{margin:0;font-weight:600}
 .pop .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#F6F2EA;color:#8A6A35;margin-left:4px;vertical-align:1px}
-.pop .ask{display:block;text-align:center;background:#294652;color:#fff;border-radius:8px;padding:9px;font-weight:700;margin-top:8px}.pop .ask:hover{background:#335664;color:#fff}
+.pop .ask{display:block;text-align:center;background:#294652;color:#fff;border-radius:8px;padding:9px;font-weight:700;margin-top:8px}.pop .ask:hover{background:#335664;color:#fff}.pop .ask.det{background:#B0452B}.pop .ask.det:hover{background:#C0583E}
 .pop .x{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;background:#F2F2F2;border-radius:50%;cursor:pointer;font-size:13px;line-height:24px;padding:0}
 .list{display:flex;flex-direction:column;min-height:0;max-height:600px}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #EFEAE0;font-size:13.5px}
@@ -902,6 +902,12 @@ body.dlFull .kindSw{display:none}
     return '<div class="hist"><h5>이 건물 거래 이력 ' + H.length + '건</h5><table>' + H.map(function (x, i) { var p = H[i + 1], ch = p && p.amt ? (x.amt / p.amt - 1) * 100 : null;
       return '<tr' + (x.key === o.key ? ' class="cur"' : '') + '><td>' + dotDate(x.date) + '</td><td class="n">' + eok(x.amt) + '</td><td class="n" style="font-weight:400;color:#6B757D">' + (x.lx === 'small' ? x.lxT : '평당 ' + eok(x.pp)) + '</td><td class="n ' + (ch == null ? '' : ch >= 0 ? 'up' : 'dn') + '">' + (ch == null ? '' : (ch > 0 ? '+' : '') + ch.toFixed(0) + '%') + '</td></tr>'; }).join('') + '</table></div>';
   }
+  /* 매니저 모드(직원 로그인)면 지번 확인된 거래에 「상세 보기」 — 빌딩 매매 상세와 같은 화면 (일반 손님에게는 보이지 않음) */
+  var IS_MGR = (function () { try { var m = JSON.parse(localStorage.getItem('daumMgr') || 'null'); return !!(m && m.tok && !(m.exp && m.exp < Date.now())); } catch (e) { return false; } })();
+  function detUrl(o) {
+    var p = { gu: o.gu, dong: o.dong, jb: o.jb, dt: o.date, amt: Math.round(o.amt), la: o.land, ba: o.bld, yr: o.year || '', z: o.zone || '', u: o.use || '', lat: o.lat || '', lng: o.lng || '', gb: o.gbn || '', sh: o.share ? 1 : '', cf: o.cf || (o.lx === 'small' ? '일부' : '') };
+    return 'buildings.html#deal?' + Object.keys(p).filter(function (k) { return p[k] !== '' && p[k] != null; }).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
+  }
   function popHtml(o) {
     return '<div class="pop"><button type="button" class="x" aria-label="닫기">✕</button><h4>' + esc(o.gu + ' ' + o.dong + ' ' + o.jb) + (o.ok ? '' : ' 일대') + (o.share ? '<span class="tag">지분</span>' : o.lx === 'small' ? '<span class="tag" style="background:#B4552F;color:#fff">' + o.lxT + '</span>' : '') + (o.multi ? '<span class="tag">' + o.multi + '건 합산</span>' : '') + '</h4>' +
       '<div class="dt">' + dotDate(o.date) + ' 계약 · ' + esc(o.gbn) + (o.zone ? ' · ' + esc(o.zone) : '') + '</div><div class="pr">' + eok(o.amt) + '</div>' +
@@ -915,6 +921,7 @@ body.dlFull .kindSw{display:none}
        o.lx === 'diff' ? '<div class="dt">※ 신고 대지면적이 현재 토지대장 면적과 차이가 있습니다. 거래 뒤 필지 합병이나 일부 거래일 수 있습니다.</div>' :
        o.lx === 'multi' ? '<div class="dt">※ 신고 대지면적이 이 지번의 토지대장 면적보다 커서, 옆 필지와 함께 거래된 것으로 보입니다. 평당가는 신고 면적 기준입니다.</div>' : '') +
       histHtml(o) +
+      (IS_MGR && o.ok ? '<a class="ask det" target="_blank" rel="noopener" href="' + detUrl(o) + '">상세 보기 (직원 전용) ↗</a>' : '') +
       '<a class="ask" href="/?ask=buy&dong=' + encodeURIComponent(o.dong) + '#consult">이 주변 빌딩 상담 받기</a></div>';
   }
   function select(key, fromList) {
