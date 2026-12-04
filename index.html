@@ -2672,7 +2672,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!(g && g.rows)) status('공클 전체 목록을 받지 못함 (공개 공클만 표시)' + (g && g.error ? ': ' + g.error : ''));
     }).catch(fail);
   }
-  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, ddet: function (p) { return call('ddet', p); }, rtmemo: function (k) { return call('rtmemo', { k: k }); }, rtmemoSet: function (k, o) { return call('rtmemoset', { k: k, o: o }); } };
+  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, ddet: function (p) { return call('ddet', p); }, rtmemo: function (k) { return call('rtmemo', { k: k }); }, rtmemoSet: function (k, o) { return call('rtmemoset', { k: k, o: o }); }, bfixSet: function (k, o) { return call('bfixset', { k: k, o: o }); } };
 })();
 </script>
 <script>
@@ -4308,7 +4308,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         ['규모 · 높이', (reg.ugrnd ? '지하 ' + reg.ugrnd + '층 · ' : '') + (reg.grnd ? '지상 ' + reg.grnd + '층' : '') + (reg.heit ? ' · ' + reg.heit + 'm' : '')],
         ['지역 · 지구', zoneTxt(reg.zone)], ['토지면적', reg.plat ? a(reg.plat) + ' (' + (Math.round(reg.plat / 3.3058 * 10) / 10) + '평)' : NR],
         ['구조', reg.strct], ['건축면적 / 건폐율', withPyPct(reg.arch, reg.bc)],
-        ['승강기', cnt([['승용', reg.elR], ['비상용', reg.elE]]) || '없음'], ['연면적 / 용적률', withPyPct(reg.tot, reg.vl)],
+        ['승강기', elevTxt(it, cnt([['승용', reg.elR], ['비상용', reg.elE]]) || '없음')], ['연면적 / 용적률', withPyPct(reg.tot, reg.vl)],
         ['주차장', cnt([['옥내 자주식', reg.pkIA], ['옥내 기계식', reg.pkIM], ['옥외 자주식', reg.pkOA], ['옥외 기계식', reg.pkOM]]) || '기재사항 없음'],
         ['사용승인일 (허가일)', (reg.apr || '-') + (reg.pms ? ' (허가 ' + reg.pms + ')' : '')]
       ] : [
@@ -4320,7 +4320,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         ['부속건축물', reg.atch ? reg.atch + '동' + (reg.atchA ? ' (' + a(reg.atchA) + ' · ' + py(reg.atchA) + ')' : '') : '']
       ].map(function (r) { return it.sale && !nz(r[1]) ? [r[0], '-'] : r; }).filter(function (r) { return nz(r[1]); });
       regHtml = '<section class="dtSec"><h2>' + (it.sale ? '건물 <small class="dtH2s">건축물대장</small>' : '건축물정보') + '</h2>' +
-        '<dl class="dtI2">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + (rows.length % 2 ? '<div class="pad"><dt></dt><dd></dd></div>' : '') + '</dl>' +
+        '<dl class="dtI2">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + (rows.length % 2 ? '<div class="pad"><dt></dt><dd></dd></div>' : '') + '</dl>' + (it.sale && !it.shop ? bfixHtml(it) : '') +
         (function () { return ''; /* 예전 층별 현황 글자 목록 (표 + 입체도로 바뀜) */ // 건축물대장 표기 그대로 (층 이름·용도·㎡), 지하 가장 낮은 층 → 옥탑, 같은 층은 오른쪽으로 나열
           var fl = (reg.fl || []).filter(function (f) { return +f[3] > 0; }); if (!fl.length) return '';
           var by = {}, keys = [];
@@ -4354,9 +4354,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
-      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealLstHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
+      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealLstHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
        it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
-          : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
+          : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
         ''
       : price +
@@ -5091,7 +5091,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     };
     fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + (it.sale ? 'sbld=' : 'bld=') + encodeURIComponent(it.id)).then(function (r) { return r.json(); }).then(function (d) {
       it.bldDone = 1;
-      if (it.sale && d && d.ok) { it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; if (!d.b) { it.bldMsg = d.bErr ? '※ ' + d.bErr + '. 건물 정보는 상담 시 확인해 드립니다.' : ''; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); } it.bldBusy = 0; return; } }
+      if (it.sale && d && d.ok) { it.fix = d.fix || null; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; if (!d.b) { it.bldMsg = d.bErr ? '※ ' + d.bErr + '. 건물 정보는 상담 시 확인해 드립니다.' : ''; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); } it.bldBusy = 0; return; } }
       if (!(d && d.ok && d.b)) {
         done(d && d.none ? '※ 건축물대장에서 이 건물을 찾지 못했습니다. 건물 정보는 상담 시 확인해 드립니다.'
           : d && d.error ? '※ 건축물대장 정보를 지금 불러오지 못했습니다 (' + d.error + '). 건물 정보는 상담 시 확인해 드립니다.'
@@ -5109,6 +5109,31 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   /* ===== 실거래 상세 (직원 전용): 실거래가 페이지에서 지번을 찾은 거래 → 매매 상세와 같은 모양 =====
    * 주소: buildings.html#deal?gu=강남구&dong=논현동&jb=133-1&dt=2026-11-24&amt=750000&la=306.6&ba=650.2&yr=1995&z=제2종일반주거&u=근린생활시설&lat=…&lng=…&gb=중개거래 */
+  /* 건물 현장 보정: 건축물대장엔 승강기가 없어도 대수선 등으로 새로 놓은 건물 — 직원이 「건물 보정」 탭에 저장한 값 우선 */
+  function fixReg(it) { var r = it.reg, f = it.fix; if (!r || !f || f.el == null) return r; var o = {}; for (var k in r) o[k] = r[k]; o.elR = +f.el || 0; o.elE = 0; return o; }
+  function elevTxt(it, regTxt) {
+    var f = it.fix; if (!f || f.el == null) return regTxt;
+    return (+f.el ? '승용 ' + f.el + '대' : '없음') + ' (현장 확인' + (f.d ? ' ' + f.d.replace(/-/g, '.') : '') + ' · 대장 ' + regTxt + ')';
+  }
+  function bfixHtml(it) {
+    if (!(window.MGR && MGR.on() && MGR.bfixSet && it.fixKey)) return '';
+    var f = it.fix || {}, has = it.fix && it.fix.el != null;
+    return '<details class="bfx rtOnly"' + (has ? '' : '') + '><summary>현장이 대장과 다르면 고치기 (승강기)' + (has ? ' · <b>보정됨</b>' + (f.by ? ' <small>' + esc(f.by) + '</small>' : '') : '') + '</summary><div class="bfxF">' +
+      '<label>승강기 대수<input type="number" min="0" max="20" name="el" value="' + (has ? +f.el : '') + '" placeholder="예: 1"></label>' +
+      '<label>현장 확인일<input type="date" name="d" value="' + esc(f.d || '') + '"></label>' +
+      '<label class="w">메모<input type="text" name="memo" maxlength="200" value="' + esc(f.memo || '') + '" placeholder="예: 2022년 대수선으로 승강기 설치 (8인승)"></label>' +
+      '<button type="button" class="rtMs bfxS">저장</button></div><p class="dtNote">※ 직원만 보이는 칸입니다. 저장하면 이 건물의 매매 상세·실거래 상세(손님 화면 포함)에 「현장 확인」으로 바로 나오고 층별 그림에도 승강기가 그려집니다. 대수를 비우고 저장하면 대장 기준으로 돌아갑니다.</p></details>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.bfxS'); if (!b) return;
+    var it = DT.it, w = b.closest('.bfx'); if (!it || !w) return;
+    var o = {}; w.querySelectorAll('[name]').forEach(function (x) { o[x.name] = x.value.trim(); });
+    b.disabled = true; b.textContent = '저장 중…';
+    MGR.bfixSet(it.fixKey, o).then(function (r) {
+      if (!(r && r.ok)) throw new Error((r && r.error) || '저장 실패');
+      it.fix = r.fix; var y = window.scrollY; paintDetail(it); window.scrollTo(0, y);
+    }).catch(function (er) { b.disabled = false; b.textContent = '저장'; alert('저장하지 못했습니다: ' + (er && er.message || er)); });
+  });
   function dealItem(qs) {
     var q = {}; String(qs || '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { } } });
     if (!q.gu || !q.dong || !q.jb || !q.dt) return null;
@@ -5134,6 +5159,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       it.bldDone = 1; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; it.st = d.st || [];
       if (d.lat > 30 && d.lng > 120) { it.lat = d.lat; it.lng = d.lng; }
       if (d.L) { it.jiga = +d.L[8] || 0; if (!it.zone) it.zone = d.L[2] || ''; }
+      it.fix = d.fix || null; it.fixKey = d.gu + '|' + d.dong + '|' + d.jb;
       it.hist = d.hist || []; it.lst = d.lst || null; it.lstErr = d.lstErr || '';
       if (!it.memoDone) { it.memoDone = 1; MGR.rtmemo(it.gu + '|' + it.dong + '|' + it.jb).then(function (m) { it.memo = m && m.ok ? (m.memo || {}) : { err: (m && m.error) || '불러오지 못함' }; }).catch(function () { it.memo = { err: '불러오지 못함' }; }).then(function () { var w = DT.it === it && DT.el && DT.el.querySelector('#rtMemo'); if (w) { w.outerHTML = dealMemoHtml(it); dealMemoBind(it); } }); }
       it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
@@ -5976,6 +6002,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '.slVwG{margin:0 0 8px}.slVwG b{display:block;font-size:12px;color:#6B757D;font-weight:600;margin-bottom:4px}.slVwG span{display:inline-block;margin:0 5px 5px 0;padding:3px 9px;border-radius:999px;background:#F2EEE6;color:#33414B;font-size:12.5px}.slVwG span.c{background:#FBF0D9;color:#7A5205}.slVwG span i{font-style:normal;margin-left:4px;font-size:11px;color:#9C7A47}.slVwMsg{margin:4px 0;font-size:12.5px;color:#8A939A}' +
       '.slJg{margin-top:12px}.slJg svg{width:100%;height:auto;display:block}' +
       '.slPhPg{display:none}' +
+      '.bfx{margin-top:10px;border:1px dashed #D9C9A8;border-radius:10px;padding:8px 12px;background:#FCFAF5;font-size:13.5px}.bfx summary{cursor:pointer;color:#7A5A2A;font-weight:700}.bfx summary b{color:#B0452B}.bfx summary small{color:#8A8F94;font-weight:400}.bfxF{display:grid;grid-template-columns:120px 160px minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:10px}.bfxF label{display:flex;flex-direction:column;gap:4px;color:#5B656C;font-weight:600;font-size:12.5px}.bfxF input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid #D9D2C4;border-radius:8px}@media (max-width:760px){.bfxF{grid-template-columns:1fr 1fr}.bfxF .w{grid-column:1/-1}}' +
       '@media print{.rtOnly{display:none!important}}.slSubX{display:block;font-style:normal;font-size:11.5px;color:#7A8389;margin-top:2px;font-weight:400}.rtK{display:inline-block;padding:1px 8px;border-radius:999px;background:#E6ECEF;color:#294652;font-size:12px;font-weight:700}.rtK.s{background:#F3E6D3;color:#8A5A1E}.rtLst a{color:#294652;font-weight:700}.rtMf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}.rtMf label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5B656C;font-weight:600}.rtMf .w2{grid-column:span 2}.rtMf .w4{grid-column:1/-1}.rtMf input,.rtMf select,.rtMf textarea{font:inherit;font-size:14px;color:#1F2A30;padding:8px 10px;border:1px solid #D9D2C4;border-radius:8px;background:#fff;font-weight:400}.rtMb{display:flex;align-items:center;gap:12px;margin-top:12px}.rtMs{min-height:40px;padding:0 18px;border:0;border-radius:8px;background:#294652;color:#fff;font-weight:700;cursor:pointer}.rtMs:disabled{opacity:.6}.rtMi{font-size:13px;color:#7A8389}@media (max-width:760px){.rtMf{grid-template-columns:1fr 1fr}}' +
       '.rtSide h3{margin:0 0 10px;font-size:17px;color:#294652}.rtSide dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:14px}.rtSide dt{color:#6B757D}.rtSide dd{margin:0;text-align:right;font-weight:700;color:#1F2A30}.rtSide .mpopBtn{display:block;text-align:center}.slHist .up{color:#B0452B}.slHist .dn{color:#2C6FB0}.slHist td small{color:#8A8F94;font-weight:400}' +
       '@media print{.dtRelax .dtKeep,.dtRelax .slTmp{break-inside:auto!important}.dtRelax .slIt{break-inside:avoid}.dtRelax .slTmp{padding:9px 14px;border-left-width:4px}.dtRelax .slTmp .slIt+.slIt{margin-top:7px;padding-top:7px}.dtRelax .slGuide{display:none!important}.dtRelax .slHr{margin-bottom:3px}.dtRelax .slHr b{font-size:13.5px}.dtRelax .slIt p{font-size:11.5px;line-height:1.5;margin:0}.dtRelax .slSrc{margin-top:7px;padding-top:6px;display:flex;flex-wrap:wrap;gap:0 12px}.dtRelax .slSrc a{font-size:9.5px;text-decoration:none}.dtRelax>h2,.dtRelax .dtKeep>h2{break-after:avoid}}' +
@@ -6315,7 +6342,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function saleInfoGet(it) {
     if (it.rt) return;
     if (!(window.MGR && MGR.on() && MGR.sinfo) || !it.sale || it.shop || it.sinfo || it.sinfoBusy) return; it.sinfoBusy = 1;
-    MGR.sinfo(it.id).then(function (d) { it.sinfo = d && d.ok ? d : { err: (d && d.error) || '불러오지 못함' }; }).catch(function (e) { it.sinfo = { err: String(e && e.message || e) }; }).then(function () {
+    MGR.sinfo(it.id).then(function (d) { it.sinfo = d && d.ok ? d : { err: (d && d.error) || '불러오지 못함' }; if (d && d.ok) { it.fixKey = d.fk || ''; it.fix = d.fix || null; } }).catch(function (e) { it.sinfo = { err: String(e && e.message || e) }; }).then(function () {
       it.sinfoBusy = 0; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); }
     });
   }
