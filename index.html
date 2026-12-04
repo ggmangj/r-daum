@@ -5180,6 +5180,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<a class="mpopBtn" href="deals.html">실거래가 지도로 돌아가기</a><p class="dtSmall">※ 직원 전용 화면입니다. 지번은 부동산다움이 건축물대장·토지대장으로 찾은 지번이며, 거래 내용은 국토교통부 실거래가 공개자료 기준입니다.</p></div></aside>';
   }
   /* 계약한 해의 개별공시지가(원/㎡) — 브이월드에서 받은 연도별 값 */
+  function roadTxt(t) { t = String(t || ''); var m = /(광대|중로|소로|세로)/.exec(t), w = { '광대': '폭 25m 이상', '중로': '폭 12~25m', '소로': '폭 8~12m', '세로': '폭 8m 미만' }; return (m ? w[m[1]] : '') + (/각지/.test(t) ? ' · 두 도로 코너' : /한면/.test(t) ? ' · 한 면 접함' : '') + (/\(불\)/.test(t) ? ' · 차량 통행 어려움' : ''); }
   function jigaAt(it, dt) { var y = +String(dt || '').slice(0, 4), by = it.vw && it.vw.by; return by && by[y] ? +by[y] : 0; }
   function jigaX(it, amt, la, dt) { var p = jigaAt(it, dt); return p && la > 0 && amt > 0 ? (amt / (la / PYC)) / (p * PYC / 10000) : 0; }
   /* 이 건물 지금 매물 (직원 전용 · 인쇄 제외) */
@@ -6101,6 +6102,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       ay > 1900 ? ['사용승인', ay + '년', (r.apr && r.apr.length > 5 ? r.apr.slice(5) + ' · ' : '준공 · ') + (ay <= cy ? (cy - ay + 1) + '년차' : '')] : null,
       (r.purp || it.usage) ? ['건축물 주용도', String(r.purp || it.usage).replace(/^제(\d)종/, '$1종').replace(/시설$/, '').replace(/\s*\(.*$/, ''), r.purp || it.usage] : null,
       st ? ['교통', '도보 ' + it.st[0][2] + '분', it.st[0][0]] : null].filter(Boolean);
+    if (it.rt) {   /* 실거래 상세: 건물·토지 조건만 (대지·연면적은 위 평당가 밑에) */
+      var Lr = it.land || [];
+      tiles = [zn ? ['용도지역', zn.replace(/^제(\d)종/, '$1종').replace(/지역$/, ''), zn] : null,
+        (r.purp || it.usage) ? ['건축물 주용도', String(r.purp || it.usage).replace(/^제(\d)종/, '$1종').replace(/시설$/, '').replace(/\s*\(.*$/, ''), r.purp || it.usage] : null,
+        sc ? ['규모', r.grnd ? (r.ugrnd ? 'B' + r.ugrnd + ' · ' : '') + r.grnd + 'F' : sc, r.grnd ? sc : ''] : null,
+        ay > 1900 ? ['사용승인', ay + '년', (r.apr && r.apr.length > 5 ? r.apr.replace(/-/g, '.') + ' · ' : '') + (ay <= cy ? (cy - ay + 1) + '년차' : '')] : null,
+        ['접한 도로', Lr[7] ? String(Lr[7]).replace(/\(.*$/, '') : '-', Lr[7] ? roadTxt(Lr[7]) : '토지특성 확인 중']].filter(Boolean);
+    }
     var spec = tiles.length ? '<div class="slSpec" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + esc(t[0]) + '</small><b>' + esc(t[1]) + '</b>' + (t[2] ? '<em>' + esc(t[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>' : '';
     var mg = window.MGR && MGR.on() && it.sinfo && !it.sinfo.err ? it.sinfo : null, R0 = mg && mg.rent || {};
     var lines = function (t) { return String(t || '').split(/\n+/).map(function (x) { return x.replace(/^[\s·•\-●○■□▪◆◇※✔✓▶►*]+/, '').trim(); }).filter(Boolean); }, pts = lines(R0.pts), cond = lines(R0.cond);
@@ -6108,8 +6117,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var addr = mg ? '<div class="slAddr"><span><small>소재지</small>' + esc('서울 ' + (it.gu || '') + ' ' + (it.dong || '') + ' ' + (mg.jb || it.jb || '')) + '</span>' + (mg.road ? '<span><small>도로명</small>' + esc(mg.road) + '</span>' : '') + '<em>' + (it.rt ? '직원 전용 · 부동산다움이 찾은 지번' : '고객 전달용 · 홈페이지에는 동까지만 표시') + '</em></div>' : '';
     var ptb = mg && (pts.length || cond.length) ? '<div class="slPts">' + (pts.length ? '<div><b>투자 포인트</b>' + pts.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + (cond.length ? '<div><b>매도 조건</b>' + cond.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + '</div>' : '';
     return addr + '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span>' + (zn && !it.rt ? '<span>' + esc(zn) + '</span>' : '') + (it.rt ? '<span>' + esc(it.date.replace(/-/g, '.')) + ' 계약</span>' + (it.dealGb ? '<span>' + esc(it.dealGb) + '</span>' : '') + '<span class="no">국토교통부 실거래가' + (it.dart ? ' · <b class="dartB">DART 공시</b>' : '') + '</span>' : '<span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span>') + '</div><div class="slSumP"><div class="main"><small>' + (it.rt ? '거래가' : '매매가') + '</small><b>' + esc(it.depText) + '</b></div>' +
-      '<div><small>대지 평당가</small><b>' + esc(it.rentText) + '</b></div><div><small>연면적 평당가</small><b>' + (it.bldPart ? '-' : eok2(it.bldPy ? it.priceMan / it.bldPy : 0)) + '</b>' + (it.bldPart ? '<em class="slSubX">연면적은 ' + esc(it.bldPart) + '필지만 신고됨</em>' : '') + '</div>' +
-      (it.rt ? (function () { var x0 = jigaX(it, it.priceMan, it.landM2, it.date); return '<div><small>계약 당시 공시지가 대비</small><b>' + (x0 ? x0.toFixed(1) + '배' : it.vw && it.vw.busy ? '…' : '-') + '</b>' + (jp && it.pp ? '<em class="slSubX">' + it.date.slice(0, 4) + '년 기준 · 현재 공시지가로는 ' + (it.pp / jp).toFixed(1) + '배</em>' : '') + '</div>'; })()
+      '<div><small>대지 평당가</small><b>' + esc(it.rentText) + '</b>' + (it.rt && it.landM2 ? '<em class="slSubX">대지 ' + py(it.landM2) + ' · ' + m2t(it.landM2) + '</em>' : '') + '</div><div><small>연면적 평당가</small><b>' + (it.bldPart ? '-' : eok2(it.bldPy ? it.priceMan / it.bldPy : 0)) + '</b>' + (it.rt && (it.bldM2 || r.tot) ? '<em class="slSubX">연면적 ' + py(it.bldM2 || r.tot) + ' · ' + m2t(it.bldM2 || r.tot) + (it.bldPart ? ' (' + esc(it.bldPart) + '필지 신고분)' : '') + '</em>' : it.bldPart ? '<em class="slSubX">연면적은 ' + esc(it.bldPart) + '필지만 신고됨</em>' : '') + '</div>' +
+      (it.rt ? (function () { var x0 = jigaX(it, it.priceMan, it.landM2, it.date); return '<div><small>계약 당시 공시지가 대비</small><b>' + (x0 ? x0.toFixed(1) + '배' : it.vw && it.vw.busy ? '…' : '-') + '</b>' + (function () { var y = it.date.slice(0, 4), p0 = jigaAt(it, it.date) || (+y === new Date().getFullYear() ? it.jiga : 0), mw = function (v) { return Math.round(v / 10000).toLocaleString('ko-KR') + '만'; };
+          return p0 ? '<em class="slSubX">' + y + '년 공시지가 ㎡당 ' + mw(p0) + ' · 평당 ' + mw(p0 * PYC) + (jp && it.pp && +y !== new Date().getFullYear() ? ' · 현재 기준 ' + (it.pp / jp).toFixed(1) + '배' : '') + '</em>' : ''; })() + '</div>'; })()
         : '<div><small>공시지가 대비</small><b>' + (jp && it.pp ? (it.pp / jp).toFixed(1) + '배' : '-') + '</b></div>') + '</div>' +
       spec + '</div>' + ptb +
       (it.rt ? '<p class="dtNote">※ 거래가·대지·연면적은 국토교통부 실거래 신고 기준이며, 건물 정보는 현재 건축물대장 기준입니다. 거래 뒤 증축·용도변경이 있었다면 다를 수 있습니다.' + (it.dealShare || /지분|일부/.test(it.dealCf) ? ' <b>지분·일부 거래</b>라 평당가는 참고만 하세요.' : '') + '</p>' : mg ? '' : '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 정확한 위치는 상담 시 안내해 드립니다.</p>');
