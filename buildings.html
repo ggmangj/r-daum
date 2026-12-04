@@ -4671,6 +4671,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           var mp = new naver.maps.Map(el, { center: c, zoom: 17, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position && naver.maps.Position.TOP_RIGHT } });
           new naver.maps.Marker({ position: c, map: mp, zIndex: 100, icon: { content: pin, anchor: naver.maps.Point ? new naver.maps.Point(15, 15) : undefined } });
           try { drawWalk(mp, it); } catch (e) { }
+          try { busMarks(mp, it); } catch (e) { }
           try { dtStreet(mp, el, it); } catch (e) { }
           return;
         }
@@ -5857,8 +5858,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '.slVwG{margin:0 0 8px}.slVwG b{display:block;font-size:12px;color:#6B757D;font-weight:600;margin-bottom:4px}.slVwG span{display:inline-block;margin:0 5px 5px 0;padding:3px 9px;border-radius:999px;background:#F2EEE6;color:#33414B;font-size:12.5px}.slVwG span.c{background:#FBF0D9;color:#7A5205}.slVwG span i{font-style:normal;margin-left:4px;font-size:11px;color:#9C7A47}.slVwMsg{margin:4px 0;font-size:12.5px;color:#8A939A}' +
       '.slJg{margin-top:12px}.slJg svg{width:100%;height:auto;display:block}' +
       '.slPhPg{display:none}' +
+      '.busMk{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:none}.busMk i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0068B7;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box}.busMk span{font:700 11px/1 \'Noto Sans KR\',sans-serif;color:#0B4F8A;background:rgba(255,255,255,.9);padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
+      '.busLg{display:inline-block;width:11px;height:11px;border-radius:3px;background:#0068B7;vertical-align:-1px;margin:0 2px}' +
       '.slTr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}.slTrC{border:1px solid #E6E0D4;border-radius:12px;padding:12px 14px;background:#fff}.slTrC .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.slTrC .hd b{font-size:15px;color:#294652}.slTrC .hd span{font-size:12px;color:#8A939A}' +
       '.slTrR{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0EBE2;font-size:14px}.slTrR:first-of-type{border-top:0}.slTrR b{font-weight:700;color:#1F3644}.slTrR em{font-style:normal;font-size:12.5px;color:#6B757D;white-space:nowrap}.slTrR .ln{display:flex;gap:3px}.slTrR .ln i{font-style:normal;color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:9px;white-space:nowrap}' +
+      '.slTrE p{margin:0;font-size:12.5px;color:#B0452B}@media print{.slTrE{display:none}}' +
       '.slTrR.bus{grid-template-columns:1fr auto}.slTrR.bus b small{font-weight:500;color:#8A939A;font-size:11.5px}.slTrR .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.slTrR .rt i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:6px;background:#fff}' +
       '@media print{.slTr{break-inside:avoid}}' +
       '.slLoc:has(>.slTr){display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}.slLocM{display:flex;flex-direction:column;min-width:0}.slLocM .dtMap{flex:1 1 auto;min-height:340px}.slLoc>.slTr{margin-top:0;grid-template-columns:1fr;align-content:start}' +
@@ -5891,22 +5895,31 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       infoRow('용도지역', it.zone || (it.land && it.land[2]) || '') +
       '<div class="pad"><dt></dt><dd></dd></div></dl>';
   }
+  /* 버스 정류장 위치 (빌딩 매매 · 서울시 정류소정보 좌표) — 파란 버스 표시 + 정류장 이름 */
+  function busMarks(mp, it) {
+    (it.bus || []).forEach(function (p, i) {
+      if (!(p.lat > 30 && p.lng > 120)) return;
+      new naver.maps.Marker({ position: new naver.maps.LatLng(p.lat, p.lng), map: mp, zIndex: 150 - i, clickable: false,
+        icon: { content: '<div class="busMk"><i><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M6 3h12a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 4 16V5a2 2 0 0 1 2-2zm0 3v5h12V6H6zm1.5 7.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm9 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg></i><span>' + esc(p.nm) + '</span></div>', anchor: new naver.maps.Point(10, 10) } });
+    });
+  }
   /* 교통: 지하철역(도보 15분 이내 4곳) + 버스 정류장(300m 안 4곳 · 서울시 정류소정보) */
   var BUSC = { '간선': '#0068B7', '지선': '#3B9B2F', '광역': '#E60012', '순환': '#E2A400', '마을': '#7CB342', '공항': '#7B858C', '경기': '#0E8A7E', '인천': '#5A7FB5', '공용': '#7B858C' };
   function saleTrHtml(it, side) {
     var st = (it.st || []).filter(function (s) { return s[2] <= 15; }), b = it.bus || [];
     if (!st.length && !b.length) return '';
+    var bErr = !b.length && window.MGR && MGR.on() ? '<div class="slTrC slTrE"><div class="hd"><b>버스</b><span>직원에게만 보이는 안내</span></div><p>' + esc(it.busErr ? '정류장 정보를 받지 못했습니다: ' + it.busErr : '홈페이지 연동 스크립트에서 정류장 정보가 오지 않았습니다 (새 버전 배포·testBus 확인)') + '</p></div>' : '';
     var h = '<div class="slTr">';
     if (st.length) h += '<div class="slTrC"><div class="hd"><b>지하철</b><span>도보 15분 이내</span></div>' + st.map(function (s) {
       var ls = (LINES[s[0]] || []).slice(0, 3);
       return '<div class="slTrR"><span class="ln">' + (ls.length ? ls : ['']).map(function (l) { return '<i style="background:' + (LCOL[l] || '#7B858C') + '">' + esc(l === '수인분당' ? '분당' : l) + '</i>'; }).join('') + '</span><b>' + esc(s[0]) + '</b><em>' + (s[1] >= 1000 ? (s[1] / 1000).toFixed(1) + 'km' : s[1] + 'm') + ' · 도보 ' + s[2] + '분</em></div>';
     }).join('') + '</div>';
-    if (b.length) h += '<div class="slTrC"><div class="hd"><b>버스</b><span>300m 안 정류장</span></div>' + b.map(function (p) {
+    if (b.length) h += '<div class="slTrC"><div class="hd"><b>버스</b><span>300m 안 정류장 · 지도에 <i class="busLg"></i> 표시</span></div>' + b.map(function (p) {
       var g = {}; (p.r || []).forEach(function (x) { (g[x[1]] = g[x[1]] || []).push(x[0]); });
       return '<div class="slTrR bus"><b>' + esc(p.nm) + ' <small>' + esc(p.ars) + '</small></b><em>' + p.d + 'm · 도보 ' + Math.max(1, Math.round(p.d * 1.3 / 67)) + '분</em><div class="rt">' +
         Object.keys(g).map(function (k) { return g[k].map(function (n) { return '<i style="border-color:' + (BUSC[k] || '#7B858C') + ';color:' + (BUSC[k] || '#7B858C') + '" title="' + esc(k) + '">' + esc(n) + '</i>'; }).join(''); }).join('') + '</div></div>';
     }).join('') + '</div>';
-    return h + '</div>' + (side ? '' : '<p class="dtNote">※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.</p>');
+    return h + bErr + '</div>' + (side ? '' : '<p class="dtNote">※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.</p>');
   }
   function saleStHtml(it) {
     var st = (it.st || []).filter(function (s) { return s[2] <= 10; });   // 도보 10분 이내 역만
