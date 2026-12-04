@@ -4348,7 +4348,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '' + (/^https:\/\/([a-z0-9-]+\.)*(naver\.me|land\.naver\.com)\//i.test(nz(it.naverUrl)) ? '<a href="' + esc(it.naverUrl) + '" target="_blank" rel="noopener" class="dtNaver"><span class="dtN">N</span>네이버 부동산에서 보기</a>' : '') + '<p class="dtSmall">※ 매물 정보는 등록 시점 기준이며 실제와 다를 수 있습니다. 계약 전 현장과 공부서류를 반드시 확인해 주세요.</p></aside>';
     return '<div class="dtWrap' + (it.shop ? ' shopDt' : '') + '"><div class="dtPrintHead" aria-hidden="true">' + (function () { var m = document.querySelector('.siteHead .dmLock'); return m ? '<span class="dtPhLogo">' + m.outerHTML + '</span>' : '<b>DAUM REAL ESTATE</b>'; })() + '<div class="dtPhTx"><span>부동산다움공인중개사사무소 · 개업공인중개사 안혁준 · 등록번호 제11680-2021-00537호</span><span>서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 · 02-555-1165 · r-daum.com</span></div></div>' +
       '<nav class="dtCrumb" aria-label="현재 위치"><button type="button" class="dtBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>목록으로</button>' +
-      '<span><a href="#top">홈</a> <i>›</i> ' + (it.rt ? '<a href="deals.html">빌딩 실거래가</a> <i>›</i> ' + esc(it.dong + ' ' + it.jb) + '</span></nav>' : '') + (it.rt ? '' : (DT.from === 'listings' || DT.from === 'fa' ? '<a href="#allList">매물 리스트</a>' : '<a href="#map">' + (it.sale ? '빌딩 매매' : '상가·사무실 임대') + '</a>') + ' <i>›</i> No.' + esc(it.id) + '</span></nav>') +
+      '<span><a href="#top">홈</a> <i>›</i> ' + (it.rt ? '<a href="deals.html">빌딩 실거래가</a> <i>›</i> ' + esc(it.dong + ' ' + (it.jbText || it.jb)) + '</span></nav>' : '') + (it.rt ? '' : (DT.from === 'listings' || DT.from === 'fa' ? '<a href="#allList">매물 리스트</a>' : '<a href="#map">' + (it.sale ? '빌딩 매매' : '상가·사무실 임대') + '</a>') + ' <i>›</i> No.' + esc(it.id) + '</span></nav>') +
       '<div class="dtHead"><div><div class="dtBadges">' + badges + (window.MGR && MGR.on() && !it.rt ? MGR.dtRow(it) : '') + (it.rt ? '<span class="dtBadge gold">직원 전용</span>' : '') + '</div><h1 class="dtTitle">' + titleHi(it.title) + '</h1>' +
       '</div>' +
       '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
@@ -5143,10 +5143,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var it = { id: id, rt: 1, sale: 1, src: 'rt', cats: ['building'], catLabel: '빌딩 실거래', gu: q.gu, dong: q.dong, jb: q.jb, building: '', bf: 0, ff: 0, yr: +q.yr || 0,
       area: la / PYC, landM2: la, bldM2: ba, bldPy: ba / PYC, priceMan: amt, zone: q.z || '', parking: '', elev: '', date: q.dt, lat: +q.lat || 0, lng: +q.lng || 0, st: [], jiga: 0,
       photos: [], tags: [], point: '', desc: '', options: '', station: '', premium: '', mgmt: '', reg: null, usage: q.u || '', structure: '', totArea: 0, parkTotal: '', bldElev: 0,
-      dealGb: q.gb || '', dealShare: q.sh === '1', dealCf: q.cf || '' };
+      dealGb: q.gb || '', dealShare: q.sh === '1', dealCf: q.cf || '', jbText: q.bl || '' };
     it.pp = it.area ? amt / it.area : 0; it.dep = amt / 10000; it.rent = it.pp / 10000; it.depText = eokT(amt); it.rentText = eok2(it.pp);
     it.floor = ''; it.totalFloor = ''; it.approval = it.yr ? it.yr + '년' : '';
-    it.title = it.dong + ' ' + it.jb + ' 빌딩 실거래 · ' + it.date.replace(/-/g, '.') + ' · ' + eokT(amt);
+    it.title = it.dong + ' ' + (it.jbText || it.jb) + ' 빌딩 실거래 · ' + it.date.replace(/-/g, '.') + ' · ' + eokT(amt);
     return it;
   }
   function loadDeal(it) {
@@ -5163,7 +5163,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       it.fix = d.fix || null; it.fixKey = d.gu + '|' + d.dong + '|' + d.jb;
       it.hist = d.hist || []; it.lst = d.lst || null; it.lstErr = d.lstErr || '';
       if (!it.memoDone) { it.memoDone = 1; MGR.rtmemo(it.gu + '|' + it.dong + '|' + it.jb).then(function (m) { it.memo = m && m.ok ? (m.memo || {}) : { err: (m && m.error) || '불러오지 못함' }; }).catch(function () { it.memo = { err: '불러오지 못함' }; }).then(function () { var w = DT.it === it && DT.el && DT.el.querySelector('#rtMemo'); if (w) { w.outerHTML = dealMemoHtml(it); dealMemoBind(it); } }); }
-      it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
+      it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: it.jbText || d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
       if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
         it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
         if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); } }
