@@ -1548,7 +1548,7 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
  .dtThumbs{height:100%;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important}
  .dtKeep{break-inside:avoid}
  .pg1{display:flex;flex-direction:column;min-height:348mm}.pg1>*{flex:none}
- .pg1.hasGal>.dtGal{flex:1 1 0;min-height:46mm;grid-template-rows:minmax(0,1fr)}
+ .pg1.hasGal>.dtGal{flex:1 1 0;min-height:34mm;grid-template-rows:minmax(0,1fr)}
  .pg1 .dtGal .dtMainWrap{height:100%}.pg1 .dtGal .dtMainImg{aspect-ratio:auto!important;height:100%!important;position:relative}.pg1 .dtGal .dtMainImg img{position:absolute;inset:0}
  .pg1 .dtGal .dtThumbs{height:100%}
  .pg1>.dtSec:has(.dtMapSnap),.pg1>.dtSec:has(.dtMapPrint[src]){margin-top:auto!important;padding-top:12px}
@@ -4353,7 +4353,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '</div>' +
       '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
-      '<div class="dtGrid"><div class="dtMain">' + gal +
+      '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
       (it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
@@ -5868,11 +5868,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '@media print{.slTr{break-inside:avoid}}' +
       '.slLoc:has(>.slTr){display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}.slLocM{display:flex;flex-direction:column;min-width:0}.slLocM .dtMap{flex:1 1 auto;min-height:340px}.slLoc>.slTr{margin-top:0;grid-template-columns:1fr;align-content:start}' +
       '@media (max-width:760px){.slLoc:has(>.slTr){grid-template-columns:1fr}}' +
-      '@media print{.slLoc:has(>.slTr){grid-template-columns:minmax(0,1fr) 64mm!important}.slLocM{min-height:62mm}.slLocM .dtMapSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slLoc>.slTr{grid-template-columns:1fr!important;gap:6px}.slLoc .slTrC{padding:8px 10px}.slLoc .slTrR{padding:4px 0;font-size:12.5px}' +
+      '@media print{.slLoc:has(>.slTr){grid-template-columns:minmax(0,1fr) 64mm!important}.slLocM{min-height:52mm}.slLoc .slTrR .rt{gap:2px 3px}.slLoc .slTrR .rt i{font-size:10.5px;padding:0 4px;border-width:1px;border-radius:4px}.slLoc .slTrC .hd{margin-bottom:2px}.slLoc .slTrR.bus{gap:3px 8px}.slLocM .dtMapSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slLoc>.slTr{grid-template-columns:1fr!important;gap:6px}.slLoc .slTrC{padding:8px 10px}.slLoc .slTrR{padding:4px 0;font-size:12.5px}' +
       '.slVwMapW .slVwSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slCsSnap{aspect-ratio:auto!important}}' +
       '@media (max-width:760px){.slVwT{grid-template-columns:1fr}}' +
       '@media print{.slLand{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slSpec{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important}.slCs{grid-template-columns:200px minmax(0,1fr)!important;align-items:stretch!important}.slCsMap{height:auto!important;min-height:0}.slCsSnap{height:100%!important;object-fit:cover}.slVwT{grid-template-columns:230px minmax(0,1fr)!important}.slVwMap{min-height:0}.slTr{grid-template-columns:1fr 1fr!important}.slPjT{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slVwMap.nv{display:none!important}.slVwSnap{display:block;width:100%;height:auto}.slJg svg{max-height:42mm}.slJg{padding:8px 12px}.slVwT{break-inside:avoid}.slJg{break-inside:avoid}' +
-      '.slPhPg{display:block;break-before:page}.slPhPg .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.slPhPg .g.n4{grid-template-columns:repeat(2,1fr)}.slPhPg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.slPhPg .g .w{grid-column:span 2;grid-row:span 2}.slPhPg .g .w img{height:100%;aspect-ratio:auto}}' +
+      '.slPhPg{display:block;order:20!important}.slPhPg .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px;break-inside:avoid}.slPhPg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}' +
+      '.slMain>.dtBldG{order:1!important}.slMain>.dtSec:not(.slPhPg){order:1}.slMain>.dtSec:has(.dtOffice){order:30!important}}' +
+      '.flvRent .flvT{display:flex;flex-direction:column}.flvRent .flvT>.flvR.flvRs{margin-top:auto;height:30px!important;min-height:30px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}.flvRent .flvT>.flvR.flvRs span{display:flex!important}.flvRent .flvD>.flvBarD{height:30px!important;box-sizing:border-box}' +
       '@media print{.slCsMap.nv{display:none!important}.slCsSnap{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #E6E0D4}.slCs{align-items:start}.slAddr em{display:none}.slPjT,.slPjTb,.slCs,.slRentG,.slPts{break-inside:avoid}.slPjH,.slPj>h2,.slRent>h2{break-after:avoid}}' +
       '.slCmpH{margin:22px 0 10px;font-size:16px;font-weight:800;color:#294652}.slCmpH small{font-size:13px;font-weight:500;color:#6B757D;margin-left:6px}' +
       '@media (max-width:760px){.slSpec{grid-template-columns:repeat(3,minmax(0,1fr))}.slSpec>div{padding:10px 11px}.slSpec>div:nth-child(3n){border-right:0}.slSpec>div:nth-child(n+4){border-top:1px solid #EFEAE0}.slSpec b{font-size:15px}.slSt{grid-template-columns:1fr}.slLand{grid-template-columns:1fr 1fr}.slLand.sl3{grid-template-columns:1fr 1fr}.slSumT{gap:3px 10px;padding:10px 12px}.slSumT span:before{display:none}.slSumT .no{margin-left:0}.slSumP{grid-template-columns:repeat(3,minmax(0,1fr))}.slSumP .main{grid-column:1/4;border-right:0}.slSumP>div{padding:12px 12px}.slSumP b{font-size:16px}.slSumP small{font-size:11.5px}.slChips{padding:10px 12px}.slCmp .r{grid-template-columns:1fr 70px}.slCmp .r .bar{grid-column:1/3;grid-row:2}}';
@@ -6023,9 +6025,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     return '<section class="dtSec"><h2>위치 정보</h2><div class="slLoc"><div class="slLocM"><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '</div>' + (it.shop ? '' : saleTrHtml(it, 1)) + '</div><p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.' + (it.shop ? '' : '<br>※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.') + '</p></section>';
   }
   function salePhotoPg(it) {
-    var ph = (it.photos || []).slice(0, 7); if (!it.sale || it.shop || ph.length < 2) return '';
-    return '<section class="dtSec slPhPg"><h2>사진</h2><div class="g' + (ph.length <= 4 ? ' n4' : '') + '">' + ph.map(function (id, i) {
-      return '<div' + (i === 0 && ph.length > 4 ? ' class="w"' : '') + '><img alt="매물 사진 ' + (i + 1) + '" referrerpolicy="no-referrer" src="' + esc(photoUrl(id, i === 0 ? 1400 : 900)) + '"></div>'; }).join('') + '</div></section>';
+    var ph = (it.photos || []).slice(0, 9); if (!it.sale || it.shop || ph.length < 2) return '';
+    return '<section class="dtSec slPhPg"><h2>사진</h2>' + ph.map(function (id, i) {
+      return (i % 3 ? '' : '<div class="g">') + '<div><img alt="매물 사진 ' + (i + 1) + '" referrerpolicy="no-referrer" src="' + esc(photoUrl(id, 900)) + '"></div>' + (i % 3 === 2 || i === ph.length - 1 ? '</div>' : ''); }).join('') + '</section>';
   }
   /* ───── 브이월드 (직원 화면 · 빌딩 매매): 토지이용계획 · 지적도/용도지역 · 공시지가 10년 추이 ─────
    * 브이월드는 구글 서버 접속을 막아서 이 화면(국내 PC 브라우저)에서 직접 부름. 키·필지번호는 매니저 연결(sinfo)로만 내려옴 */
