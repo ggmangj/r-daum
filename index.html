@@ -2672,7 +2672,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!(g && g.rows)) status('공클 전체 목록을 받지 못함 (공개 공클만 표시)' + (g && g.error ? ': ' + g.error : ''));
     }).catch(fail);
   }
-  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, ddet: function (p) { return call('ddet', p); } };
+  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, ddet: function (p) { return call('ddet', p); }, rtmemo: function (k) { return call('rtmemo', { k: k }); }, rtmemoSet: function (k, o) { return call('rtmemoset', { k: k, o: o }); } };
 })();
 </script>
 <script>
@@ -4354,7 +4354,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
-      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
+      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealLstHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
        it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
@@ -5055,6 +5055,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     [/^위치/, 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', '지하철 출구까지 도보 동선 · 동 단위 표시'],
     [/^이 매물과 비슷한|^주변 비슷한/, 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', ''],
     [/^중개사무소/, 'M5 3h14v18H5zM9 3v3h6V3M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 18c.8-2 2.2-3 4-3s3.2 1 4 3', '「공인중개사법」에 따른 중개사무소 표시사항'],
+    [/^이 건물 지금 매물/, 'M4 21V5l8-3 8 3v16M4 21h16M9 9h6M9 13h6M9 17h6', '직원 전용 · 같은 지번의 우리·공클 임대·매매 매물'],
+    [/^등기 확인 메모/, 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', '직원 전용 · 등기부로 확인한 소유자·근저당 등 (지번별 저장)'],
     [/^이 지번 거래 이력/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', function (it) { return '국토교통부 실거래가 · ' + ((it.hist || []).length) + '건 · 직전 거래 대비 변동'; }],
     [/^임대 현황/, 'M4 21V7l8-4 8 4v14M4 21h16M9 11h6M9 15h6', function (it) { var R = it.sinfo && it.sinfo.rent; return R && R.d ? R.d.replace(/-/g, '.') + ' 확인 · 매도인 제공 자료' : '매도인 제공 자료 · 층별 임대 조건'; }],
     [/^가격 판단|^이달의/, 'M4 20V10M10 20V4M16 20v-8M3 20h18', '주변 실거래·시세와 비교'],
@@ -5078,7 +5080,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function paintDetail(it) {
     simSetCur(it);
     DT.el.innerHTML = detailHtml(it); dtHeads(DT.el, it); 
-    saleInfoGet(it); bindDetail(it); detailMap(it); slCsMap(it); vwInit(it); renderFloors(); simPanos(); simMapInit(simBase(it)); simRBind(simBase(it)); renderAddSum(it); DT.el.querySelectorAll('input[data-add]').forEach(function (c) { c.addEventListener('change', function () { renderAddSum(it); }); }); if (!(it.photos && it.photos.length)) detailPano(it);
+    saleInfoGet(it); bindDetail(it); if (it.rt) dealMemoBind(it); detailMap(it); slCsMap(it); vwInit(it); renderFloors(); simPanos(); simMapInit(simBase(it)); simRBind(simBase(it)); renderAddSum(it); DT.el.querySelectorAll('input[data-add]').forEach(function (c) { c.addEventListener('change', function () { renderAddSum(it); }); }); if (!(it.photos && it.photos.length)) detailPano(it);
   }
   // 공실매물관 매물: 상세를 열 때 건축물대장(층별 현황·건축물정보)을 불러와 다시 그림
   function loadGsBld(it) {
@@ -5132,7 +5134,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       it.bldDone = 1; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; it.st = d.st || [];
       if (d.lat > 30 && d.lng > 120) { it.lat = d.lat; it.lng = d.lng; }
       if (d.L) { it.jiga = +d.L[8] || 0; if (!it.zone) it.zone = d.L[2] || ''; }
-      it.hist = d.hist || [];
+      it.hist = d.hist || []; it.lst = d.lst || null; it.lstErr = d.lstErr || '';
+      if (!it.memoDone) { it.memoDone = 1; MGR.rtmemo(it.gu + '|' + it.dong + '|' + it.jb).then(function (m) { it.memo = m && m.ok ? (m.memo || {}) : { err: (m && m.error) || '불러오지 못함' }; }).catch(function () { it.memo = { err: '불러오지 못함' }; }).then(function () { var w = DT.it === it && DT.el && DT.el.querySelector('#rtMemo'); if (w) { w.outerHTML = dealMemoHtml(it); dealMemoBind(it); } }); }
       it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
       if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
         it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
@@ -5149,6 +5152,51 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     return '<aside class="dtSide"><div class="dtCard rtSide"><h3>실거래 정보</h3><dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       '<a class="mpopBtn" href="deals.html">실거래가 지도로 돌아가기</a><p class="dtSmall">※ 직원 전용 화면입니다. 지번은 부동산다움이 건축물대장·토지대장으로 찾은 지번이며, 거래 내용은 국토교통부 실거래가 공개자료 기준입니다.</p></div></aside>';
   }
+  /* 계약한 해의 개별공시지가(원/㎡) — 브이월드에서 받은 연도별 값 */
+  function jigaAt(it, dt) { var y = +String(dt || '').slice(0, 4), by = it.vw && it.vw.by; return by && by[y] ? +by[y] : 0; }
+  function jigaX(it, amt, la, dt) { var p = jigaAt(it, dt); return p && la > 0 && amt > 0 ? (amt / (la / PYC)) / (p * PYC / 10000) : 0; }
+  /* 이 건물 지금 매물 (직원 전용 · 인쇄 제외) */
+  function dealLstHtml(it) {
+    if (!it.bldDone) return '';
+    var L = it.lst || [], man = function (v) { return v ? Math.round(v).toLocaleString('ko-KR') : '0'; };
+    var rows = L.map(function (x) {
+      var pr = x.k === '매매' ? eokT(x.price) : man(x.dep) + ' / ' + man(x.mon);
+      return '<tr><td><span class="rtK' + (x.k === '매매' ? ' s' : '') + '">' + esc(x.k) + '</span></td><td>' + esc(x.src) + '</td><td>' + esc(x.fl || '-') + '</td><td>' + (x.a ? (Math.round(x.a * 10) / 10).toLocaleString('ko-KR') + '평' : '-') + '</td><td>' + pr + '</td><td>' + esc(String(x.dt || '').slice(0, 10)) + '</td><td><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.id) + ' ↗</a></td></tr>';
+    }).join('');
+    return '<section class="dtSec rtLst rtOnly"><h2>이 건물 지금 매물</h2>' + (L.length ? '<div class="slTbW"><table class="slPjTb"><thead><tr><th>구분</th><th>매물처</th><th>층</th><th>면적</th><th>보증금/월세 · 매매가</th><th>등록일</th><th>매물번호</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      : '<p class="slRentNo">' + (it.lstErr ? '매물 목록을 불러오지 못했습니다 (' + esc(it.lstErr) + ')' : '지금 이 건물(같은 지번)에 우리 매물·공클 매물이 없습니다.') + '</p>') +
+      '<p class="dtNote">※ 직원 전용 · 인쇄(PDF)에는 나오지 않습니다. 같은 필지가 하나라도 겹치는 매물을 모았습니다 (임대 면적은 전용, 매매는 연면적). 30분마다 새로 확인합니다.</p></section>';
+  }
+  /* 등기 확인 메모 (직원 전용 · 인쇄 제외) — 「실거래 메모」 탭에 지번별로 저장 */
+  function dealMemoHtml(it) {
+    if (!it.bldDone) return '';
+    var m = it.memo, o = {}, dr = it.memoDraft || {}; Object.keys((m && m.o) || {}).forEach(function (k) { o[k] = m.o[k]; }); Object.keys(dr).forEach(function (k) { o[k] = dr[k]; }); var v = function (k) { return esc(o[k] || ''); };
+    if (!m) return '<section class="dtSec rtMemo rtOnly" id="rtMemo"><h2>등기 확인 메모</h2><p class="dtBldMsg"><span class="spin" aria-hidden="true"></span>메모 불러오는 중…</p></section>';
+    if (m.err) return '<section class="dtSec rtMemo rtOnly" id="rtMemo"><h2>등기 확인 메모</h2><p class="dtBldMsg off">※ 메모를 불러오지 못했습니다 (' + esc(m.err) + ')</p></section>';
+    var opt = function (t) { return '<option' + (o.kind === t ? ' selected' : '') + '>' + t + '</option>'; };
+    return '<section class="dtSec rtMemo rtOnly" id="rtMemo"><h2>등기 확인 메모</h2><div class="rtMf">' +
+      '<label>등기 확인일<input type="date" name="d" value="' + esc(dr.d != null ? dr.d : m.d || '') + '"></label>' +
+      '<label>소유자 구분<select name="kind"><option value="">선택</option>' + ['개인', '법인', '공동', '기타'].map(opt).join('') + '</select></label>' +
+      '<label class="w2">소유자 (이름·법인명)<input type="text" name="own" maxlength="60" value="' + v('own') + '" placeholder="예: (주)○○홀딩스"></label>' +
+      '<label class="w2">취득 원인·일자<input type="text" name="how" maxlength="60" value="' + v('how') + '" placeholder="예: 2026.12.30 매매"></label>' +
+      '<label class="w2">근저당 채권최고액<input type="text" name="mort" maxlength="40" value="' + v('mort') + '" placeholder="예: 60억 (○○은행)"></label>' +
+      '<label class="w4">메모<textarea name="memo" rows="3" maxlength="1500" placeholder="매수 목적, 접촉 이력, 임차 현황 등">' + v('memo') + '</textarea></label>' +
+      '</div><div class="rtMb"><button type="button" class="rtMs">메모 저장</button><span class="rtMi">' + (m.by ? esc(m.by) + ' · ' + esc(String(m.at || '').slice(0, 16)) + ' 저장' : '아직 저장한 메모가 없습니다') + '</span></div>' +
+      '<p class="dtNote">※ 직원 전용 · 인쇄(PDF)에는 나오지 않습니다. 이 지번(건물)에 한 개씩 저장되어 다음 거래·다른 직원 화면에도 그대로 나옵니다. 모두 지우고 저장하면 메모가 삭제됩니다.</p></section>';
+  }
+  function dealMemoBind(it) {
+    var w = DT.el && DT.el.querySelector('#rtMemo'), b = w && w.querySelector('.rtMs'); if (!b) return;
+    w.addEventListener('input', function (e) { if (e.target.name) { it.memoDraft = it.memoDraft || {}; it.memoDraft[e.target.name] = e.target.value; } });   /* 다른 자료가 도착해 화면을 다시 그려도 적던 내용 유지 */
+    b.addEventListener('click', function () {
+      var o = {}; w.querySelectorAll('[name]').forEach(function (e) { o[e.name] = e.value.trim(); });
+      b.disabled = true; b.textContent = '저장 중…';
+      MGR.rtmemoSet(it.gu + '|' + it.dong + '|' + it.jb, o).then(function (r) {
+        if (!(r && r.ok)) throw new Error((r && r.error) || '저장 실패');
+        it.memo = r.memo || {}; it.memoDraft = null; w.outerHTML = dealMemoHtml(it); dealMemoBind(it);
+        var i = DT.el.querySelector('#rtMemo .rtMi'); if (i) i.textContent = r.memo ? '저장했습니다 · ' + i.textContent : '메모를 지웠습니다';
+      }).catch(function (e) { b.disabled = false; b.textContent = '메모 저장'; alert('메모를 저장하지 못했습니다: ' + (e && e.message || e)); });
+    });
+  }
   /* 이 지번 거래 이력 (실거래 상세) */
   function dealHistHtml(it) {
     var H = it.hist || []; if (!H.length) return '';
@@ -5156,11 +5204,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var rows = H.map(function (x, i) {
       var p = H[i + 1], ch = p && p.amt && !x.sh && !p.sh ? (x.amt / p.amt - 1) * 100 : null, cur = x.dt === it.date && Math.abs(x.amt - it.priceMan) < 1;
       var yrs = p ? (new Date(x.dt) - new Date(p.dt)) / 31557600000 : 0, cg = ch != null && yrs >= 1 ? (Math.pow(x.amt / p.amt, 1 / yrs) - 1) * 100 : null;
-      return '<tr' + (cur ? ' class="me"' : '') + '><td>' + esc(x.dt.replace(/-/g, '.')) + (cur ? ' <small>이 거래</small>' : '') + '</td><td>' + eokT(x.amt) + (x.sh || /지분|일부/.test(x.cf) ? ' <small>지분·일부</small>' : '') + '</td><td>' + (x.la ? eok2(x.amt / (x.la / PYC)) : '-') + '</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td>' + esc(x.gbn || '-') + '</td><td>' +
+      return '<tr' + (cur ? ' class="me"' : '') + '><td>' + esc(x.dt.replace(/-/g, '.')) + (cur ? ' <small>이 거래</small>' : '') + '</td><td>' + eokT(x.amt) + (x.sh || /지분|일부/.test(x.cf) ? ' <small>지분·일부</small>' : '') + '</td><td>' + (x.la ? eok2(x.amt / (x.la / PYC)) : '-') + '</td><td>' + (function () { var r = jigaX(it, x.amt, x.la, x.dt); return r ? r.toFixed(1) + '배 <small>' + x.dt.slice(0, 4) + '</small>' : '-'; })() + '</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td>' + esc(x.gbn || '-') + '</td><td>' +
         (ch == null ? '-' : '<b class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(0) + '%</b>' + (cg != null ? '<small> 연 ' + (cg >= 0 ? '+' : '') + cg.toFixed(1) + '%</small>' : '')) + '</td></tr>';
     }).join('');
-    return '<section class="dtSec slHist"><h2>이 지번 거래 이력</h2><div class="slTbW"><table class="slPjTb"><thead><tr><th>계약일</th><th>거래가</th><th>대지 평당가</th><th>대지 / 연면적</th><th>거래 구분</th><th>직전 대비</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      (H.length < 2 ? '<p class="dtNote">※ 2006년 이후 공개된 실거래 중 이 지번 거래는 이 한 건입니다.</p>' : '<p class="dtNote">※ 연 상승률은 직전 거래부터 이 거래까지 기간으로 나눈 연평균(복리)입니다. 지분·일부 거래는 비교하지 않습니다.</p>') + '</section>';
+    return '<section class="dtSec slHist"><h2>이 지번 거래 이력</h2><div class="slTbW"><table class="slPjTb"><thead><tr><th>계약일</th><th>거래가</th><th>대지 평당가</th><th>당시 공시지가 배수</th><th>대지 / 연면적</th><th>거래 구분</th><th>직전 대비</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (H.length < 2 ? '<p class="dtNote">※ 2006년 이후 공개된 실거래 중 이 지번 거래는 이 한 건입니다.</p>' : '<p class="dtNote">※ 연 상승률은 직전 거래부터 이 거래까지 기간으로 나눈 연평균(복리)입니다. 지분·일부 거래는 비교하지 않습니다. 당시 공시지가 배수 = 거래 대지 평당가 ÷ 계약한 해 1월 1일 개별공시지가(평당).</p>') + '</section>';
   }
   /* ===== 층별 현황 그림 (건축물대장 층별개요 → 층별 면적으로 그린 건물 단면) ===== */
   var FCAT = {   // 홈페이지 네이비·골드·아이보리 톤에 맞춘 차분한 색
@@ -5928,6 +5976,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '.slVwG{margin:0 0 8px}.slVwG b{display:block;font-size:12px;color:#6B757D;font-weight:600;margin-bottom:4px}.slVwG span{display:inline-block;margin:0 5px 5px 0;padding:3px 9px;border-radius:999px;background:#F2EEE6;color:#33414B;font-size:12.5px}.slVwG span.c{background:#FBF0D9;color:#7A5205}.slVwG span i{font-style:normal;margin-left:4px;font-size:11px;color:#9C7A47}.slVwMsg{margin:4px 0;font-size:12.5px;color:#8A939A}' +
       '.slJg{margin-top:12px}.slJg svg{width:100%;height:auto;display:block}' +
       '.slPhPg{display:none}' +
+      '@media print{.rtOnly{display:none!important}}.slSubX{display:block;font-style:normal;font-size:11.5px;color:#7A8389;margin-top:2px;font-weight:400}.rtK{display:inline-block;padding:1px 8px;border-radius:999px;background:#E6ECEF;color:#294652;font-size:12px;font-weight:700}.rtK.s{background:#F3E6D3;color:#8A5A1E}.rtLst a{color:#294652;font-weight:700}.rtMf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}.rtMf label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5B656C;font-weight:600}.rtMf .w2{grid-column:span 2}.rtMf .w4{grid-column:1/-1}.rtMf input,.rtMf select,.rtMf textarea{font:inherit;font-size:14px;color:#1F2A30;padding:8px 10px;border:1px solid #D9D2C4;border-radius:8px;background:#fff;font-weight:400}.rtMb{display:flex;align-items:center;gap:12px;margin-top:12px}.rtMs{min-height:40px;padding:0 18px;border:0;border-radius:8px;background:#294652;color:#fff;font-weight:700;cursor:pointer}.rtMs:disabled{opacity:.6}.rtMi{font-size:13px;color:#7A8389}@media (max-width:760px){.rtMf{grid-template-columns:1fr 1fr}}' +
       '.rtSide h3{margin:0 0 10px;font-size:17px;color:#294652}.rtSide dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:14px}.rtSide dt{color:#6B757D}.rtSide dd{margin:0;text-align:right;font-weight:700;color:#1F2A30}.rtSide .mpopBtn{display:block;text-align:center}.slHist .up{color:#B0452B}.slHist .dn{color:#2C6FB0}.slHist td small{color:#8A8F94;font-weight:400}' +
       '@media print{.dtRelax .dtKeep,.dtRelax .slTmp{break-inside:auto!important}.dtRelax .slIt{break-inside:avoid}.dtRelax .slTmp{padding:9px 14px;border-left-width:4px}.dtRelax .slTmp .slIt+.slIt{margin-top:7px;padding-top:7px}.dtRelax .slGuide{display:none!important}.dtRelax .slHr{margin-bottom:3px}.dtRelax .slHr b{font-size:13.5px}.dtRelax .slIt p{font-size:11.5px;line-height:1.5;margin:0}.dtRelax .slSrc{margin-top:7px;padding-top:6px;display:flex;flex-wrap:wrap;gap:0 12px}.dtRelax .slSrc a{font-size:9.5px;text-decoration:none}.dtRelax>h2,.dtRelax .dtKeep>h2{break-after:avoid}}' +
       '.busMk{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:none}.busMk i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0068B7;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box}.busMk span{font:700 11px/1 \'Noto Sans KR\',sans-serif;color:#0B4F8A;background:rgba(255,255,255,.9);padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
@@ -6030,7 +6079,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var ptb = mg && (pts.length || cond.length) ? '<div class="slPts">' + (pts.length ? '<div><b>투자 포인트</b>' + pts.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + (cond.length ? '<div><b>매도 조건</b>' + cond.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + '</div>' : '';
     return addr + '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span>' + (zn ? '<span>' + esc(zn) + '</span>' : '') + (it.rt ? '<span>' + esc(it.date.replace(/-/g, '.')) + ' 계약</span>' + (it.dealGb ? '<span>' + esc(it.dealGb) + '</span>' : '') + '<span class="no">국토교통부 실거래가</span>' : '<span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span>') + '</div><div class="slSumP"><div class="main"><small>' + (it.rt ? '거래가' : '매매가') + '</small><b>' + esc(it.depText) + '</b></div>' +
       '<div><small>대지 평당가</small><b>' + esc(it.rentText) + '</b></div><div><small>연면적 평당가</small><b>' + eok2(it.bldPy ? it.priceMan / it.bldPy : 0) + '</b></div>' +
-      '<div><small>공시지가 대비</small><b>' + (jp && it.pp ? (it.pp / jp).toFixed(1) + '배' : '-') + '</b></div></div>' +
+      (it.rt ? (function () { var x0 = jigaX(it, it.priceMan, it.landM2, it.date); return '<div><small>계약 당시 공시지가 대비</small><b>' + (x0 ? x0.toFixed(1) + '배' : it.vw && it.vw.busy ? '…' : '-') + '</b>' + (jp && it.pp ? '<em class="slSubX">' + it.date.slice(0, 4) + '년 기준 · 현재 공시지가로는 ' + (it.pp / jp).toFixed(1) + '배</em>' : '') + '</div>'; })()
+        : '<div><small>공시지가 대비</small><b>' + (jp && it.pp ? (it.pp / jp).toFixed(1) + '배' : '-') + '</b></div>') + '</div>' +
       spec + '</div>' + ptb +
       (it.rt ? '<p class="dtNote">※ 거래가·대지·연면적은 국토교통부 실거래 신고 기준이며, 건물 정보는 현재 건축물대장 기준입니다. 거래 뒤 증축·용도변경이 있었다면 다를 수 있습니다.' + (it.dealShare || /지분|일부/.test(it.dealCf) ? ' <b>지분·일부 거래</b>라 평당가는 참고만 하세요.' : '') + '</p>' : mg ? '' : '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 정확한 위치는 상담 시 안내해 드립니다.</p>');
   }
@@ -6154,10 +6204,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var jgp = vwJsonp('https://api.vworld.kr/ned/data/getIndvdLandPriceAttr?format=json&numOfRows=100&pageNo=1&pnu=' + P + '&key=' + K + '&domain=' + D).then(function (j) { return vwArr(j, 'indvdLandPrices', 'indvdLandPrice'); }).catch(function () { return []; }).then(function (a) {
         /* 올해부터 10년 전까지: 한 번에 받은 자료에 빠진 해만 연도별로 더 받음 */
         var have = {}, miss = []; a.forEach(function (x) { have[+x.stdrYear] = 1; }); for (var y = cy; y > cy - 10; y--) if (!have[y]) miss.push(y);
+        if (it.rt) [it.date].concat((it.hist || []).map(function (h) { return h.dt; })).forEach(function (d) { var yy = +String(d || '').slice(0, 4); if (yy >= 1990 && yy <= cy && !have[yy] && miss.indexOf(yy) < 0) miss.push(yy); });   /* 실거래 상세: 계약한 해 공시지가도 */
         if (!miss.length) return a;
         return Promise.all(miss.map(function (y) { return vwJsonp('https://api.vworld.kr/ned/data/getIndvdLandPriceAttr?format=json&numOfRows=5&pageNo=1&stdrYear=' + y + '&pnu=' + P + '&key=' + K + '&domain=' + D).then(function (j) { return vwArr(j, 'indvdLandPrices', 'indvdLandPrice'); }).catch(function () { return []; }); })).then(function (r) { return a.concat([].concat.apply([], r)); });
       }).then(function (a) {
         var by = {}; a.forEach(function (x) { var y = +x.stdrYear, p = +x.pblntfPclnd; if (y && p && (!by[y] || String(x.stdrMt || '') === '01')) by[y] = p; });
+        it.vw.by = by;
         it.vw.jg = Object.keys(by).map(function (y) { return { y: +y, p: by[y] }; }).filter(function (x) { return x.y > cy - 10 && x.y <= cy; }).sort(function (a, b) { return a.y - b.y; });
         if (it.vw.jg.length < 2) it.vw.jgErr = '연도별 자료 없음';
       });
