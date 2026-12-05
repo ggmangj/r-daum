@@ -242,7 +242,7 @@ body.dlFull .mapFullBtn{display:none}
  .mr em{font-style:normal;font-weight:800;color:#BC975E;font-size:12px}.mr b{color:#2A333C}.mr i{display:block;height:7px;border-radius:4px;background:#F1ECE2;overflow:hidden}.mr i s{display:block;height:100%;background:#BC975E;border-radius:4px}
  .mr span{text-align:right;font-weight:800;color:#294652;font-size:12.5px}.mr:hover b{color:#C0533A}
  .more2{display:block;text-align:right;font-size:12px;color:#8A6A35;margin-top:4px}
- .qLg i{display:inline-block;margin:0 3px 0 7px;vertical-align:1px}.qLg .b{width:7px;height:9px;background:#294652;border-radius:1px;vertical-align:-1px}.qLg .l{width:12px;height:2px;background:#C0533A}
+ .qLg i{display:inline-block;margin:0 3px 0 7px;vertical-align:1px}.qLg .b{width:7px;height:9px;background:#294652;border-radius:1px;vertical-align:-1px}.qLg .l{width:12px;height:2px;background:#C0533A}.qLg .r{width:12px;height:0;border-top:2px solid #2F7F8A;vertical-align:2px}.qLg .d{width:12px;height:0;border-top:2px dashed #8A6D3B;vertical-align:2px}
  .qTabs{display:flex;margin:0 0 10px}
  .col{position:relative}.mNote{position:absolute;left:0;top:100%;margin:12px 0 0!important}   /* 지도 아래 안내: 첫 화면 높이·구분선 위치에 영향 없게 */
  body{overflow-x:clip}.top{position:relative;padding-bottom:69px}.top:after{content:"";position:absolute;bottom:0;left:calc(50% - 50vw);width:100vw;height:1px;background:#E6E0D4}   /* 첫 화면과 아래 내용 사이 구분선 (상가·사무실 임대와 같은 위치) */
@@ -388,7 +388,7 @@ body.dlFull .kindSw{display:none}
 <h1><span class="h1l">강남 · 서초</span><br><span class="h1l"><span class="heroName">빌딩 매매</span> <span class="h1Mk">실거래가</span></span></h1>
 <p class="sub">사실 때도, 파실 때도 원하는 조건만 알려주세요. 정확한 실거래 데이터와 깊이 있는 현장 감각으로 강남·서초 일대 꼬마빌딩부터 사옥까지 부동산다움이 함께합니다.</p>
 <section class="kpi" id="kpi" aria-label="요약"></section>
-<section class="miniRank qBox" aria-label="분기별 거래량 · 동네 성격"><div class="seg2 qTabs" id="qTabs" role="tablist"><button type="button" class="on" data-t="q" role="tab">분기별 거래량</button><button type="button" data-t="n" role="tab">동네 성격</button></div><div class="qPanes"><div class="qPane on" data-p="q"><h3>분기별 거래량 <small class="qLg"><i class="b"></i>건수<i class="l"></i>금액</small></h3><div id="qChart"></div><p class="qN"><span id="qSub"></span> · 위 숫자는 연도별 건수·금액 합계 · 연한 막대·점선은 신고가 덜 들어온 최근 분기</p></div><div class="qPane" data-p="n"><h3>동네 성격 지도 <small>건수 × 건당 평균금액 · <span id="nPer">최근 5년</span></small></h3><div id="nChart"></div></div></div><a href="#rankBox" class="more2">동별 대지 평당가 및 거래 규모 보기 ↓</a></section>
+<section class="miniRank qBox" aria-label="분기별 거래량 · 동네 성격"><div class="seg2 qTabs" id="qTabs" role="tablist"><button type="button" class="on" data-t="q" role="tab">분기별 거래량</button><button type="button" data-t="n" role="tab">동네 성격</button></div><div class="qPanes"><div class="qPane on" data-p="q"><h3>분기별 거래량 <small class="qLg"><i class="b"></i>건수<i class="r"></i>기준금리<i class="d" id="qLgD" style="display:none"></i><span id="qLgDt" style="display:none">대출금리</span></small></h3><div id="qChart"></div><p class="qN"><span id="qSub"></span> · 위 숫자는 연도별 건수·금액 합계 · 연한 막대는 신고가 덜 들어온 최근 분기 · 기준금리는 한국은행 결정일 기준<span id="qLrN" style="display:none"> · 대출금리는 예금은행 기업대출 신규취급액 월평균(한국은행)</span></p></div><div class="qPane" data-p="n"><h3>동네 성격 지도 <small>건수 × 건당 평균금액 · <span id="nPer">최근 5년</span></small></h3><div id="nChart"></div></div></div><a href="#rankBox" class="more2">동별 대지 평당가 및 거래 규모 보기 ↓</a></section>
 </aside>
 <div class="col">
 <div class="fullHead"><span class="fe">BUILDING DEALS</span><h2>강남·서초 <span>빌딩 매매 실거래가</span></h2><button type="button" class="fullClose" id="fullClose"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>닫기</button></div>
@@ -586,6 +586,7 @@ body.dlFull .kindSw{display:none}
         if (!(o.lat && o.lng)) { var rr = bigRing(o.gu + '|' + o.dong); if (rr) { var cc = center(rr); o.lat = cc[1]; o.lng = cc[0]; } o.ap = true; }
         return o;
       });
+      LR = (d.lr || []).filter(function (x) { return x && x[1] > 0; });
       ALL = applyBundles(cleanDeals(ALL), d.bun || []).filter(function (o) { return !((o.land > 0 && o.land < 33) || (o.bld > 0 && o.bld < 33)); });   // 합친 뒤에도 대지·연면적 10평 미만(호실 단위 거래)은 빌딩이 아니라서 제외
       // 토지대장 면적과 비교: 신고 대지가 토지대장보다 20% 넘게 작으면 일부(대지권) 거래·신고 오류로 보고 평당가 통계에서 뺌, 20% 넘게 크면 여러 필지 함께 거래로 봄
       ALL.forEach(function (o) { o.lx = ''; o.lxT = '';
@@ -796,6 +797,7 @@ body.dlFull .kindSw{display:none}
     box.innerHTML = sv + circ + lab + '</svg>';
   }
   // 분기별 거래 건수 (선택한 구·동·금액 조건 반영, 기간은 5년 전체)
+  var LR = [];   /* 예금은행 기업대출 금리(신규취급액) 월별 [['2026-08', 4.40], …] — 서버(ECOS)에서 받음 */
   var chgN = 1;   // 변화율 비교 시점: 최근 1년 vs N년 전 1년 (처음엔 1년 전)
   var MKY = [1];   /* 동별 대지 평당가 상자의 기간(위쪽과 같은 1년 단위 · 여러 개 고르기). 위쪽 기간을 바꾸면 그대로 따라감 */
   function quarter() {
@@ -809,7 +811,7 @@ body.dlFull .kindSw{display:none}
     // 분기별 그래프를 옆 탭(동네 성격) 높이만큼 키워 카드 아래가 비지 않게 함
     var nc = $('nChart'), qn = document.querySelector('.qPane[data-p="q"] .qN'), Hfit = Math.max(110, (nc ? nc.offsetHeight : 0) - (qn ? qn.offsetHeight : 0) - 22);
     var W = Math.max(240, $('qChart').clientWidth || 320), H = Hfit, T = 32, bw = W / ks.length, svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 18) + '">';
-    var lTop = T + 17, lBot = T + Math.round((H - T) * 0.36), bTop = lBot + 14;   // 위 띠 = 금액 선, 아래 = 건수 막대
+    var lTop = T + 17, lBot = T + Math.round((H - T) * (LR.length > 1 ? 0.47 : 0.36)), bTop = lBot + 14;   // 위 띠 = 금액 선, 아래 = 건수 막대
     var mx = Math.max.apply(0, [1].concat(ks.map(PART ? G : N))), ma = Math.max.apply(0, [1].concat(ks.map(A)));
     var yrs = [], yi = {}; ks.forEach(function (k, i) { var y = k.slice(0, 4); if (!(y in yi)) { yi[y] = yrs.length; yrs.push({ y: y, a: i, b: i, n: 0, m: 0 }); } var Y = yrs[yi[y]]; Y.b = i; Y.n += N(k); Y.m += A(k); });
     var PAL = [['#294652', '#A9BAC2'], ['#BC975E', '#E6D6B8']], LC = '#C0533A';
@@ -822,18 +824,33 @@ body.dlFull .kindSw{display:none}
       if (PART && G(k) > v) { var hg = G(k) / mx * (H - bTop); svg += '<rect x="' + x + '" y="' + (H - hg) + '" width="' + (bw - 4) + '" height="' + hg + '" rx="2" fill="#E9E3D8"><title>' + k.replace('.', '년 ') + '분기 전체 ' + G(k) + '건 (선택 기간 밖 포함)</title></rect>'; }
       svg += '<rect x="' + x + '" y="' + (H - h) + '" width="' + (bw - 4) + '" height="' + h + '" rx="2" fill="' + (part ? c[1] : c[0]) + '"><title>' + k.replace('.', '년 ') + '분기 ' + v + '건 · ' + jo(A(k)) + '</title></rect>'; });
     svg += '<line x1="0" x2="' + W + '" y1="' + H + '" y2="' + H + '" stroke="#D8D0C0"/>';
-    var P = ks.map(function (k, i) { return [i * bw + bw / 2, lBot - A(k) / ma * (lBot - lTop)]; }), pt = function (a) { return a.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }, nP = P.length;
-    if (nP > 1 && PART) {   /* 기간을 골라 본 때: 고른 기간의 분기만 선으로 잇고, 고르지 않은 구간은 비움 */
-      var run = [], flush = function () { if (run.length > 1) svg += '<polyline points="' + pt(run) + '" fill="none" stroke="' + LC + '" stroke-width="1.8" stroke-linejoin="round"/>'; run = []; };
-      P.forEach(function (p, i) { if (N(ks[i])) { run.push(p); svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.3" fill="#fff" stroke="' + LC + '" stroke-width="1.4"><title>' + ks[i].replace('.', '년 ') + '분기 ' + jo(A(ks[i])) + ' · ' + N(ks[i]) + '건</title></circle>'; } else flush(); }); flush();
-    } else if (nP > 1) {
-      svg += '<polyline points="' + pt(P.slice(0, nP - 2)) + '" fill="none" stroke="' + LC + '" stroke-width="1.8" stroke-linejoin="round"/>';
-      svg += '<polyline points="' + pt(P.slice(nP - 3)) + '" fill="none" stroke="' + LC + '" stroke-width="1.6" stroke-dasharray="3 2" opacity=".55"/>';
-      P.forEach(function (p, i) { svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.3" fill="#fff" stroke="' + LC + '" stroke-width="1.4"' + (i >= nP - 2 ? ' opacity=".55"' : '') + '><title>' + ks[i].replace('.', '년 ') + '분기 ' + jo(A(ks[i])) + ' · ' + N(ks[i]) + '건</title></circle>'; });
-      var im = 0; ks.forEach(function (k, i) { if (A(k) > A(ks[im])) im = i; });
-      if (A(ks[im])) svg += '<text x="' + Math.min(W - 16, Math.max(16, P[im][0])).toFixed(1) + '" y="' + (P[im][1] - 6).toFixed(1) + '" font-size="9.5" font-weight="800" text-anchor="middle" fill="' + LC + '">' + jo(A(ks[im])) + '</text>';
+    /* 금액은 위 연도별 숫자·막대 툴팁으로만 보여주고, 그 자리(위 띠)에는 기준금리 선 */
+    /* 기준금리(한국은행) — 결정일 위치에서 계단으로 바뀌는 선, 위 띠(예전 금액선 자리)에 그림 · 금리가 바뀌면 BOK 에 한 줄 추가 */
+    var BOK = [['2021-11-25', 1.00], ['2022-01-14', 1.25], ['2022-04-14', 1.50], ['2022-05-26', 1.75], ['2022-07-13', 2.25], ['2022-08-25', 2.50], ['2022-10-12', 3.00], ['2022-11-24', 3.25], ['2023-01-13', 3.50],
+      ['2024-10-11', 3.25], ['2024-11-28', 3.00], ['2025-02-25', 2.75], ['2025-05-29', 2.50], ['2026-07-16', 2.75], ['2026-08-27', 3.00], ['2026-11-26', 3.25]];
+    var qx = function (ds) { var y = +ds.slice(0, 4), m = +ds.slice(5, 7), dd = +ds.slice(8, 10), qi = ks.indexOf(y + '.' + (((m - 1) / 3 | 0) + 1)); if (qi < 0) return null; var q0 = new Date(y, ((m - 1) / 3 | 0) * 3, 1), q1 = new Date(y, ((m - 1) / 3 | 0) * 3 + 3, 1); return (qi + (new Date(y, m - 1, dd) - q0) / (q1 - q0)) * bw; };
+    var rateAt = function (ds) { var r = BOK[0][1]; BOK.forEach(function (b) { if (b[0] <= ds) r = b[1]; }); return r; };
+    var RCc = '#2F7F8A', LRC = '#8A6D3B', rLo = 1, rHi = 3.5; BOK.forEach(function (b) { rLo = Math.min(rLo, b[1]); rHi = Math.max(rHi, b[1]); });
+    var lrIn = LR.filter(function (x) { return qx(x[0] + '-15') != null; }); lrIn.forEach(function (x) { rLo = Math.min(rLo, x[1]); rHi = Math.max(rHi, x[1]); }); var ry = function (r) { return lBot - (r - rLo) / ((rHi - rLo) || 1) * (lBot - lTop); };
+    var k0 = ks[0], s0 = k0.slice(0, 4) + '-' + ('0' + ((+k0.slice(5) - 1) * 3 + 1)).slice(-2) + '-01', cr = rateAt(s0), rd = 'M0 ' + ry(cr).toFixed(1), steps = [{ x: 0, r: cr, d: s0 }];
+    BOK.forEach(function (b) { var x = qx(b[0]); if (x == null || b[0] <= s0) return; rd += ' H' + x.toFixed(1) + ' V' + ry(b[1]).toFixed(1); steps.push({ x: x, r: b[1], d: b[0] }); });
+    rd += ' H' + W;
+    svg += '<path d="' + rd + '" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" opacity=".9"/><path d="' + rd + '" fill="none" stroke="' + RCc + '" stroke-width="2" stroke-linejoin="round"/>';
+    if (lrIn.length > 1) {   /* 기업대출 금리 — 달 가운데에 점, 점선 */
+      var LP = lrIn.map(function (x) { return [qx(x[0] + '-15'), ry(x[1]), x]; });
+      svg += '<polyline points="' + LP.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="' + LRC + '" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linejoin="round"/>';
+      LP.forEach(function (p) { svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" fill="transparent"><title>' + p[2][0].replace('-', '년 ') + '월 은행 기업대출 금리 ' + p[2][1].toFixed(2) + '%</title></circle>'; });
+      var lp = LP[LP.length - 1], hi2 = LP.reduce(function (m, p) { return p[2][1] > m[2][1] ? p : m; }, LP[0]);
+      [hi2, lp].forEach(function (p, j) { if (j && p === hi2) return; svg += '<text x="' + Math.min(W - 2, Math.max(20, p[0])).toFixed(1) + '" y="' + (p[1] - 5).toFixed(1) + '" font-size="10" font-weight="800" text-anchor="' + (j ? 'end' : 'middle') + '" fill="' + LRC + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + (j ? '대출 ' : '') + p[2][1].toFixed(2) + '%</text>'; });
     }
+    steps.slice(1).forEach(function (t) { svg += '<circle cx="' + t.x.toFixed(1) + '" cy="' + ry(t.r).toFixed(1) + '" r="5" fill="transparent"><title>' + t.d.replace(/-/g, '.') + ' 기준금리 ' + t.r.toFixed(2) + '%</title></circle>'; });
+    /* 글자: 처음 · 꺾이는 곳(최고·최저) · 지금 */
+    var lb = [steps[0]]; for (var si = 1; si < steps.length - 1; si++) { var a = steps[si - 1].r, b2 = steps[si].r, c2 = steps[si + 1].r; if ((b2 > a && b2 > c2) || (b2 < a && b2 < c2)) lb.push(steps[si]); }
+    var last = steps[steps.length - 1]; if (lb.indexOf(last) < 0) lb.push(last);
+    lb.forEach(function (t, li) { var end = li === lb.length - 1 && lb.length > 1, x = li === 0 ? 2 : end ? W - 2 : Math.min(W - 18, Math.max(18, t.x + 12)), an = li === 0 ? 'start' : end ? 'end' : 'middle';
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (ry(t.r) + (lrIn.length > 1 ? 13 : -5)).toFixed(1) + '" font-size="10" font-weight="800" text-anchor="' + an + '" fill="' + RCc + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + t.r.toFixed(2) + '%</text>'; });
     $('qChart').innerHTML = svg + '</svg>';
+    ['qLgD', 'qLgDt', 'qLrN'].forEach(function (id) { var e = $(id); if (e) e.style.display = lrIn.length > 1 ? '' : 'none'; });
     $('qSub').textContent = (F.dong || F.gu || '강남·서초') + ' ' + yLabel() + (PART ? ' (회색은 선택 밖)' : '');
   }
 
