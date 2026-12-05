@@ -2281,9 +2281,20 @@ window.MGR = (function () {
   function $(id) { return document.getElementById(id); }
   function call(api, p) {
     var b = { api: api, tok: S && S.tok }; for (var k in p) b[k] = p[k];
+    if (/^(feed|ddet|sinfo|cbld)$/.test(api)) {   // 홈페이지 연동 서버를 직접 부름 (매니저 스크립트를 거치면 UrlFetch 하루 한도에 막히고 느림) — 안 되면 예전처럼 매니저를 거침
+      var viaMgr = function () { return api === 'feed' ? Promise.race([call0(b), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('서버가 100초 넘게 답하지 않음 (잠시 뒤 새로고침)')); }, 100000); })]) : call0(b); };
+      return hbase().then(function (hb) {
+        if (!hb) return viaMgr();
+        var u = hb + '&mgr=' + encodeURIComponent(api === 'feed' ? (p && p.w) || 'rent' : api);
+        Object.keys(p || {}).forEach(function (k) { if (k !== 'w' && p[k] != null) u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(p[k]).slice(0, 120)); });
+        return fetch(u).then(function (r) { return r.text(); }).then(function (t) { var j = JSON.parse(t); if (j && j.ok === false && /token|토큰|권한/i.test(j.error || '')) throw new Error('direct'); return j; }).catch(function () { return viaMgr(); });
+      });
+    }
     if (api === 'feed') return Promise.race([call0(b), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('서버가 100초 넘게 답하지 않음 (잠시 뒤 새로고침)')); }, 100000); })]);   /* 매물 목록이 끝없이 「불러오는 중…」으로 남지 않게 */
     return call0(b);
   }
+  var HB = null;
+  function hbase() { if (!HB) HB = call0({ api: 'hbase', tok: S && S.tok }).then(function (j) { if (j && j.ok && j.hb) return j.hb; HB = null; return null; }).catch(function () { HB = null; return null; }); return HB; }
   function call0(b) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.text(); })
       .then(function (t) { try { return JSON.parse(t); } catch (x) { var m = /<title>([^<]*)|TypeError[^<]*|Exception[^<]*|오류[^<]{0,80}/.exec(t); throw new Error('서버 응답 오류 (' + (m ? (m[1] || m[0]) : t.slice(0, 120).replace(/<[^>]+>/g, ' ')) + ')'); } })

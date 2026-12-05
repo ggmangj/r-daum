@@ -985,8 +985,19 @@ body.cpDetOn .cpTtl{display:none}
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function save() { try { if (S) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); } catch (e) { } }
-  function call(api, p) {
+  var HB = null;
+  function hbase() { if (!HB) HB = call0({ api: 'hbase', tok: S && S.tok }).then(function (j) { if (j && j.ok && j.hb) return j.hb; HB = null; return null; }).catch(function () { HB = null; return null; }); return HB; }
+  function call(api, p) {   // 홈페이지 연동 서버로 가는 요청은 직접 부름 (매니저 스크립트 UrlFetch 하루 한도·지연 피함) — 안 되면 예전처럼
     var b = { api: api, tok: S && S.tok }; for (var k in p) b[k] = p[k];
+    if (!/^(feed|ddet|sinfo|cbld)$/.test(api)) return call0(b);
+    return hbase().then(function (hb) {
+      if (!hb) return call0(b);
+      var u = hb + '&mgr=' + encodeURIComponent(api === 'feed' ? (p && p.w) || 'rent' : api);
+      Object.keys(p || {}).forEach(function (k) { if (k !== 'w' && p[k] != null) u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(p[k]).slice(0, 120)); });
+      return fetch(u).then(function (r) { return r.text(); }).then(function (t) { var j = JSON.parse(t); if (j && j.ok === false && /token|토큰|권한/i.test(j.error || '')) throw new Error('direct'); return j; }).catch(function () { return call0(b); });
+    });
+  }
+  function call0(b) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.text(); }).then(function (t) {
       var j; try { j = JSON.parse(t); } catch (x) { throw new Error('서버 응답 오류'); }
       if (j && j.ok === false && /LOGIN_REQUIRED/.test(j.error || '')) { S = null; save(); loginBox('로그인이 만료되었습니다. 다시 로그인해 주세요'); throw new Error('LOGIN'); }
