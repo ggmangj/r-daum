@@ -5192,7 +5192,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         if (LT && LT.length > 1 && si0 && si0.pnu) {
           var pre = si0.pnu.slice(0, 10), p4 = function (v) { return ('0000' + (+v || 0)).slice(-4); };
           var pn = LT.filter(function (l) { return !/\s/.test(l); }).map(function (l) { var mm = /^(산)?(\d+)(?:-(\d+))?$/.exec(l); return mm ? pre + (mm[1] ? '2' : '1') + p4(mm[2]) + p4(mm[3]) : ''; }).filter(Boolean);
-          if (pn.length > 1) { si0.pnus = pn; it.lots = LT; si0.jb = String(it.jbText || si0.jb).replace(/\s*외.*$/, '') + ' 외 ' + (LT.length - 1) + '필지'; if (it.vw) it.vw.poly = null; vwLots(it); }
+          var all = (si0.pnus || []).slice(); pn.forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); });
+          var L2 = (it.lots || [it.jb]).slice(); LT.forEach(function (x) { if (L2.indexOf(x) < 0) L2.push(x); });
+          if (all.length > (si0.pnus || []).length) { var bundle = (it.lots || []).length > 1; si0.pnus = all; it.lots = L2; if (!bundle) si0.jb = String(it.jbText || si0.jb).replace(/\s*외.*$/, '') + ' 외 ' + (L2.length - 1) + '필지'; if (it.vw) it.vw.poly = null; vwLots(it); }
         } }
       else it.bldMsg = d.bErr ? '※ ' + d.bErr + '.' : '';
     };
@@ -5217,6 +5219,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       it.hist = d.hist || [];
       if (!it.memoDone) { it.memoDone = 1; MGR.rtmemo(it.gu + '|' + it.dong + '|' + it.jb).then(function (m) { it.memo = m && m.ok ? (m.memo || {}) : { err: (m && m.error) || '불러오지 못함' }; }).catch(function () { it.memo = { err: '불러오지 못함' }; }).then(function () { var w = DT.it === it && DT.el && DT.el.querySelector('#rtMemo'); if (w) { w.outerHTML = dealMemoHtml(it); dealMemoBind(it); } }); }
       it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: it.jbText || d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
+      if (d.lots && d.lots.length > 1) it.lots = d.lots;   /* 묶음 거래 등 여러 필지 */
       if (legacy) { applyBld(d); applyBus(d); applyLst(d); repaint(); return; }
       if (!P.lat && it.lat) q('bus', { lat: it.lat, lng: it.lng }).then(function (x) { log('bus', x); if (x && x.ok) { got.bus = x; flush(); } }).catch(function () { });   /* 좌표를 base 에서 처음 알게 된 경우 */
       repaint(); flush();
