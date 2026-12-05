@@ -2262,7 +2262,7 @@ body:not(.mapFull) .mapTools:not(.alTools)>.noSearch input{width:100%!important;
    일반 방문자에게는 아무 것도 바뀌지 않습니다. 연락처·중개사메모는 내려오지 않습니다. */
 window.MGR = (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6h_NpdV31gaOiP1zNCLn1fKrRsi12m-wi9d6wU8Sbw6dn9Q/exec', KEY = 'daumMgr';
-  var S = null, hp = null, READY = false, HIDROWS = [], ERR = '', EXTRA = [], JB = {}, BN = {}, PM = {}, RCG = {}, HID = {}, FAV = {}, SHOW = { o: 1, h: 1, g: 1 }, CUST = null, HIST = [], SENT = {}, CUSTS = null;
+  var S = null, hp = null, READY = false, HIDROWS = [], ERR = '', EXTRA = [], JB = {}, BN = {}, PM = {}, RCG = {}, HID = {}, FAV = {}, FAVSQ = 0, SHOW = { o: 1, h: 1, g: 1 }, CUST = null, HIST = [], SENT = {}, CUSTS = null;
   var LBL = { o: '우리 매물', h: '우리 비공개', g: '공클' };
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
   try { var sv = JSON.parse(localStorage.getItem(KEY + '.show') || 'null'); if (sv) SHOW = sv; } catch (e) { }
@@ -2313,7 +2313,8 @@ window.MGR = (function () {
   }
   function toggle(id) {
     var to = !isFav(id); if (to) FAV[id] = Date.now(); else delete FAV[id]; setFavUi(id);
-    call('favset', { k: id, on: to ? 1 : 0 }).then(function (j) { if (j && j.fav) { var n = {}; j.fav.forEach(function (k) { n[k] = 1; }); FAV = n; barCounts(); } }).catch(function () { toast('즐겨찾기 저장에 실패했습니다'); });
+    var sq = ++FAVSQ; call('favset', { k: id, on: to ? 1 : 0 }).then(function (j) { if (j && j.fav && sq === FAVSQ) {   // 여러 개를 빨리 누르면 늦게 온 예전 응답이 방금 담은 ★를 지우던 문제 → 마지막 응답만 반영
+      var n = {}; j.fav.forEach(function (k) { n[k] = 1; }); FAV = n; barCounts(); } }).catch(function () { toast('즐겨찾기 저장에 실패했습니다'); });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-fav]'); if (!b || !on()) return;
