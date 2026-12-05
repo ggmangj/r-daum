@@ -223,6 +223,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .bPick button{border:1.5px solid #D8D0C0;background:#fff;border-radius:10px;padding:7px 12px;text-align:left;cursor:pointer;color:#294652}.bPick button b{display:block;font-size:14px}.bPick button small{display:block;font-size:11.5px;color:#8A939A;margin-top:1px}
 .bPick button.on{border-color:#294652;background:#294652;color:#fff}.bPick button.on small{color:#D6DEE2}
 .slJg .hd .unit{display:inline-block;margin:0 6px 0 2px;padding:2px 8px;border-radius:999px;background:#294652;color:#fff !important;font-size:11.5px;font-weight:800}
+.elH{color:#C0533A;font-weight:700}
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -4318,14 +4319,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         ['규모 · 높이', (reg.ugrnd ? '지하 ' + reg.ugrnd + '층 · ' : '') + (reg.grnd ? '지상 ' + reg.grnd + '층' : '') + (reg.heit ? ' · ' + reg.heit + 'm' : '')],
         ['지역 · 지구', zoneTxt(reg.zone)], ['토지면적', reg.plat ? a(reg.plat) + ' (' + (Math.round(reg.plat / 3.3058 * 10) / 10) + '평)' : NR],
         ['구조', reg.strct], ['건축면적 / 건폐율', withPyPct(reg.arch, reg.bc)],
-        ['승강기', elevTxt(it, cnt([['승용', reg.elR], ['비상용', reg.elE]]) || '없음')], ['연면적 / 용적률', withPyPct(reg.tot, reg.vl)],
+        ['승강기', elevTxt(it, cnt([['승용', reg.elR], ['비상용', reg.elE]]) || '없음') + elevHist(reg)], ['연면적 / 용적률', withPyPct(reg.tot, reg.vl)],
         ['주차장', cnt([['옥내 자주식', reg.pkIA], ['옥내 기계식', reg.pkIM], ['옥외 자주식', reg.pkOA], ['옥외 기계식', reg.pkOM]]) || '기재사항 없음'],
         ['사용승인일 (허가일)', (reg.apr || '-') + (reg.pms ? ' (허가 ' + reg.pms + ')' : '')]
       ] : [
         ['대장 종류', reg.kind], ['주용도', (reg.purp || '') + (reg.etc && reg.etc !== reg.purp ? ' (' + reg.etc + ')' : '')],
         ['층수', (reg.grnd ? '지상 ' + reg.grnd + '층' : '') + (reg.ugrnd ? ' / 지하 ' + reg.ugrnd + '층' : '')], ['용도지역', zoneTxt(reg.zone)],
         ['건축면적 (건폐율)', withPct(reg.arch, reg.bc)], ['연면적 (용적률)', withPct(reg.tot, reg.vl)],
-        ['승강기', cnt([['승용', reg.elR], ['비상용', reg.elE]]) || '없음'],   // 건축물대장 기재 그대로 (실제와 달라도 대장 기준)
+        ['승강기', (cnt([['승용', reg.elR], ['비상용', reg.elE]]) || '없음') + elevHist(reg)],   // 건축물대장 기재 그대로 (실제와 달라도 대장 기준)
         ['주차장', cnt([['옥내 자주식', reg.pkIA], ['옥내 기계식', reg.pkIM], ['옥외 자주식', reg.pkOA], ['옥외 기계식', reg.pkOM]]) || '기재사항 없음'],
         ['부속건축물', reg.atch ? reg.atch + '동' + (reg.atchA ? ' (' + a(reg.atchA) + ' · ' + py(reg.atchA) + ')' : '') : '']
       ].map(function (r) { return it.sale && !nz(r[1]) ? [r[0], '-'] : r; }).filter(function (r) { return nz(r[1]); });
@@ -5132,6 +5133,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function elevTxt(it, regTxt) {
     var f = it.fix; if (!f || f.el == null) return regTxt;
     return (+f.el ? '승용 ' + f.el + '대' : '없음') + ' (현장 확인' + (f.d ? ' ' + f.d.replace(/-/g, '.') : '') + ' · 대장 ' + regTxt + ')';
+  }
+  function elevHist(reg) {   /* 건축 연혁에서 승강기가 늘어난 허가를 찾아 「(2021 증축 때 설치)」 */
+    var h = ((reg && reg.hist) || []).filter(function (x) { return /이때 설치/.test(x[3] || ''); }).pop();
+    return h ? ' <small class="elH">(' + esc(String(h[0]).slice(0, 4)) + ' ' + esc(String(h[1]).replace(/ 허가$/, '')) + ' 때 설치)</small>' : '';
   }
   function histHtml(reg) {   /* 건축 연혁 (건축HUB 건축인허가: 신축·증축·용도변경·대수선·철거멸실) */
     var h = (reg && reg.hist) || []; if (!h.length) return '';
