@@ -5220,6 +5220,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!it.memoDone) { it.memoDone = 1; MGR.rtmemo(it.gu + '|' + it.dong + '|' + it.jb).then(function (m) { it.memo = m && m.ok ? (m.memo || {}) : { err: (m && m.error) || '불러오지 못함' }; }).catch(function () { it.memo = { err: '불러오지 못함' }; }).then(function () { var w = DT.it === it && DT.el && DT.el.querySelector('#rtMemo'); if (w) { w.outerHTML = dealMemoHtml(it); dealMemoBind(it); } }); }
       it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: it.jbText || d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
       if (d.lots && d.lots.length > 1) it.lots = d.lots;   /* 묶음 거래 등 여러 필지 */
+      else if (it.jbText && d.pnu) {   /* 서버가 예전 버전이어도: 「639-2·9·10·11 (4필지)」 글자에서 필지를 풀어 씀 */
+        var bm = /^(산)?(\d+)(?:-(\d+))?/.exec(String(it.jbText).replace(/\s+/g, '')), bl = [];
+        if (bm) String(it.jbText).replace(/\(.*$/, '').split(/[·,，]/).forEach(function (t, i) { t = t.trim(); var mm = /^(산)?(\d+)(?:-(\d+))?$/.exec(t); if (!mm) return;
+          bl.push(i === 0 || mm[3] ? t : bm[2] + '-' + mm[2]); });
+        if (bl.length > 1) { var pre0 = d.pnu.slice(0, 10), q4 = function (v) { return ('0000' + (+v || 0)).slice(-4); };
+          it.lots = bl; it.sinfo.pnus = bl.map(function (l) { var mm = /^(산)?(\d+)(?:-(\d+))?$/.exec(l); return pre0 + (mm[1] ? '2' : '1') + q4(mm[2]) + q4(mm[3]); }); }
+      }
       if (legacy) { applyBld(d); applyBus(d); applyLst(d); repaint(); return; }
       if (!P.lat && it.lat) q('bus', { lat: it.lat, lng: it.lng }).then(function (x) { log('bus', x); if (x && x.ok) { got.bus = x; flush(); } }).catch(function () { });   /* 좌표를 base 에서 처음 알게 된 경우 */
       repaint(); flush();
