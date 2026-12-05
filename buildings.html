@@ -4298,7 +4298,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var floorBoxOld = hasFl ? '<div class="dtFloorBox"><h3>층별 현황</h3><div id="dtFloor" class="dtFloor"></div><p class="dtFloorNote">※ 건축물대장상 용도로, 실제 업종과 다를 수 있습니다.</p></div>' : '';
     // ── 건축물대장 (표제부·층별현황·지역지구) ──
     var reg = it.reg, regHtml = '';
-    var bldMsg = !(it.unv || it.sale) || reg ? '' : !it.bldDone ? '<p class="dtBldMsg" id="dtBldMsg"><span class="spin" aria-hidden="true"></span>건축물대장(층별 현황·건축물정보)을 불러오는 중입니다…</p>'
+    var bldMsg = !(it.unv || it.sale) || reg ? '' : (!it.bldDone || it.bldWait) ? '<p class="dtBldMsg" id="dtBldMsg"><span class="spin" aria-hidden="true"></span>건축물대장(층별 현황·건축물정보)을 불러오는 중입니다…</p>'
       : it.bldMsg ? '<p class="dtBldMsg off" id="dtBldMsg">' + esc(it.bldMsg) + '</p>' : '';
     if (reg) {
       var a = function (v) { return v ? Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '㎡' : ''; };
@@ -5168,23 +5168,48 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (it.bldBusy) return;
     var msg = function (t) { it.bldMsg = t; var w = DT.el && DT.el.querySelector('#dtBldMsg'); if (w && DT.it === it) { w.className = 'dtBldMsg off'; w.textContent = t; } };
     if (!(window.MGR && MGR.on() && MGR.ddet)) { msg('※ 실거래 상세는 직원(매니저 모드) 전용입니다. 다움 매물 리스트에서 홈페이지 매니저 모드로 들어와 주세요.'); return; }
-    it.bldBusy = 1;
-    MGR.ddet({ gu: it.gu, dong: it.dong, jb: it.jb, lat: it.lat || '', lng: it.lng || '', zone: it.zone || '' }).then(function (d) {
-      it.bldBusy = 0;
-      if (!(d && d.ok)) { msg('※ 이 거래의 건축물대장·토지 정보를 불러오지 못했습니다 (' + ((d && d.error) || '서버 응답 없음') + ')'); return; }
-      it.bldDone = 1; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; it.st = d.st || [];
+    it.bldBusy = 1; it.bldWait = 1;
+    /* 네 갈래를 동시에: base(토지·시세·거래 이력) · bld(건축물대장) · bus(버스) · lst(지금 매물) — 먼저 온 것부터 화면에 그림 */
+    var P = { gu: it.gu, dong: it.dong, jb: it.jb, lat: it.lat || '', lng: it.lng || '', zone: it.zone || '' }, t0 = Date.now(), legacy = false, got = {};
+    var q = function (part, ex) { var o = {}; Object.keys(P).forEach(function (k) { o[k] = P[k]; }); if (ex) Object.keys(ex).forEach(function (k) { o[k] = ex[k]; }); o.part = part; return MGR.ddet(o); };
+    var repaint = function () { if (DT.it === it && DT.el && !DT.el.hidden) { var y = window.scrollY; paintDetail(it); window.scrollTo(0, y); } };
+    var log = function (part, d) { try { console.log('[실거래 상세] ' + part + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + '초 (서버 ' + ((d && d.ms) || 0) + 'ms)', d && d.tm || ''); } catch (e) { } };
+    var applyBld = function (d) {
+      it.bldWait = 0;
+      if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
+        it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
+        if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); }
+        if (d.road && it.sinfo && !it.sinfo.road) it.sinfo.road = d.road; }
+      else it.bldMsg = d.bErr ? '※ ' + d.bErr + '.' : '';
+    };
+    var applyBus = function (d) { if (d.bus) it.bus = d.bus; if (d.busErr) it.busErr = d.busErr; };
+    var applyLst = function (d) { it.lst = d.lst || null; it.lstErr = d.lstErr || ''; };
+    var flush = function () {   /* base 가 온 뒤에만 나머지를 붙임 (base 가 화면 틀을 만듦) */
+      if (!it.bldDone || legacy) return;
+      if (got.bld) { applyBld(got.bld); delete got.bld; }
+      if (got.bus) { applyBus(got.bus); delete got.bus; }
+      if (got.lst) { applyLst(got.lst); delete got.lst; }
+      repaint();
+    };
+    var fail = function (e) { it.bldBusy = 0; msg(String(e && e.message) === 'LOGIN' ? '※ 매니저 로그인이 끝났습니다. 다움 매물 리스트에서 다시 들어와 주세요.' : '※ 이 거래 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); };
+    q('base').then(function (d) {
+      log('base', d);
+      if (!(d && d.ok)) { it.bldBusy = 0; msg('※ 이 거래의 건축물대장·토지 정보를 불러오지 못했습니다 (' + ((d && d.error) || '서버 응답 없음') + ')'); return; }
+      legacy = d.part == null;   /* 서버가 아직 예전 버전이면 한 번에 다 들어 있음 */
+      it.bldDone = 1; it.bldBusy = 0; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.st = d.st || [];
       if (d.lat > 30 && d.lng > 120) { it.lat = d.lat; it.lng = d.lng; }
       if (d.L) { it.jiga = +d.L[8] || 0; if (!it.zone) it.zone = d.L[2] || ''; }
       it.fix = d.fix || null; it.fixKey = d.gu + '|' + d.dong + '|' + d.jb;
-      it.hist = d.hist || []; it.lst = d.lst || null; it.lstErr = d.lstErr || '';
+      it.hist = d.hist || [];
       if (!it.memoDone) { it.memoDone = 1; MGR.rtmemo(it.gu + '|' + it.dong + '|' + it.jb).then(function (m) { it.memo = m && m.ok ? (m.memo || {}) : { err: (m && m.error) || '불러오지 못함' }; }).catch(function () { it.memo = { err: '불러오지 못함' }; }).then(function () { var w = DT.it === it && DT.el && DT.el.querySelector('#rtMemo'); if (w) { w.outerHTML = dealMemoHtml(it); dealMemoBind(it); } }); }
       it.sinfo = { ok: true, gu: d.gu, dong: d.dong, jb: it.jbText || d.jb, road: d.road || '', pnu: d.pnu || '', pnus: d.pnus || [], vk: d.vk || '' };
-      if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
-        it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
-        if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); } }
-      else it.bldMsg = d.bErr ? '※ ' + d.bErr + '.' : '';
-      if (DT.it === it && DT.el && !DT.el.hidden) { var y = window.scrollY; paintDetail(it); window.scrollTo(0, y); }
-    }).catch(function (e) { it.bldBusy = 0; msg(String(e && e.message) === 'LOGIN' ? '※ 매니저 로그인이 끝났습니다. 다움 매물 리스트에서 다시 들어와 주세요.' : '※ 이 거래 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); });
+      if (legacy) { applyBld(d); applyBus(d); applyLst(d); repaint(); return; }
+      if (!P.lat && it.lat) q('bus', { lat: it.lat, lng: it.lng }).then(function (x) { log('bus', x); if (x && x.ok) { got.bus = x; flush(); } }).catch(function () { });   /* 좌표를 base 에서 처음 알게 된 경우 */
+      repaint(); flush();
+    }).catch(fail);
+    q('bld').then(function (d) { log('bld', d); if (d && d.ok) { if (d.part == null) return; got.bld = d; flush(); } else { got.bld = { bErr: (d && d.error) || '건축물대장 조회 실패' }; flush(); } }).catch(function () { got.bld = { bErr: '건축물대장 조회 실패' }; flush(); });
+    if (P.lat) q('bus').then(function (d) { log('bus', d); if (d && d.ok && d.part != null) { got.bus = d; flush(); } }).catch(function () { });
+    q('lst').then(function (d) { log('lst', d); if (d && d.ok && d.part != null) { got.lst = d; flush(); } else if (d && !d.ok) { got.lst = { lstErr: d.error || '오류' }; flush(); } }).catch(function () { got.lst = { lstErr: '불러오지 못함' }; flush(); });
   }
   function rtWord(h) { return String(h || '').replace(/이 매물/g, '이 거래'); }
   function dealSide(it) {
