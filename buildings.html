@@ -5844,7 +5844,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var adN = (a.querySelector('.dtAdd') || b.querySelector('.dtAdd')) ? (a.querySelectorAll('.dtAdd .adList li').length + b.querySelectorAll('.dtAdd .adList li').length - 1) : 0;
       [a, b].forEach(function (x) { x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.add('bkAddOff'); }); });   // 같은 건물 추가 임대: 기본은 빼 둠 → 왼쪽 목록에서 매물마다 넣기
       pages.push(['dt', a, it, 1, k], ['dt', b, it, 2, k]);
-      toc.push({ t: [it.dong, it.floor, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 2, it: it, k: k, ad: adN });
+      var jb0 = String((o.jb && o.jb[id]) || it.jb || '').trim(), fl0 = String(it.floor || '').replace(/(지하\s*\d+)\s*층\s*~/g, '$1~');   // 표지 목록: 동 + 번지 · 「지하1층~6층」→「지하1~6층」(2열에서 안 잘리게)
+      toc.push({ t: [it.dong + (jb0 ? ' ' + jb0 : ''), fl0, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 2, it: it, k: k, ad: adN });
     }
     try { document.body.classList.remove('detailMode'); DT.el.hidden = true; DT.el.innerHTML = ''; } catch (e) { }
     bookPaint(o, pages, toc);
@@ -5864,7 +5865,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     main.innerHTML = '<section class="bkPg bkCover" data-p="1"><div class="bkCv"><div class="bkLogo"><div class="bkLg">' + logo + '</div><div class="bkOf"><b>부동산다움공인중개사사무소</b><div>작성일 ' + E('bkD', dt, '날짜') + '</div><div>담당자 ' + E('bkN', cv.name, '이름') + ' · ' + E('bkTel', cv.tel || '02-555-1165', '전화') + '</div></div></div>' +
       '<p class="bkL">받는 곳</p>' + E('bkTo', cv.to, '받는 회사·고객 이름 (눌러서 입력)') +
       '<p class="bkL">제목</p>' + E('bkT', cv.title || '매물 브리핑', '제목') + E('bkS', cv.sub, '한 줄 설명 (조건·건수 등)') +
-      '<ol class="bkToc">' + list.map(function (x, i) { return '<li><span>' + (i + 1) + '. ' + esc(x.t) + '</span><i></i><b>' + x.p + '–' + (x.p + 1) + '쪽</b></li>'; }).join('') + (mapN ? '<li><span>매물 지도</span><i></i><b>' + pg + (mapN > 1 ? '–' + (pg + mapN - 1) : '') + '쪽</b></li>' : '') + '</ol>' +
+      '<ol class="bkToc">' + list.map(function (x, i) { return '<li><span>' + (i + 1) + '. ' + esc(x.t) + '</span><i></i><b>' + x.p + '–' + (x.p + 1) + '쪽</b></li>'; }).join('') + (mapN ? '<li><span>매물 지도 (번호 = 목록 번호)</span><i></i><b>' + pg + (mapN > 1 ? '–' + (pg + mapN - 1) : '') + '쪽</b></li>' : '') + '</ol>' +
       '<div class="bkFoot"><div>부동산다움공인중개사사무소 · 개업공인중개사 안혁준</div><div>중개사무소 등록번호 제11680-2021-00537호 · 사업자등록번호 415-16-62854</div><div>서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 (압구정역 5번출구)</div><div>전화 02-555-1165 · 이메일 airbbb@naver.com · 홈페이지 r-daum.com</div></div></div></section>';
     (function () {   // 표지 한 장에 목록이 다 들어가게 (넘치면 단계별로 줄이고 2열로)
       var cv1 = main.querySelector('.bkCv'), n = list.length + (mapN ? 1 : 0); if (!cv1) return;
