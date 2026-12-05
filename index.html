@@ -4331,7 +4331,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         ['부속건축물', reg.atch ? reg.atch + '동' + (reg.atchA ? ' (' + a(reg.atchA) + ' · ' + py(reg.atchA) + ')' : '') : '']
       ].map(function (r) { return it.sale && !nz(r[1]) ? [r[0], '-'] : r; }).filter(function (r) { return nz(r[1]); });
       regHtml = '<section class="dtSec"><h2>' + (it.sale ? '건물 <small class="dtH2s">건축물대장</small>' : '건축물정보') + '</h2>' +
-        '<dl class="dtI2">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + (rows.length % 2 ? '<div class="pad"><dt></dt><dd></dd></div>' : '') + '</dl>' + (it.sale && !it.shop ? bfixHtml(it) : '') + histHtml(reg) +
+        '<dl class="dtI2">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]).replace(/\u0001(.*)$/, ' <small class="elH">$1</small>') + '</dd></div>'; }).join('') + (rows.length % 2 ? '<div class="pad"><dt></dt><dd></dd></div>' : '') + '</dl>' + (it.sale && !it.shop ? bfixHtml(it) : '') + histHtml(reg) +
         (function () { return ''; /* 예전 층별 현황 글자 목록 (표 + 입체도로 바뀜) */ // 건축물대장 표기 그대로 (층 이름·용도·㎡), 지하 가장 낮은 층 → 옥탑, 같은 층은 오른쪽으로 나열
           var fl = (reg.fl || []).filter(function (f) { return +f[3] > 0; }); if (!fl.length) return '';
           var by = {}, keys = [];
@@ -5135,8 +5135,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     return (+f.el ? '승용 ' + f.el + '대' : '없음') + ' (현장 확인' + (f.d ? ' ' + f.d.replace(/-/g, '.') : '') + ' · 대장 ' + regTxt + ')';
   }
   function elevHist(reg) {   /* 건축 연혁에서 승강기가 늘어난 허가를 찾아 「(2021 증축 때 설치)」 */
-    var h = ((reg && reg.hist) || []).filter(function (x) { return /이때 설치/.test(x[3] || ''); }).pop();
-    return h ? ' <small class="elH">(' + esc(String(h[0]).slice(0, 4)) + ' ' + esc(String(h[1]).replace(/ 허가$/, '')) + ' 때 설치)</small>' : '';
+    var h = ((reg && reg.hist) || []).filter(function (x) { return /이때 설치/.test(x[3] || '') && !/신축/.test(x[1] || ''); }).pop();   /* 신축 건물에 원래 있던 승강기는 빼고, 나중에 생긴 것만 */
+    return h ? '\u0001(' + String(h[0]).slice(0, 4) + '년 ' + String(h[1]).replace(/ 허가$/, '') + ' 때 설치)' : '';   /* \u0001 뒤는 표에서 작은 빨간 글씨로 */
   }
   function histHtml(reg) {   /* 건축 연혁 (건축HUB 건축인허가: 신축·증축·용도변경·대수선·철거멸실) */
     var h = (reg && reg.hist) || []; if (!h.length) return '';
