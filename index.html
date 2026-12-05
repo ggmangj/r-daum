@@ -219,6 +219,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .dtHist li b{font-variant-numeric:tabular-nums;color:#1C333C;min-width:78px}.dtHist .k{font-weight:700;color:#294652}.dtHist li.hot .k{color:#C0533A}.dtHist .a{color:#5B666C}.dtHist em{font-style:normal;color:#8A939A;font-size:12px}
 .slLots{margin:10px 0 2px;overflow-x:auto}.slLots table{width:100%;border-collapse:collapse;font-size:13px}.slLots th{background:#F4F1EA;color:#5B666C;font-weight:700;font-size:12px;padding:7px 8px;text-align:left;border-bottom:1px solid #E3DCCD;white-space:nowrap}.slLots td{padding:7px 8px;border-bottom:1px solid #EFEAE0;white-space:nowrap;color:#2B3A40}.slLots td small{color:#8A939A}
 .slTrR.bus .dir{grid-column:1/-1;font-size:12.5px;color:#2F7F8A;font-weight:700;margin-top:2px}.slTrR.bus .dir span{color:#8A939A;font-weight:500}
+.bPick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 14px}.bPick>span{font-size:12.5px;color:#8A939A;font-weight:700;margin-right:2px}
+.bPick button{border:1.5px solid #D8D0C0;background:#fff;border-radius:10px;padding:7px 12px;text-align:left;cursor:pointer;color:#294652}.bPick button b{display:block;font-size:14px}.bPick button small{display:block;font-size:11.5px;color:#8A939A;margin-top:1px}
+.bPick button.on{border-color:#294652;background:#294652;color:#fff}.bPick button.on small{color:#D6DEE2}
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -4360,7 +4363,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
-      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
+      (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldPick(it, bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml)) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
        it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
@@ -5172,6 +5175,24 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     it.title = it.dong + ' ' + (it.jbText || it.jb) + ' 빌딩 실거래 · ' + it.date.replace(/-/g, '.') + ' · ' + eokT(amt);
     return it;
   }
+  /* 한 거래에 건물이 여러 동(여러 필지): 고른 건물의 대장을 화면에 씀 */
+  function useBld(it, b) {
+    if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
+    it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
+    if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); }
+  }
+  function bldPick(it, html) {
+    var A = it.bAll; if (!A || A.length < 2 || !html) return html;
+    var py = function (m) { return (Math.round(m / 3.3058 * 10) / 10).toLocaleString('ko-KR') + '평'; };
+    var chips = '<div class="bPick" role="tablist" aria-label="건물 고르기"><span>이 거래 건물 ' + A.length + '동</span>' + A.map(function (x, i) { var g = x.b.reg || {};
+      return '<button type="button" role="tab" data-bi="' + i + '" aria-selected="' + (i === (it.bSel || 0)) + '"' + (i === (it.bSel || 0) ? ' class="on"' : '') + '><b>' + esc(x.lot) + '</b><small>' + [String(g.apr || x.b.approval || '').slice(0, 4), (g.ugrnd ? 'B' + g.ugrnd + '/' : '') + (g.grnd ? g.grnd + 'F' : ''), +g.tot || x.b.totArea ? '연면적 ' + py(+g.tot || x.b.totArea) : ''].filter(Boolean).join(' · ') + '</small></button>'; }).join('') + '</div>';
+    return html.replace('<h2>건축물 정보</h2>', '<h2>건축물 정보</h2>' + chips);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.bPick button'); if (!b || !DT.it || !DT.it.bAll) return;
+    var it = DT.it, i = +b.getAttribute('data-bi'); if (i === (it.bSel || 0)) return;
+    it.bSel = i; useBld(it, it.bAll[i].b); var y = window.scrollY; paintDetail(it); window.scrollTo(0, y);
+  });
   function loadDeal(it) {
     if (it.bldBusy) return;
     var msg = function (t) { it.bldMsg = t; var w = DT.el && DT.el.querySelector('#dtBldMsg'); if (w && DT.it === it) { w.className = 'dtBldMsg off'; w.textContent = t; } };
@@ -5184,9 +5205,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var log = function (part, d) { try { console.log('[실거래 상세] ' + part + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + '초 (서버 ' + ((d && d.ms) || 0) + 'ms)', d && d.tm || ''); } catch (e) { } };
     var applyBld = function (d) {
       it.bldWait = 0;
-      if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
-        it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
-        if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); }
+      if (d.b) { var b = d.b; it.bAll = d.bAll && d.bAll.length > 1 ? d.bAll : null; it.bSel = 0; useBld(it, b);
         if (d.road && it.sinfo && !it.sinfo.road) it.sinfo.road = d.road;
         var LT = it.reg && it.reg.lots, si0 = it.sinfo;   /* 대장의 부속지번 → 여러 필지 (지도 빨간 선 · 필지별 토지) */
         if (LT && LT.length > 1 && si0 && si0.pnu) {
