@@ -828,7 +828,7 @@ body.dlFull .kindSw{display:none}
     var now = new Date(), U = QZ.u, R = QZ.r, keys = [], K = function (y, m) { return U === 'm' ? y + '-' + ('0' + m).slice(-2) : y + '.' + (((m - 1) / 3 | 0) + 1); };
     for (var i = R - 1; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1), k = K(d.getFullYear(), d.getMonth() + 1); if (keys.indexOf(k) < 0) keys.push(k); }
     var D = {}; filtered({ allTime: true }).forEach(function (o) { var k = K(+o.date.slice(0, 4), +o.date.slice(5, 7)); var e = D[k] || (D[k] = { n: 0, a: 0 }); e.n++; e.a += o.amt || 0; });
-    var host = $('qzChart'), W = Math.max(520, host.clientWidth || 900), H = 400, T = 40, lTop = T + 14, lBot = T + 120, bTop = lBot + 46, n = keys.length, bw = W / n, late = U === 'm' ? 2 : 1;
+    var host = $('qzChart'), W = Math.max(520, host.clientWidth || 900), H = 380, T = 40, lTop = T + 14, lBot = T + 120, bTop = lBot + 40, n = keys.length, bw = W / n, late = U === 'm' ? 2 : 1;
     var N = function (k) { return D[k] ? D[k].n : 0; }, A = function (k) { return D[k] ? D[k].a : 0; }, jo = function (m) { return m >= 1e8 ? (m / 1e8).toFixed(1) + '조' : eok(m); };
     var mx = Math.max.apply(0, [1].concat(keys.map(N)));
     var svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" role="img" aria-label="' + (U === 'm' ? '월별' : '분기별') + ' 거래 건수와 금리">';
@@ -840,11 +840,6 @@ body.dlFull .kindSw{display:none}
     // 막대
     keys.forEach(function (k, i) { var v = N(k), h = v / mx * (H - bTop), c = PAL[yrs.findIndex(function (Y) { return Y.y === k.slice(0, 4); }) % 2], lt = i >= n - late, gap = bw > 9 ? 2 : 0.6;
       svg += '<rect class="qzB" data-i="' + i + '" x="' + (i * bw + gap) + '" y="' + (H - h) + '" width="' + Math.max(1, bw - gap * 2) + '" height="' + h + '" rx="' + (bw > 9 ? 2 : 1) + '" fill="' + (lt ? c[1] : c[0]) + '"/>';
-      /* 막대 위: 건수 · 금액 (칸이 좁으면 금액은 막대 안에 세로로) */
-      var am = A(k), at = am ? (am >= 1e8 ? (am / 1e8).toFixed(1) + '조' : Math.round(am / 1e4).toLocaleString('ko-KR') + '억') : '', cx = i * bw + bw / 2, fs = bw >= 22 ? 11 : 9.5;
-      if (v) svg += '<text x="' + cx + '" y="' + (H - h - 4) + '" font-size="' + fs + '" font-weight="800" text-anchor="middle" fill="' + (lt ? '#8A939A' : '#1C333C') + '">' + v + '</text>';
-      if (at && bw >= 36) svg += '<text x="' + cx + '" y="' + (H - h - 4 - fs - 2) + '" font-size="' + (fs - 0.5) + '" font-weight="700" text-anchor="middle" fill="#C0533A">' + at + '</text>';
-      else if (at && h > at.length * 7 + 8) svg += '<text transform="translate(' + (cx + 3.5) + ',' + (H - 5) + ') rotate(-90)" font-size="9.5" font-weight="700" fill="#fff" opacity="' + (lt ? 0.9 : 0.95) + '">' + at + '</text>';
       var lab = U === 'q' ? 'Q' + k.slice(5) : (R <= 12 || +k.slice(5) % 3 === 1 ? +k.slice(5) + '월' : '');
       if (lab) svg += '<text x="' + (i * bw + bw / 2) + '" y="' + (H + 15) + '" font-size="11" text-anchor="middle" fill="#6B757D">' + lab + '</text>'; });
     svg += '<line x1="0" x2="' + W + '" y1="' + H + '" y2="' + H + '" stroke="#D8D0C0"/><line x1="0" x2="' + W + '" y1="' + (lBot + 11) + '" y2="' + (lBot + 11) + '" stroke="#E9E2D4" stroke-dasharray="2 3"/>';
@@ -863,14 +858,19 @@ body.dlFull .kindSw{display:none}
     svg += '<path d="' + d + '" fill="none" stroke="#FBF9F5" stroke-width="5"/><path d="' + d + '" fill="none" stroke="#2F7F8A" stroke-width="2.4" stroke-linejoin="round"/>';
     var lbl = function (x, r, an) { svg += '<text x="' + x.toFixed(1) + '" y="' + (ry(r) + (lrIn.length > 1 ? 15 : -6)).toFixed(1) + '" font-size="11.5" font-weight="800" text-anchor="' + an + '" fill="#2F7F8A" stroke="#FBF9F5" stroke-width="3" paint-order="stroke">' + r.toFixed(2) + '%</text>'; };
     var lx = 2; lbl(2, cr, 'start'); stp.forEach(function (t, i) { var last = i === stp.length - 1; if (t.x > 30 && t.x < W - 40 && (t.x - lx > 46 || last)) { lbl(t.x, t.r, 'middle'); lx = t.x; } else if (last) lbl(W - 2, t.r, 'end'); });   /* 글자끼리 겹치지 않게 46px 간격 */
+    svg += '<g id="qzHov" style="pointer-events:none"></g>';
     host.innerHTML = svg + '</svg>';
     $('qzSub').textContent = (F.gu || '강남·서초') + (F.dong ? ' ' + F.dong : '') + ' · ' + (U === 'm' ? '월별' : '분기별') + ' · 최근 ' + (R / 12) + '년';
     $('qzLgD').style.display = lrIn.length > 1 ? '' : 'none';
     var tip = $('qzTip'), lrAt = function (k) { var ym = U === 'm' ? k : k.slice(0, 4) + '-' + ('0' + (+k.slice(5) * 3)).slice(-2), v = null; LR.forEach(function (x) { if (x[0] <= ym) v = x[1]; }); return v; };
     host.querySelectorAll('.qzB').forEach(function (r) { r.addEventListener('mouseenter', function () { var k = keys[+r.getAttribute('data-i')], end = U === 'm' ? k + '-28' : k.slice(0, 4) + '-' + ('0' + (+k.slice(5) * 3)).slice(-2) + '-28', lr = lrAt(k);
       host.querySelectorAll('.qzB').forEach(function (z) { z.style.opacity = z === r ? 1 : 0.55; });
+      /* 막대 바로 위에 가로로: 「27건 · 5,474억」 */
+      var ii = +r.getAttribute('data-i'), am = A(k), txt = N(k) + '건' + (am ? ' · ' + (am >= 1e8 ? (am / 1e8).toFixed(1) + '조' : Math.round(am / 1e4).toLocaleString('ko-KR') + '억') : ''), tw = txt.length * 7.6 + 16;
+      var bx = Math.min(W - tw / 2 - 2, Math.max(tw / 2 + 2, ii * bw + bw / 2)), by = Math.max(lBot + 16, +r.getAttribute('y') - 30);
+      $('qzHov').innerHTML = '<rect x="' + (bx - tw / 2) + '" y="' + by + '" width="' + tw + '" height="22" rx="11" fill="#1C333C"/><text x="' + bx + '" y="' + (by + 15) + '" font-size="12.5" font-weight="800" text-anchor="middle" fill="#fff">' + txt + '</text>';
       tip.textContent = (U === 'm' ? k.slice(0, 4) + '년 ' + (+k.slice(5)) + '월' : k.slice(0, 4) + '년 ' + k.slice(5) + '분기') + ' · ' + N(k) + '건 · ' + (A(k) ? jo(A(k)) : '-') + ' · 기준금리 ' + rateAt0(end).toFixed(2) + '%' + (lr ? ' · 대출금리 ' + lr.toFixed(2) + '%' : ''); }); });
-    host.onmouseleave = function () { host.querySelectorAll('.qzB').forEach(function (z) { z.style.opacity = 1; }); tip.innerHTML = '&nbsp;'; };
+    host.onmouseleave = function () { host.querySelectorAll('.qzB').forEach(function (z) { z.style.opacity = 1; }); tip.innerHTML = '&nbsp;'; var hv = $('qzHov'); if (hv) hv.innerHTML = ''; };
   }
   $('qZoom').addEventListener('click', qzOpen); $('qzX').addEventListener('click', qzClose);
   $('qzBg').addEventListener('click', function (e) { if (e.target === $('qzBg')) qzClose(); });
