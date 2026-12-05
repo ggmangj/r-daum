@@ -217,6 +217,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .dtHist ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #E3DCCD}.dtHist li{position:relative;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:4px 0;font-size:13px;color:#3D4A50}
 .dtHist li::before{content:'';position:absolute;left:-19px;top:10px;width:8px;height:8px;border-radius:50%;background:#B9AE98}.dtHist li.hot::before{background:#C0533A}
 .dtHist li b{font-variant-numeric:tabular-nums;color:#1C333C;min-width:78px}.dtHist .k{font-weight:700;color:#294652}.dtHist li.hot .k{color:#C0533A}.dtHist .a{color:#5B666C}.dtHist em{font-style:normal;color:#8A939A;font-size:12px}
+.slLots{margin:10px 0 2px;overflow-x:auto}.slLots table{width:100%;border-collapse:collapse;font-size:13px}.slLots th{background:#F4F1EA;color:#5B666C;font-weight:700;font-size:12px;padding:7px 8px;text-align:left;border-bottom:1px solid #E3DCCD;white-space:nowrap}.slLots td{padding:7px 8px;border-bottom:1px solid #EFEAE0;white-space:nowrap;color:#2B3A40}.slLots td small{color:#8A939A}
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -5185,7 +5186,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (d.b) { var b = d.b; if (b.floors) it.totalFloor = b.floors; if (b.approval) it.approval = b.approval;
         it.usage = b.usage || it.usage; it.structure = b.structure || ''; it.totArea = b.totArea || 0; it.parkTotal = b.park ? b.park + '대' : ''; it.bldElev = b.elev || 0; it.bldSrc = 1; it.reg = b.reg || null;
         if (it.reg && it.reg.grnd) { it.ff = it.reg.grnd; it.bf = it.reg.ugrnd || 0; it.floor = saleScale(it); }
-        if (d.road && it.sinfo && !it.sinfo.road) it.sinfo.road = d.road; }
+        if (d.road && it.sinfo && !it.sinfo.road) it.sinfo.road = d.road;
+        var LT = it.reg && it.reg.lots, si0 = it.sinfo;   /* 대장의 부속지번 → 여러 필지 (지도 빨간 선 · 필지별 토지) */
+        if (LT && LT.length > 1 && si0 && si0.pnu) {
+          var pre = si0.pnu.slice(0, 10), p4 = function (v) { return ('0000' + (+v || 0)).slice(-4); };
+          var pn = LT.filter(function (l) { return !/\s/.test(l); }).map(function (l) { var mm = /^(산)?(\d+)(?:-(\d+))?$/.exec(l); return mm ? pre + (mm[1] ? '2' : '1') + p4(mm[2]) + p4(mm[3]) : ''; }).filter(Boolean);
+          if (pn.length > 1) { si0.pnus = pn; it.lots = LT; si0.jb = String(it.jbText || si0.jb).replace(/\s*외.*$/, '') + ' 외 ' + (LT.length - 1) + '필지'; if (it.vw) it.vw.poly = null; vwLots(it); }
+        } }
       else it.bldMsg = d.bErr ? '※ ' + d.bErr + '.' : '';
     };
     var applyBus = function (d) { if (d.bus) it.bus = d.bus; if (d.busErr) it.busErr = d.busErr; };
@@ -6286,6 +6293,22 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<div class="slVwPl"><div class="hd"><b>토지이용계획</b><span>지역·지구 등 지정 여부</span></div>' + plan + '</div></div>' + jg +
       '<p class="dtNote">※ 브이월드(국토교통부 공간정보) 토지이용계획·연속지적도·개별공시지가 기준. 정확한 규제는 계약 전 토지이용계획확인서로 다시 확인해 드립니다.</p></div>';
   }
+  /* 여러 필지 건물: 필지마다 토지특성(지목·면적·용도지역·이용상황·공시지가)을 브이월드에서 받아 「필지별」 표로 */
+  function vwLots(it) {
+    var si = it.sinfo, PN = si && si.pnus || []; if (!si || !si.vk || PN.length < 2 || !(window.MGR && MGR.on())) return;
+    var sig = PN.join(','); if (it.lotsSig === sig) return; it.lotsSig = sig; it.lotsInfo = null;
+    var K = encodeURIComponent(si.vk), D = encodeURIComponent(location.hostname || 'r-daum.com'), cy = new Date().getFullYear();
+    var jbOf = function (pn) { var b = +pn.slice(11, 15), j = +pn.slice(15, 19); return (pn.charAt(10) === '2' ? '산' : '') + b + (j ? '-' + j : ''); };
+    Promise.all(PN.slice(0, 20).map(function (pn) {
+      return (function tryY(y) {
+        return vwJsonp('https://api.vworld.kr/ned/data/getLandCharacteristics?format=json&numOfRows=10&pageNo=1&pnu=' + pn + '&stdrYear=' + y + '&key=' + K + '&domain=' + D).then(function (j) { return vwArr(j, 'landCharacteristicss', 'landCharacteristics'); }).catch(function () { return []; }).then(function (a) {
+          var f = a.filter(function (x) { return +x.pblntfPclnd > 0; }).sort(function (p, q) { return String(q.stdrMt || '').localeCompare(String(p.stdrMt || '')); })[0] || a[0];
+          if (!f) return y > cy - 2 ? tryY(y - 1) : { jb: jbOf(pn) };
+          return { jb: jbOf(pn), jm: f.lndcgrCodeNm || '', area: +f.lndpclAr || 0, z1: f.prposArea1Nm || '', use: f.ladUseSittnNm || '', price: +f.pblntfPclnd || 0, y: f.stdrYear || y };
+        });
+      })(cy);
+    })).then(function (rows) { if (it.lotsSig !== sig) return; it.lotsInfo = rows; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); } });
+  }
   function vwInit(it) {
     var si = it.sinfo; if (!si || !si.vk || !si.pnu || !(window.MGR && MGR.on())) return;
     var K = encodeURIComponent(si.vk), D = encodeURIComponent(location.hostname || 'r-daum.com'), P = si.pnu;
@@ -6323,6 +6346,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       })(cy);
       Promise.all([plan, jgp, lcp]).then(function () { it.vw.busy = 0; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); } });
     }
+    vwLots(it);
     vwMap(it);
   }
   function vwMap(it) {
@@ -6423,7 +6447,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function saleInfoGet(it) {
     if (it.rt) return;
     if (!(window.MGR && MGR.on() && MGR.sinfo) || !it.sale || it.shop || it.sinfo || it.sinfoBusy) return; it.sinfoBusy = 1;
-    MGR.sinfo(it.id).then(function (d) { it.sinfo = d && d.ok ? d : { err: (d && d.error) || '불러오지 못함' }; if (d && d.ok) { it.fixKey = d.fk || ''; it.fix = d.fix || null; } }).catch(function (e) { it.sinfo = { err: String(e && e.message || e) }; }).then(function () {
+    MGR.sinfo(it.id).then(function (d) { it.sinfo = d && d.ok ? d : { err: (d && d.error) || '불러오지 못함' }; if (d && d.lots && d.lots.length > 1) it.lots = d.lots; if (d && d.ok) { it.fixKey = d.fk || ''; it.fix = d.fix || null; } }).catch(function (e) { it.sinfo = { err: String(e && e.message || e) }; }).then(function () {
       it.sinfoBusy = 0; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); }
     });
   }
@@ -6491,11 +6515,16 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (!L) return part === 'rx' ? '' : it.bldDone ? '<section class="dtSec"><h2>토지</h2><p class="dtNote">※ 이 필지의 토지특성 자료를 준비 중입니다. 상담 시 토지이용계획확인서와 함께 안내해 드립니다.</p></section>' : '';
     var area = +L[1], j = +L[8], jp = j * PYC / 10000, z1 = L[2] || it.zone || '';
     var road = { '광대한면': '폭 25m 이상 도로에 한 면', '광대소각': '폭 25m 이상 도로 + 다른 도로', '광대세각': '폭 25m 이상 도로 + 좁은 도로', '중로한면': '폭 12~25m 도로에 한 면', '중로각지': '폭 12~25m 도로 모퉁이', '소로한면': '폭 8~12m 도로에 한 면', '소로각지': '폭 8~12m 도로 모퉁이', '세로한면(가)': '자동차 통행 가능한 폭 8m 미만 도로', '세로각지(가)': '폭 8m 미만 도로 모퉁이(차량 통행 가능)', '세로한면(불)': '자동차 통행이 어려운 좁은 도로', '맹지': '도로에 접하지 않음' }[L[7]] || '';
-    var rx = '', h = '<section class="dtSec"><h2>토지 <small class="dtH2s">토지대장 · 공시지가</small></h2><div class="slLand">' +
-      '<div><small>대지면적</small><b>' + (Math.round(area / PYC * 10) / 10).toLocaleString('ko-KR') + '평</b><em>' + area.toLocaleString('ko-KR') + '㎡</em></div>' +
+    var LI = (it.lotsInfo && it.lotsInfo.length > 1) ? it.lotsInfo : null, sumA = LI ? LI.reduce(function (t, x) { return t + (+x.area || 0); }, 0) : 0;
+    if (LI && sumA > 0) area = Math.round(sumA * 10) / 10;
+    var rx = '', h = '<section class="dtSec"><h2>토지 <small class="dtH2s">토지대장 · 공시지가' + (LI ? ' · ' + LI.length + '필지' : '') + '</small></h2><div class="slLand">' +
+      '<div><small>대지면적' + (LI ? ' (' + LI.length + '필지 합계)' : '') + '</small><b>' + (Math.round(area / PYC * 10) / 10).toLocaleString('ko-KR') + '평</b><em>' + area.toLocaleString('ko-KR') + '㎡</em></div>' +
       '<div><small>지목 · 이용상황</small><b>' + esc(L[0] || '-') + '</b><em>' + esc(L[4] || '-') + '</em></div>' +
       '<div><small>도로 · 지형</small><b>' + esc(L[7] || '-') + '</b><em>' + esc(road ? road + ' (공시지가 조사 기준)' : [L[5], L[6]].filter(Boolean).join(' · ')) + '</em></div>' +
-      (j ? '<div><small>개별공시지가 (' + esc(L[9] || '') + ')</small><b>평당 ' + Math.round(jp).toLocaleString('ko-KR') + '만원</b><em>' + Math.round(j / 10000).toLocaleString('ko-KR') + '만원/㎡ · 합계 ' + eok2(j * area / 10000) + '</em></div>' : '<div><small>개별공시지가</small><b>-</b><em>상담 시 안내</em></div>') + '</div>';
+      (j ? '<div><small>개별공시지가 (' + esc(L[9] || '') + ')</small><b>평당 ' + Math.round(jp).toLocaleString('ko-KR') + '만원</b><em>' + Math.round(j / 10000).toLocaleString('ko-KR') + '만원/㎡ · 합계 ' + eok2(LI ? LI.reduce(function (t, x) { return t + (+x.price || 0) * (+x.area || 0); }, 0) / 10000 : j * area / 10000) + '</em></div>' : '<div><small>개별공시지가</small><b>-</b><em>상담 시 안내</em></div>') + '</div>' +
+      (LI ? '<div class="slLots"><table><thead><tr><th>지번</th><th>지목</th><th>면적</th><th>용도지역</th><th>이용상황</th><th>공시지가(㎡)</th><th>공시지가 합계</th></tr></thead><tbody>' + LI.map(function (x) {
+        return '<tr><td>' + esc(x.jb) + '</td><td>' + esc(x.jm || '-') + '</td><td>' + (x.area ? x.area.toLocaleString('ko-KR') + '㎡ · ' + (Math.round(x.area / PYC * 10) / 10).toLocaleString('ko-KR') + '평' : '-') + '</td><td>' + esc(String(x.z1 || '-').replace(/지역$/, '')) + '</td><td>' + esc(x.use || '-') + '</td><td>' + (x.price ? Math.round(x.price / 10000).toLocaleString('ko-KR') + '만원' + (x.y ? ' <small>(' + x.y + ')</small>' : '') : '-') + '</td><td>' + (x.price && x.area ? eok2(x.price * x.area / 10000) : '-') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : (it.lots && it.lots.length > 1 && !it.lotsInfo ? '<p class="dtNote">※ ' + it.lots.length + '필지 건물입니다 (' + esc(it.lots.join(', ')) + '). 필지별 토지 정보를 불러오는 중…</p>' : ''));
     var lim = ZLIM[z1], tmp = FAR_TMP[z1], vl = +r.vl || 0, plat = +r.plat || area, inPlan = /지구단위계획/.test(r.zone || '');
     if (lim && !basic) {
       var top = Math.max(tmp || lim[1], vl, lim[1]) * 1.08, pc = function (v) { return Math.min(100, v / top * 100).toFixed(1) + '%'; };
