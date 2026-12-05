@@ -214,6 +214,10 @@ body:not(.saleMode) #rgBld,.saleMode #mapKind,.saleMode label[for=mapKind]{displ
 /* 사진 저장 막기: 길게 눌러 저장(휴대폰) · 끌어서 저장 · 마우스 오른쪽 「이미지 저장」 (글자 복사는 그대로 됨) */
 img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .dtMainImg,.dtThumbs,.fmain,.dlFrame,.card .ph,.fth{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dtHist{margin:14px 0 4px}.dtHist h3{font-size:14px;margin:0 0 8px;color:#1C333C}.dtHist h3 small{font-size:11px;color:#8A939A;font-weight:500;margin-left:4px}
+.dtHist ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #E3DCCD}.dtHist li{position:relative;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:4px 0;font-size:13px;color:#3D4A50}
+.dtHist li::before{content:'';position:absolute;left:-19px;top:10px;width:8px;height:8px;border-radius:50%;background:#B9AE98}.dtHist li.hot::before{background:#C0533A}
+.dtHist li b{font-variant-numeric:tabular-nums;color:#1C333C;min-width:78px}.dtHist .k{font-weight:700;color:#294652}.dtHist li.hot .k{color:#C0533A}.dtHist .a{color:#5B666C}.dtHist em{font-style:normal;color:#8A939A;font-size:12px}
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -4321,7 +4325,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         ['부속건축물', reg.atch ? reg.atch + '동' + (reg.atchA ? ' (' + a(reg.atchA) + ' · ' + py(reg.atchA) + ')' : '') : '']
       ].map(function (r) { return it.sale && !nz(r[1]) ? [r[0], '-'] : r; }).filter(function (r) { return nz(r[1]); });
       regHtml = '<section class="dtSec"><h2>' + (it.sale ? '건물 <small class="dtH2s">건축물대장</small>' : '건축물정보') + '</h2>' +
-        '<dl class="dtI2">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + (rows.length % 2 ? '<div class="pad"><dt></dt><dd></dd></div>' : '') + '</dl>' + (it.sale && !it.shop ? bfixHtml(it) : '') +
+        '<dl class="dtI2">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + (rows.length % 2 ? '<div class="pad"><dt></dt><dd></dd></div>' : '') + '</dl>' + (it.sale && !it.shop ? bfixHtml(it) : '') + histHtml(reg) +
         (function () { return ''; /* 예전 층별 현황 글자 목록 (표 + 입체도로 바뀜) */ // 건축물대장 표기 그대로 (층 이름·용도·㎡), 지하 가장 낮은 층 → 옥탑, 같은 층은 오른쪽으로 나열
           var fl = (reg.fl || []).filter(function (f) { return +f[3] > 0; }); if (!fl.length) return '';
           var by = {}, keys = [];
@@ -5116,6 +5120,16 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function elevTxt(it, regTxt) {
     var f = it.fix; if (!f || f.el == null) return regTxt;
     return (+f.el ? '승용 ' + f.el + '대' : '없음') + ' (현장 확인' + (f.d ? ' ' + f.d.replace(/-/g, '.') : '') + ' · 대장 ' + regTxt + ')';
+  }
+  function histHtml(reg) {   /* 건축 연혁 (건축HUB 건축인허가: 신축·증축·용도변경·대수선·철거멸실) */
+    var h = (reg && reg.hist) || []; if (!h.length) return '';
+    var py = function (v) { return (Math.round(v / 3.3058 * 10) / 10).toLocaleString('ko-KR') + '평'; };
+    return '<div class="dtHist"><h3>건축 연혁 <small>건축인허가 기준</small></h3><ol>' + h.map(function (x) {
+      var hot = /증축|대수선|용도변경|개축|재축|멸실|철거/.test(x[1]);
+      return '<li' + (hot ? ' class="hot"' : '') + '><b>' + esc(x[0] || '-') + '</b><span class="k">' + esc(x[1]) + '</span>' +
+        (x[2] > 0 ? '<span class="a">연면적 ' + Number(x[2]).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '㎡ · ' + py(x[2]) + '</span>' : '') +
+        (x[3] ? '<em>' + esc(x[3]) + '</em>' : '') + '</li>';
+    }).join('') + '</ol></div>';
   }
   function bfixHtml(it) {
     if (!(window.MGR && MGR.on() && MGR.bfixSet && it.fixKey)) return '';
