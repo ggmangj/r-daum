@@ -1799,6 +1799,7 @@ body.bookMode{overflow:hidden}
 #bookView .bkBar .bkPdf[disabled]{opacity:.5;cursor:default}
 #bookView .bkMsg{font-size:12.5px;color:#AEB7C0;flex:1;min-width:240px}
 #bookView .bkSide{background:#2C3237;overflow:auto;padding:10px 8px}
+#bookView .bkPreH{color:#8D979F;font-size:12px;margin:4px 9px 8px}#bookView .bkPre{display:flex;gap:8px;align-items:baseline;padding:6px 9px;border-radius:7px;font-size:13px;color:#6F7A82;line-height:1.35}#bookView .bkPre i{font-style:normal;min-width:20px;font-size:12px}#bookView .bkPre span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bookView .bkPre em{font-style:normal;font-size:11.5px}#bookView .bkPre.on{background:#3A4249;color:#fff}#bookView .bkPre.on em{color:#E2B36B}#bookView .bkPre.ok{color:#C9D1D7}#bookView .bkPre.ok em{color:#7FC49A}#bookView .bkPre.no em{color:#E08A7A}
 #bookView .bkSide button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;color:#C9D1D7;padding:8px 9px;border-radius:7px;font-size:13px;cursor:pointer;line-height:1.35}
 #bookView .bkSide button i{font-style:normal;color:#8D979F;min-width:38px;font-size:12px}
 #bookView .bkSide button.on,#bookView .bkSide button:hover{background:#41505A;color:#fff}
@@ -5822,18 +5823,27 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     await bkWait(function () { return ITEMS.length && ids.every(function (id) { return byId(id); }); }, 30000);
     await bkWait(function () { return window.naver && naver.maps && naver.maps.Map && M && M.kind === 'naver'; }, 15000);   // 네이버 지도가 준비된 뒤에 (안 그러면 빈 바탕 지도로 그려짐)
     var pages = [], toc = [], n = 0;
+    // 왼쪽에 만들 목록을 먼저 보여 주고 하나씩 ✓ 표시 (지도 번호 순서)
+    var side0 = $('bkSide'), pre = function (k, st) { var r = side0 && side0.querySelector('[data-pk="' + k + '"]'); if (!r) return; r.className = 'bkPre ' + st; r.querySelector('em').textContent = st === 'on' ? '만드는 중' : st === 'ok' ? '✓' : st === 'no' ? '없음' : ''; };
+    if (side0) side0.innerHTML = '<p class="bkPreH">만드는 순서</p>' + ids.map(function (id, k) { var it = byId(id), jb = String((o.jb && o.jb[id]) || (it && it.jb) || ''); return '<div class="bkPre" data-pk="' + k + '"><i>' + (k + 1) + '</i><span>' + esc(it ? it.dong + (jb ? ' ' + jb : '') : 'No.' + id) + '</span><em></em></div>'; }).join('');
+    // 빨리 만들기: 건축물대장·지도 그림·첫 사진을 한꺼번에 미리 받아 둠 (예전엔 매물마다 열 때 하나씩 받아서 오래 걸림)
+    (function () {
+      var q = ids.map(byId).filter(Boolean), run = function () { var it = q.shift(); if (!it) return; if ((it.unv || it.sale) && !it.bldDone && !it.bldBusy) loadGsBld(it); bkWait(function () { return !it.bldBusy; }, 15000).then(run); };
+      for (var c = 0; c < 4; c++) run();
+      ids.map(byId).filter(Boolean).forEach(function (it) { try { if (isFinite(it.lat) && it.lat) (new Image()).src = staticMapUrl(it); (it.photos || []).slice(0, 4).forEach(function (ph) { (new Image()).src = photoUrl(ph, 900); }); } catch (e) { } });
+    })();
     for (var k = 0; k < ids.length; k++) {
-      var id = ids[k], it = byId(id); $('bkWt').textContent = '매물 상세 만드는 중… ' + (k + 1) + ' / ' + ids.length;
-      if (!it) { pages.push(['miss', id]); toc.push({ t: 'No.' + id + ' (찾지 못함)', n: 1 }); continue; }
+      var id = ids[k], it = byId(id); $('bkWt').textContent = '매물 상세 만드는 중… ' + (k + 1) + ' / ' + ids.length; pre(k, 'on');
+      if (!it) { pages.push(['miss', id]); toc.push({ t: 'No.' + id + ' (찾지 못함)', n: 1 }); pre(k, 'no'); continue; }
       openDetail(id);
-      await bkSleep(400);
+      await bkSleep(200);
       await bkWait(function () { return !it.bldBusy && [].every.call(DT.el.querySelectorAll('.dtGal img'), function (im) { return im.complete; }); }, 12000);
       await bkWait(function () { var h = $('dtMap'); return !h || h.querySelector('.walkTag') || h.querySelector('img'); }, 6000);
-      await bkSleep(1500);
+      await bkSleep(700);
       await bkWait(function () { var h = $('dtMap'); return !h || [].every.call(h.querySelectorAll('img'), function (im) { return im.complete; }); }, 8000);   // 지도 조각 그림이 다 받아질 때까지 (덜 받으면 지도 한쪽이 빔)
-      await bkSleep(600);
+      await bkSleep(300);
       await new Promise(function (r) { loadMapPrint(r); });
-      await bkSleep(200);
+      await bkSleep(100);
       var w = DT.el.querySelector('.dtWrap'); if (!w) { pages.push(['miss', id]); continue; }
       var a = w.cloneNode(true), b = w.cloneNode(true);
       try { pg1Unwrap(); unkeepHeads(); } catch (e) { }
@@ -5843,7 +5853,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         x.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; im.removeAttribute('loading'); if (im.currentSrc && im.currentSrc !== im.src) im.src = im.currentSrc; }); });   // 책자 아래쪽 사진도 바로 받게 (늦게 받기면 인쇄에 안 나옴)
       var adN = (a.querySelector('.dtAdd') || b.querySelector('.dtAdd')) ? (a.querySelectorAll('.dtAdd .adList li').length + b.querySelectorAll('.dtAdd .adList li').length - 1) : 0;
       [a, b].forEach(function (x) { x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.add('bkAddOff'); }); });   // 같은 건물 추가 임대: 기본은 빼 둠 → 왼쪽 목록에서 매물마다 넣기
-      pages.push(['dt', a, it, 1, k], ['dt', b, it, 2, k]);
+      pages.push(['dt', a, it, 1, k], ['dt', b, it, 2, k]); pre(k, 'ok');
       var jb0 = String((o.jb && o.jb[id]) || it.jb || '').trim(), fl0 = String(it.floor || '').replace(/(지하\s*\d+)\s*층\s*~/g, '$1~');   // 표지 목록: 동 + 번지 · 「지하1층~6층」→「지하1~6층」(2열에서 안 잘리게)
       toc.push({ t: [it.dong + (jb0 ? ' ' + jb0 : ''), fl0, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 2, it: it, k: k, ad: adN });
     }
