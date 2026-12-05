@@ -842,6 +842,11 @@ body.dlFull .kindSw{display:none}
       svg += '<rect class="qzB" data-i="' + i + '" x="' + (i * bw + gap) + '" y="' + (H - h) + '" width="' + Math.max(1, bw - gap * 2) + '" height="' + h + '" rx="' + (bw > 9 ? 2 : 1) + '" fill="' + (lt ? c[1] : c[0]) + '"/>';
       var lab = U === 'q' ? 'Q' + k.slice(5) : (R <= 12 || +k.slice(5) % 3 === 1 ? +k.slice(5) + '월' : '');
       if (lab) svg += '<text x="' + (i * bw + bw / 2) + '" y="' + (H + 15) + '" font-size="11" text-anchor="middle" fill="#6B757D">' + lab + '</text>'; });
+    /* 해마다 가장 많은 막대에는 건수·금액을 늘 적어 둠 */
+    yrs.forEach(function (Y) { var bi = -1, bv = 0; for (var j2 = Y.a; j2 <= Y.b; j2++) if (N(keys[j2]) > bv) { bv = N(keys[j2]); bi = j2; } if (bi < 0) return;
+      var am2 = A(keys[bi]), t2 = bv + '건' + (am2 ? ' · ' + (am2 >= 1e8 ? (am2 / 1e8).toFixed(1) + '조' : Math.round(am2 / 1e4).toLocaleString('ko-KR') + '억') : ''), tw2 = t2.length * 6.9 + 12, hh = bv / mx * (H - bTop);
+      var x2 = Math.min(W - tw2 / 2 - 2, Math.max(tw2 / 2 + 2, bi * bw + bw / 2)), y2 = H - hh - 8;
+      svg += '<text class="qzMax" x="' + x2 + '" y="' + y2 + '" font-size="11.5" font-weight="800" text-anchor="middle" fill="#1C333C" stroke="#FBF9F5" stroke-width="3" paint-order="stroke">' + t2 + '</text>'; });
     svg += '<line x1="0" x2="' + W + '" y1="' + H + '" y2="' + H + '" stroke="#D8D0C0"/><line x1="0" x2="' + W + '" y1="' + (lBot + 11) + '" y2="' + (lBot + 11) + '" stroke="#E9E2D4" stroke-dasharray="2 3"/>';
     // 금리 띠
     var kx = function (ds) { var y = +ds.slice(0, 4), m = +ds.slice(5, 7), dd = +(ds.slice(8, 10) || 15), k = K(y, m), i = keys.indexOf(k); if (i < 0) return null;
@@ -868,9 +873,10 @@ body.dlFull .kindSw{display:none}
       /* 막대 바로 위에 가로로: 「27건 · 5,474억」 */
       var ii = +r.getAttribute('data-i'), am = A(k), txt = N(k) + '건' + (am ? ' · ' + (am >= 1e8 ? (am / 1e8).toFixed(1) + '조' : Math.round(am / 1e4).toLocaleString('ko-KR') + '억') : ''), tw = txt.length * 7.6 + 16;
       var bx = Math.min(W - tw / 2 - 2, Math.max(tw / 2 + 2, ii * bw + bw / 2)), by = Math.max(lBot + 16, +r.getAttribute('y') - 30);
+      host.querySelectorAll('.qzMax').forEach(function (t) { t.style.opacity = 0.25; });
       $('qzHov').innerHTML = '<rect x="' + (bx - tw / 2) + '" y="' + by + '" width="' + tw + '" height="22" rx="11" fill="#1C333C"/><text x="' + bx + '" y="' + (by + 15) + '" font-size="12.5" font-weight="800" text-anchor="middle" fill="#fff">' + txt + '</text>';
       tip.textContent = (U === 'm' ? k.slice(0, 4) + '년 ' + (+k.slice(5)) + '월' : k.slice(0, 4) + '년 ' + k.slice(5) + '분기') + ' · ' + N(k) + '건 · ' + (A(k) ? jo(A(k)) : '-') + ' · 기준금리 ' + rateAt0(end).toFixed(2) + '%' + (lr ? ' · 대출금리 ' + lr.toFixed(2) + '%' : ''); }); });
-    host.onmouseleave = function () { host.querySelectorAll('.qzB').forEach(function (z) { z.style.opacity = 1; }); tip.innerHTML = '&nbsp;'; var hv = $('qzHov'); if (hv) hv.innerHTML = ''; };
+    host.onmouseleave = function () { host.querySelectorAll('.qzB').forEach(function (z) { z.style.opacity = 1; }); tip.innerHTML = '&nbsp;'; var hv = $('qzHov'); if (hv) hv.innerHTML = ''; host.querySelectorAll('.qzMax').forEach(function (t) { t.style.opacity = 1; }); };
   }
   $('qZoom').addEventListener('click', qzOpen); $('qzX').addEventListener('click', qzClose);
   $('qzBg').addEventListener('click', function (e) { if (e.target === $('qzBg')) qzClose(); });
