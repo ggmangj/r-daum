@@ -4394,7 +4394,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<section class="dtSec"><div class="dtH2r"><h2>매물 정보</h2><span class="dtNo"><small>매물번호</small><b>' + esc(it.id) + '</b><button type="button" class="dtNoCp" onclick="var b=this;try{navigator.clipboard.writeText(\'' + esc(it.id) + '\').then(function(){b.textContent=\'복사됨\';setTimeout(function(){b.textContent=\'복사\'},1500)})}catch(e){}">복사</button></span></div>' + (it.sale ? '' : bldMsg) + '<div class="dtInfoGrid solo">' + info + '</div>' +
       '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 정확한 위치는 상담 시 안내해 드립니다.</p></section>' +
       bldGroup(it.reg ? (isDanji(it) ? '<section class="dtSec dtFlv"><h2>층별 현황</h2><p class="dtNote">※ 단지 상가는 호실별로 나뉜 집합건물이라 층별 현황 대신 상담 시 해당 호실의 건축물대장으로 안내해 드립니다.</p></section>' : flvHtml(it)) : '', regHtml, addHtml(it)) +
-      '<section class="dtSec"><h2>위치 정보</h2><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '<p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.</p></section>') +
+      '<section class="dtSec"><h2>위치 정보</h2><div class="slLoc rtLoc"><div class="slLocM"><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '</div>' + rentTrHtml(it) + '</div><p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.<span class="rtTrN"><br>※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.</span></p></section>') +
       (it.rt ? '' : '<section class="dtSec"><h2>중개사무소 정보</h2>' + office + '</section>') +
       '</div>' + side + '</div>' +
       '</div>';
@@ -4701,6 +4701,28 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     im.setAttribute('src', im.getAttribute('data-src'));   // 홈페이지 지도가 아직 안 떴을 때만: 핀만 있는 지도 그림
   }
   window.addEventListener('beforeprint', function () { if (document.body.classList.contains('detailMode')) loadMapPrint(); });
+  /* 임대 매물 위치: 오른쪽에 지하철·버스 (매매·실거래와 같은 모양) — PDF 한 장 높이는 예전 지도 높이 그대로(가로:세로 3.4:1) */
+  function rentSt(it) {
+    if (it.st || !isFinite(it.lat) || !it.lat) return;
+    it.st = STATIONS.map(function (s) { var d = distM(it.lat, it.lng, s[1], s[2]); return [s[0], Math.round(d / 10) * 10, Math.max(1, Math.round(d * 1.3 / 67))]; })
+      .filter(function (s) { return s[2] <= 15; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 3);
+  }
+  function rentTrHtml(it) { trCssOnce(); rentSt(it); return saleTrHtml(it, 1) || ''; }
+  function rentBus(it) {   // 버스 정류장: 홈페이지 연동 서버(서울시 정류소정보) — 매물 위치 근처 300m
+    if (it.bus || it.busTry || it.sale || it.rt || !SHEET_URL || !isFinite(it.lat) || !it.lat) return; it.busTry = 1;
+    fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'busq=1&lat=' + (+it.lat).toFixed(5) + '&lng=' + (+it.lng).toFixed(5)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!(d && d.ok && d.list && d.list.length)) return; it.bus = d.list;
+      if (DT.it !== it || !DT.el) return;
+      var box = DT.el.querySelector('.rtLoc'); if (!box) return; var old = box.querySelector(':scope>.slTr'), h = saleTrHtml(it, 1); if (!h) return;
+      if (old) old.outerHTML = h; else box.insertAdjacentHTML('beforeend', h);
+      if (it._mp) try { busMarks(it._mp, it); } catch (e) { }
+    }).catch(function () { it.busTry = 0; });
+  }
+  var TRCSS = 0;
+  function trCssOnce() {
+    if (TRCSS || SALE_CSS_HAS_TR()) return; TRCSS = 1;
+    var st = document.createElement('style'); st.textContent = TR_CSS + RT_TR_CSS; document.head.appendChild(st);
+  }
   function detailMap(it) {
     var el = $('dtMap'); if (!el) return;
     if (!isFinite(it.lat) || !it.lat) { el.innerHTML = '<div style="padding:40px;text-align:center;color:#5B6670">위치 정보는 상담 시 안내해 드립니다.</div>'; return; }
@@ -4713,7 +4735,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           var mp = new naver.maps.Map(el, { center: c, zoom: 17, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position && naver.maps.Position.TOP_RIGHT } });
           new naver.maps.Marker({ position: c, map: mp, zIndex: 100, icon: { content: pin, anchor: naver.maps.Point ? new naver.maps.Point(15, 15) : undefined } });
           try { drawWalk(mp, it); } catch (e) { }
-          try { busMarks(mp, it); } catch (e) { }
+          it._mp = mp; try { busMarks(mp, it); } catch (e) { }
           try { dtStreet(mp, el, it); } catch (e) { }
           return;
         }
@@ -5119,7 +5141,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function paintDetail(it) {
     simSetCur(it);
     DT.el.innerHTML = detailHtml(it); dtHeads(DT.el, it); 
-    saleInfoGet(it); bindDetail(it); if (it.rt) dealMemoBind(it); detailMap(it); slCsMap(it); vwInit(it); renderFloors(); simPanos(); simMapInit(simBase(it)); simRBind(simBase(it)); renderAddSum(it); DT.el.querySelectorAll('input[data-add]').forEach(function (c) { c.addEventListener('change', function () { renderAddSum(it); }); }); if (!(it.photos && it.photos.length)) detailPano(it);
+    saleInfoGet(it); bindDetail(it); if (it.rt) dealMemoBind(it); detailMap(it); try { rentBus(it); } catch (e) { } slCsMap(it); vwInit(it); renderFloors(); simPanos(); simMapInit(simBase(it)); simRBind(simBase(it)); renderAddSum(it); DT.el.querySelectorAll('input[data-add]').forEach(function (c) { c.addEventListener('change', function () { renderAddSum(it); }); }); if (!(it.photos && it.photos.length)) detailPano(it);
   }
   // 공실매물관 매물: 상세를 열 때 건축물대장(층별 현황·건축물정보)을 불러와 다시 그림
   function loadGsBld(it) {
@@ -6089,6 +6111,26 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     }).catch(function () { if (!shown) load([], true, ''); });
   }
   // 화면 글자 바꾸기 (같은 HTML을 쓰므로 매매 페이지에서만)
+  var TR_CSS = '' +
+      '.busMk{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:none}.busMk i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0068B7;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box}.busMk span{font:700 11px/1 \'Noto Sans KR\',sans-serif;color:#0B4F8A;background:rgba(255,255,255,.9);padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
+      '.busLg{display:inline-block;width:11px;height:11px;border-radius:3px;background:#0068B7;vertical-align:-1px;margin:0 2px}' +
+      '.slTr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}.slTrC{border:1px solid #E6E0D4;border-radius:12px;padding:12px 14px;background:#fff}.slTrC .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.slTrC .hd b{font-size:15px;color:#294652}.slTrC .hd span{font-size:12px;color:#8A939A}' +
+      '.slTrR{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0EBE2;font-size:14px}.slTrR:first-of-type{border-top:0}.slTrR b{font-weight:700;color:#1F3644}.slTrR em{font-style:normal;font-size:12.5px;color:#6B757D;white-space:nowrap}.slTrR .ln{display:flex;gap:3px}.slTrR .ln i{font-style:normal;color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:9px;white-space:nowrap}' +
+      '.slTrE p{margin:0;font-size:12.5px;color:#B0452B}@media print{.slTrE{display:none}}' +
+      '.slTrR.bus{grid-template-columns:1fr auto}.slTrR.bus b small{font-weight:500;color:#8A939A;font-size:11.5px}.slTrR .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.slTrR .rt i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:6px;background:#fff}' +
+      '@media print{.slTr{break-inside:avoid}}' +
+      '.slLoc:has(>.slTr){display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}.slLocM{display:flex;flex-direction:column;min-width:0}.slLocM .dtMap{flex:1 1 auto;min-height:340px}.slLoc>.slTr{margin-top:0;grid-template-columns:1fr;align-content:start}.slLoc:has(>.slTr) .walkLegend{display:none}' +   /* 오른쪽 교통 칸에 지하철이 있으니 지도 밑 도보 안내는 숨기고 지도를 교통 칸 높이까지 */
+      '@media (max-width:760px){.slLoc:has(>.slTr){grid-template-columns:1fr}}' +
+      '@media print{.slLoc:has(>.slTr){grid-template-columns:minmax(0,1fr) 104mm!important}.slLocM{min-height:52mm}.slLoc .slTrR .rt{gap:2px 3px;flex-wrap:nowrap;overflow:hidden}.slLoc .slTrR .rt i{flex:none}.slLoc .slTrR .rt i{font-size:10.5px;padding:0 4px;border-width:1px;border-radius:4px}.slLoc .slTrC .hd{margin-bottom:2px}.slLoc .slTrR.bus{gap:3px 8px}.slLocM .dtMapSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slLoc>.slTr{grid-template-columns:1fr!important;gap:6px}.slLoc .slTrC{padding:8px 10px}.slLoc .slTrR{padding:4px 0;font-size:12.5px}' +
+    '';
+  /* 임대 PDF: 지도+교통 칸 전체를 예전 지도와 같은 3.4:1 높이에 맞춤 (한 장 넘지 않게) · 교통은 지하철 2곳·버스 2곳만 */
+  var RT_TR_CSS = '.rtTrN{display:none}.rtLoc:has(>.slTr)+.dtNote .rtTrN{display:inline}' +
+    '@media print{.rtLoc:has(>.slTr){display:grid!important;grid-template-columns:minmax(0,1fr) 62mm!important;gap:8px!important;aspect-ratio:3.4/1;overflow:hidden}' +
+    '.rtLoc .slLocM{min-height:0!important;height:100%;overflow:hidden}.rtLoc .slLocM .dtMapSnap,.rtLoc .slLocM .dtMapPrint[src]{flex:1 1 0;height:100%!important;min-height:0;aspect-ratio:auto!important;object-fit:cover}' +
+    '.rtLoc>.slTr{gap:5px!important;overflow:hidden;align-content:stretch}.rtLoc .slTrC{padding:6px 9px!important;overflow:hidden}.rtLoc .slTrC .hd{margin-bottom:0}.rtLoc .slTrC .hd b{font-size:12.5px}.rtLoc .slTrC .hd span{display:none}' +
+    '.rtLoc .slTrR{padding:2px 0!important;font-size:11px!important;gap:4px!important}.rtLoc .slTrR .ln i{font-size:9.5px;min-width:16px;height:16px}.rtLoc .slTrR.bus .dir{font-size:10.5px}' +
+    '.rtLoc .slTrC>.slTrR:nth-child(n+4){display:none}}';
+  function SALE_CSS_HAS_TR() { return document.body.classList.contains('saleMode'); }
   (function saleUi() {
     if (!SM) return;
     document.body.classList.add('saleMode');
@@ -6145,16 +6187,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '.dtSide .rtSide+.rtSide{margin-top:14px}.rtSide h3 small{font-size:13px;color:#8A8F94;font-weight:600;margin-left:6px}.rtLsN{margin:0;font-size:14px;color:#5B656C;line-height:1.6}.rtLs{list-style:none;margin:0;padding:0}.rtLs li+li{border-top:1px solid #EFEAE0}.rtLs a{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:9px 0;color:#1F2A30;text-decoration:none;font-size:14px}.rtLs a:hover b{text-decoration:underline}.rtLs em{font-style:normal;font-weight:700;color:#294652}.rtNote .dtSmall{margin:0}' +
       '.rtSide h3{margin:0 0 10px;font-size:17px;color:#294652}.rtSide dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:14px}.rtSide dt{color:#6B757D}.rtSide dd{margin:0;text-align:right;font-weight:700;color:#1F2A30}.rtSide .mpopBtn{display:block;text-align:center}.slHist .slPjTb{table-layout:auto}.slHist .slPjTb td{overflow:visible}.slHist .slPjTb td:first-child{white-space:nowrap}.slHist tr.cur td{font-weight:700;color:#1F2A30}.slHist .up{color:#B0452B}.slHist .dn{color:#2C6FB0}.slHist td small{color:#8A8F94;font-weight:400}' +
       '@media print{.dtRelax .dtKeep,.dtRelax .slTmp{break-inside:auto!important}.dtRelax .slIt{break-inside:avoid}.dtRelax .slTmp{padding:9px 14px;border-left-width:4px}.dtRelax .slTmp .slIt+.slIt{margin-top:7px;padding-top:7px}.dtRelax .slGuide{display:none!important}.dtRelax .slHr{margin-bottom:3px}.dtRelax .slHr b{font-size:13.5px}.dtRelax .slIt p{font-size:11.5px;line-height:1.5;margin:0}.dtRelax .slSrc{margin-top:7px;padding-top:6px;display:flex;flex-wrap:wrap;gap:0 12px}.dtRelax .slSrc a{font-size:9.5px;text-decoration:none}.dtRelax>h2,.dtRelax .dtKeep>h2{break-after:avoid}}' +
-      '.busMk{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:none}.busMk i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0068B7;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box}.busMk span{font:700 11px/1 \'Noto Sans KR\',sans-serif;color:#0B4F8A;background:rgba(255,255,255,.9);padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
-      '.busLg{display:inline-block;width:11px;height:11px;border-radius:3px;background:#0068B7;vertical-align:-1px;margin:0 2px}' +
-      '.slTr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}.slTrC{border:1px solid #E6E0D4;border-radius:12px;padding:12px 14px;background:#fff}.slTrC .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.slTrC .hd b{font-size:15px;color:#294652}.slTrC .hd span{font-size:12px;color:#8A939A}' +
-      '.slTrR{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0EBE2;font-size:14px}.slTrR:first-of-type{border-top:0}.slTrR b{font-weight:700;color:#1F3644}.slTrR em{font-style:normal;font-size:12.5px;color:#6B757D;white-space:nowrap}.slTrR .ln{display:flex;gap:3px}.slTrR .ln i{font-style:normal;color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:9px;white-space:nowrap}' +
-      '.slTrE p{margin:0;font-size:12.5px;color:#B0452B}@media print{.slTrE{display:none}}' +
-      '.slTrR.bus{grid-template-columns:1fr auto}.slTrR.bus b small{font-weight:500;color:#8A939A;font-size:11.5px}.slTrR .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.slTrR .rt i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:6px;background:#fff}' +
-      '@media print{.slTr{break-inside:avoid}}' +
-      '.slLoc:has(>.slTr){display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}.slLocM{display:flex;flex-direction:column;min-width:0}.slLocM .dtMap{flex:1 1 auto;min-height:340px}.slLoc>.slTr{margin-top:0;grid-template-columns:1fr;align-content:start}.slLoc:has(>.slTr) .walkLegend{display:none}' +   /* 오른쪽 교통 칸에 지하철이 있으니 지도 밑 도보 안내는 숨기고 지도를 교통 칸 높이까지 */
-      '@media (max-width:760px){.slLoc:has(>.slTr){grid-template-columns:1fr}}' +
-      '@media print{.slLoc:has(>.slTr){grid-template-columns:minmax(0,1fr) 104mm!important}.slLocM{min-height:52mm}.slLoc .slTrR .rt{gap:2px 3px;flex-wrap:nowrap;overflow:hidden}.slLoc .slTrR .rt i{flex:none}.slLoc .slTrR .rt i{font-size:10.5px;padding:0 4px;border-width:1px;border-radius:4px}.slLoc .slTrC .hd{margin-bottom:2px}.slLoc .slTrR.bus{gap:3px 8px}.slLocM .dtMapSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slLoc>.slTr{grid-template-columns:1fr!important;gap:6px}.slLoc .slTrC{padding:8px 10px}.slLoc .slTrR{padding:4px 0;font-size:12.5px}' +
+      TR_CSS +
       '.slVwMapW .slVwSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slCsSnap{aspect-ratio:auto!important}}' +
       '@media (max-width:760px){.slVwT{grid-template-columns:1fr}}' +
       '@media print{.slLand{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slSpec{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important}.slCs{grid-template-columns:260px minmax(0,1fr)!important;align-items:stretch!important}.slCsMap{height:auto!important;min-height:0}.slCsSnap{height:100%!important;object-fit:cover}.slVwT{grid-template-columns:230px minmax(0,1fr)!important}.slVwMap{min-height:0}.slTr{grid-template-columns:1fr 1fr!important}.slPjT{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slVwMap.nv{display:none!important}.slVwSnap{display:block;width:100%;height:auto}.slJg svg{max-height:42mm}.slJg{padding:8px 12px}.slVwT{break-inside:avoid}.slJg{break-inside:avoid}' +
@@ -6197,7 +6230,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function saleTrHtml(it, side) {
     var st = (it.st || []).filter(function (s) { return s[2] <= 15; }), b = it.bus || [];
     if (!st.length && !b.length) return '';
-    var bErr = !b.length && window.MGR && MGR.on() ? '<div class="slTrC slTrE"><div class="hd"><b>버스</b><span>직원에게만 보이는 안내</span></div><p>' + esc(it.busErr ? '정류장 정보를 받지 못했습니다: ' + it.busErr : '홈페이지 연동 스크립트에서 정류장 정보가 오지 않았습니다 (새 버전 배포·testBus 확인)') + '</p></div>' : '';
+    var bErr = !b.length && (it.sale || it.rt) && window.MGR && MGR.on() ? '<div class="slTrC slTrE"><div class="hd"><b>버스</b><span>직원에게만 보이는 안내</span></div><p>' + esc(it.busErr ? '정류장 정보를 받지 못했습니다: ' + it.busErr : '홈페이지 연동 스크립트에서 정류장 정보가 오지 않았습니다 (새 버전 배포·testBus 확인)') + '</p></div>' : '';
     var h = '<div class="slTr">';
     if (st.length) h += '<div class="slTrC"><div class="hd"><b>지하철</b><span>도보 15분 이내</span></div>' + st.map(function (s) {
       var ls = (LINES[s[0]] || []).slice(0, 3);
