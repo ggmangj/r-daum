@@ -6128,7 +6128,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     '.rtLoc .slLocM{min-height:0!important;height:100%;overflow:hidden}.rtLoc .slLocM .dtMapSnap,.rtLoc .slLocM .dtMapPrint[src]{flex:1 1 0;height:100%!important;min-height:0;aspect-ratio:auto!important;object-fit:cover}' +
     '.rtLoc>.slTr{gap:5px!important;overflow:hidden;align-content:stretch}.rtLoc .slTrC{padding:6px 9px!important;overflow:hidden}.rtLoc .slTrC .hd{margin-bottom:0}.rtLoc .slTrC .hd b{font-size:12.5px}.rtLoc .slTrC .hd span{display:none}' +
     '.rtLoc .slTrR{padding:2px 0!important;font-size:11px!important;gap:4px!important}.rtLoc .slTrR .ln i{font-size:9.5px;min-width:16px;height:16px}.rtLoc .slTrR.bus .dir{font-size:10.5px}' +
-    '.rtLoc>.slTr{grid-template-rows:auto auto!important;align-content:start!important}' +
+    '.rtLoc>.slTr{grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch!important;height:100%;min-height:0}.rtLoc>.slTr>.slTrC:last-child{min-height:0}.rtLoc>.slTr>.slTrC:only-child{grid-row:1/-1}' +   /* 교통 칸 아래 끝 = 지도 아래 끝 (버스 칸이 남는 높이를 채움) */
+    '.rtLoc .slLocM>*{border-radius:12px}.rtLoc .slLocM .dtMapSnap,.rtLoc .slLocM .dtMapPrint[src]{display:block;width:100%!important}' +
     '.rtLoc .slTrC:not(:last-child)>.slTrR:nth-child(n+4){display:none}' +   /* 지하철 2곳까지 */
     '.rtLoc .slTrC:last-child>.slTrR:nth-child(n+6){display:none}' +   /* 버스: 지하철이 1곳이면 4곳까지 (지하철 칸이 짧아진 만큼 위로 올라와 채움) */
     '.rtLoc .slTrC:first-child:not(:last-child):has(>.slTrR:nth-child(3))~.slTrC>.slTrR:nth-child(n+5){display:none}' +   /* 지하철 2곳이면 버스 3곳 */
