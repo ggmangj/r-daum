@@ -6123,7 +6123,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '@media print{.slLoc:has(>.slTr){grid-template-columns:minmax(0,1fr) 104mm!important}.slLocM{min-height:52mm}.slLoc .slTrR .rt{gap:2px 3px;flex-wrap:nowrap;overflow:hidden}.slLoc .slTrR .rt i{flex:none}.slLoc .slTrR .rt i{font-size:10.5px;padding:0 4px;border-width:1px;border-radius:4px}.slLoc .slTrC .hd{margin-bottom:2px}.slLoc .slTrR.bus{gap:3px 8px}.slLocM .dtMapSnap{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important}.slLoc>.slTr{grid-template-columns:1fr!important;gap:6px}.slLoc .slTrC{padding:8px 10px}.slLoc .slTrR{padding:4px 0;font-size:12.5px}' +
     '';
   /* 임대 PDF: 지도+교통 칸 전체를 예전 지도와 같은 3.4:1 높이에 맞춤 (한 장 넘지 않게) · 교통은 지하철 2곳·버스 2곳만 */
-  var RT_TR_CSS = '.rtTrN{display:none}.rtLoc:has(>.slTr)+.dtNote .rtTrN{display:inline}' +
+  var RT_TR_CSS = '.rtLoc .slTrR.bus>*{min-width:0}.rtLoc .slTrR.bus .dir,.rtLoc .slTrR.bus>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +   /* 버스: 방면·정류장 이름이 한 줄을 넘으면 … */
+    '.rtTrN{display:none}.rtLoc:has(>.slTr)+.dtNote .rtTrN{display:inline}' +
     '@media print{.rtLoc:has(>.slTr){display:grid!important;grid-template-columns:minmax(0,1fr) 62mm!important;gap:8px!important;aspect-ratio:3.4/1;overflow:hidden}' +
     '.rtLoc .slLocM{min-height:0!important;height:100%;overflow:hidden}.rtLoc .slLocM .dtMapSnap,.rtLoc .slLocM .dtMapPrint[src]{flex:1 1 0;height:100%!important;min-height:0;aspect-ratio:auto!important;object-fit:cover}' +
     '.rtLoc>.slTr{gap:5px!important;overflow:hidden;align-content:stretch}.rtLoc .slTrC{padding:6px 9px!important;overflow:hidden}.rtLoc .slTrC .hd{margin-bottom:0}.rtLoc .slTrC .hd b{font-size:12.5px}.rtLoc .slTrC .hd span{display:none}' +
