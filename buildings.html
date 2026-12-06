@@ -5507,7 +5507,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     };
     var lx = X0 + MAXW + DX + 12, used = {}, pw = function (r, ra) { return Math.max(18, wOf(r) * ra); };
     var here = rows.map(function (r, i) { return r.here ? i : -1; }).filter(function (i) { return i >= 0; });
-    var rh = here.length ? part(+it.area, here.map(function (i) { return rows[i]; })) : 1;
+    var whole = /통임대|전층|통건물|통사옥/.test(String(it.floor || '') + ' ' + String(it.title || '') + ' ' + String(it.kind || ''));   // 통임대: 전용면적과 상관없이 해당 층 전체를 하나로 묶어 표시
+    var rh = here.length && !whole ? part(+it.area, here.map(function (i) { return rows[i]; })) : 1;
     if (here.length && rh < 0.95) here.forEach(function (i) { used[i] = pw(rows[i], rh); });
     var addPill = function (yy, cy, tx) { return '<rect x="' + lx + '" y="' + (cy - 10) + '" width="62" height="20" rx="10" fill="#E0A82E"/><text x="' + (lx + 31) + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (tx || '추가임대') + '</text>'; };
     rows.forEach(function (r, i) {
