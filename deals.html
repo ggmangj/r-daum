@@ -606,6 +606,7 @@ body.dlFull .kindSw{display:none}
         return o;
       });
       LR = (d.lr || []).filter(function (x) { return x && x[1] > 0; });
+      if (d.bok && d.bok.length > 2) BOKR = d.bok.filter(function (x) { return x && x[1] > 0; });   /* 기준금리: 서버(ECOS)에 있으면 그것 (없으면 아래 고정 목록) */
       ALL = applyBundles(cleanDeals(ALL), d.bun || []).filter(function (o) { return !((o.land > 0 && o.land < 33) || (o.bld > 0 && o.bld < 33)); });   // 합친 뒤에도 대지·연면적 10평 미만(호실 단위 거래)은 빌딩이 아니라서 제외
       // 토지대장 면적과 비교: 신고 대지가 토지대장보다 20% 넘게 작으면 일부(대지권) 거래·신고 오류로 보고 평당가 통계에서 뺌, 20% 넘게 크면 여러 필지 함께 거래로 봄
       ALL.forEach(function (o) { o.lx = ''; o.lxT = '';
