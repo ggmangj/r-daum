@@ -218,6 +218,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}
 .dtHist ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #E3DCCD}.dtHist li{position:relative;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:4px 0;font-size:13px;color:#3D4A50}
 .dtHist li::before{content:'';position:absolute;left:-19px;top:10px;width:8px;height:8px;border-radius:50%;background:#B9AE98}.dtHist li.hot::before{background:#C0533A}
 .dtHist li b{font-variant-numeric:tabular-nums;color:#1C333C;min-width:78px}.dtHist .k{font-weight:700;color:#294652}.dtHist li.hot .k{color:#C0533A}.dtHist .a{color:#5B666C}.dtHist em{font-style:normal;color:#8A939A;font-size:12px}
+@media print{.dtHist.n2 ol,.dtHist.n3 ol{columns:2;column-gap:22px;border-left:0;padding-left:0}.dtHist.n3 ol{columns:3;column-gap:16px}.dtHist.n2 li,.dtHist.n3 li{break-inside:avoid;border-left:2px solid #E3DCCD;padding:3px 0 3px 13px;gap:2px 8px;font-size:11.5px}.dtHist.n3 li{font-size:10.5px}.dtHist.n2 li::before,.dtHist.n3 li::before{left:-5px;top:8px;width:7px;height:7px}.dtHist.n2 li b,.dtHist.n3 li b{min-width:0}.dtHist.n2 em,.dtHist.n3 em{font-size:10.5px}.dtHist{break-inside:avoid}}   /* PDF: 연혁이 길면 2~3열로 (다음 쪽으로 넘어가지 않게) */
 .slLots{margin:10px 0 2px;overflow-x:auto}.slLots table{width:100%;border-collapse:collapse;font-size:13px}.slLots th{background:#F4F1EA;color:#5B666C;font-weight:700;font-size:12px;padding:7px 8px;text-align:left;border-bottom:1px solid #E3DCCD;white-space:nowrap}.slLots td{padding:7px 8px;border-bottom:1px solid #EFEAE0;white-space:nowrap;color:#2B3A40}.slLots td small{color:#8A939A}
 .slTrR.bus{row-gap:1px !important}.slTrR.bus .dir{grid-column:1/-1;font-size:12.5px;color:#2F7F8A;font-weight:700;margin-top:-1px;line-height:1.3}.slTrR.bus .dir span{color:#8A939A;font-weight:500}
 .bPick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 14px}.bPick>span{font-size:12.5px;color:#8A939A;font-weight:700;margin-right:2px}
@@ -5305,9 +5306,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     return h ? '\u0001(' + String(h[0]).slice(0, 4) + '년 ' + String(h[1]).replace(/ 허가$/, '') + ' 때 설치)' : '';   /* \u0001 뒤는 표에서 작은 빨간 글씨로 */
   }
   function histHtml(reg) {   /* 건축 연혁 (건축HUB 건축인허가: 신축·증축·용도변경·대수선·철거멸실) */
-    var h = (reg && reg.hist) || []; if (!h.length) return '';
+    var h0 = (reg && reg.hist) || []; if (!h0.length) return '';
+    var h = []; h0.forEach(function (x) {   /* 같은 날 같은 종류(대수선 여러 건 등)는 한 줄로: 내용만 · 로 이어 붙임 */
+      var p = h[h.length - 1];
+      if (p && p[0] === x[0] && p[1] === x[1] && !(x[2] > 0 && p[2] > 0 && x[2] !== p[2])) { if (x[3] && String(p[3] || '').indexOf(x[3]) < 0) p[3] = p[3] ? p[3] + ' · ' + x[3] : x[3]; if (!(p[2] > 0) && x[2] > 0) p[2] = x[2]; return; }
+      h.push([x[0], x[1], x[2], x[3]]);
+    });
     var py = function (v) { return (Math.round(v / 3.3058 * 10) / 10).toLocaleString('ko-KR') + '평'; };
-    return '<div class="dtHist"><h3>건축 연혁 <small>건축인허가 기준</small></h3><ol>' + h.map(function (x) {
+    return '<div class="dtHist' + (h.length > 9 ? ' n3' : h.length > 4 ? ' n2' : '') + '"><h3>건축 연혁 <small>건축인허가 기준</small></h3><ol>' + h.map(function (x) {
       var hot = /증축|대수선|용도변경|개축|재축|멸실|철거/.test(x[1]);
       return '<li' + (hot ? ' class="hot"' : '') + '><b>' + esc(x[0] || '-') + '</b><span class="k">' + esc(x[1]) + '</span>' +
         (x[2] > 0 ? '<span class="a">연면적 ' + Number(x[2]).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '㎡ · ' + py(x[2]) + '</span>' : '') +
