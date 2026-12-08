@@ -1563,12 +1563,17 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
  .dtKeep{break-inside:avoid}
  .pg1{display:flex;flex-direction:column;min-height:348mm}.pg1>*{flex:none}
  .pg1.hasGal>.dtGal{flex:1 1 0;min-height:34mm;grid-template-rows:minmax(0,1fr)}
- .pg1>.pgTop{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:8px;flex:1 1 0;min-height:60mm}
+ .pg1>.pgTop{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px;flex:1 1 0;min-height:60mm}
+ .pgTop>.dtGal,.pgTop>.dtNoPhoto.hasSnap{box-sizing:border-box;padding:4px!important;border:1px solid #CFD8DD!important;border-radius:12px!important;background:#fff!important;gap:4px!important;margin:0!important;width:auto!important}
+ .pgTop .dtGal .dtMainWrap{margin:0!important;min-width:0}.pgTop .dtGal .dtMainImg{margin:0!important;width:100%!important;border-radius:8px!important;overflow:hidden}.pgTop .dtGal .dtMainImg img{max-height:none!important;width:100%!important;height:100%!important;object-fit:cover}
+ .pgTop .dtThumbs{gap:4px!important;margin:0!important}.pgTop .dtThumbs>.pp{display:block!important;width:100%!important;height:100%!important;min-height:0;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;overflow:hidden;opacity:1!important}.pgTop .dtThumbs>.pp img{width:100%!important;height:100%!important;object-fit:cover}
+ .pgTop>.dtNoPhoto.hasSnap>.dtSnap{inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;border-radius:8px!important}.pgTop>.dtNoPhoto.hasSnap>.dtSnapTag{left:12px;bottom:12px}
+ .pgTop>.dtPrice{margin:6px!important;width:auto!important;max-width:none!important;box-sizing:border-box;outline:1px solid #CFD8DD!important;outline-offset:4px;border-radius:8px!important}
  .pgTop>.dtGal,.pgTop>.dtNoPhoto.hasSnap{height:100%;min-height:0;aspect-ratio:auto!important}
  .pgTop>.dtGal{grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}.pgTop>.dtGal:not(:has(.dtThumbs .pp)){grid-template-columns:1fr!important}.pgTop>.dtGal:not(:has(.dtThumbs .pp)) .dtThumbs{display:none!important}
  .pgTop .dtGal .dtMainWrap{height:100%}.pgTop .dtGal .dtMainImg{aspect-ratio:auto!important;height:100%!important;position:relative}.pgTop .dtGal .dtMainImg img{position:absolute;inset:0}
  .pgTop .dtThumbs{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;height:100%}
- .pgTop>.dtPrice{margin:0!important;grid-template-columns:1fr!important;grid-template-rows:repeat(4,minmax(0,1fr));border-radius:10px!important;padding:2px 11px}
+ .pgTop>.dtPrice{grid-template-columns:1fr!important;grid-template-rows:repeat(4,minmax(0,1fr));padding:2px 11px}
  .pgTop>.dtPrice>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0!important;border-left:0!important;border-top:1px solid #3D5E6B!important;min-width:0}.pgTop>.dtPrice>div:first-child{border-top:0!important}
  .pgTop>.dtPrice small{margin:0!important;font-size:11px!important;white-space:nowrap;flex:none}.pgTop>.dtPrice b{font-size:17px!important;letter-spacing:-.6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  .dtNoPhoto.hasSnap{display:block!important;position:relative;padding:0!important;background:#E9EDF0!important;border-radius:10px!important;margin:0!important;width:100%!important;aspect-ratio:16/9}.dtNoPhoto.hasSnap>*:not(.dtSnap):not(.dtSnapTag){display:none!important}
