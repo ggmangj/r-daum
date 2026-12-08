@@ -866,7 +866,12 @@ body.dlFull .kindSw{display:none}
     var cr = rateAt0(s0), d = 'M0 ' + ry(cr).toFixed(1), stp = [];
     BOKR.forEach(function (b) { if (b[0] <= s0) return; var x = kx(b[0]); if (x == null) return; d += ' H' + x.toFixed(1) + ' V' + ry(b[1]).toFixed(1); stp.push({ x: x, r: b[1], d: b[0] }); }); d += ' H' + W;
     if (lrIn.length > 1) { svg += '<polyline points="' + lrIn.map(function (x) { return kx(x[0] + '-15').toFixed(1) + ',' + ry(x[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="#8A6D3B" stroke-width="1.8" stroke-dasharray="4 3"/>';
-      var L1 = lrIn[lrIn.length - 1]; svg += '<text x="' + (W - 2) + '" y="' + (ry(L1[1]) - 6).toFixed(1) + '" font-size="11.5" font-weight="800" text-anchor="end" fill="#8A6D3B" stroke="#FBF9F5" stroke-width="3" paint-order="stroke">대출 ' + L1[1].toFixed(2) + '%</text>'; }
+      var L1 = lrIn[lrIn.length - 1], Hm = lrIn.reduce(function (m, x) { return x[1] > m[1] ? x : m; }, lrIn[0]), Lm = lrIn.reduce(function (m, x) { return x[1] < m[1] ? x : m; }, lrIn[0]);
+      svg += '<text x="' + (W - 2) + '" y="' + (ry(L1[1]) - 6).toFixed(1) + '" font-size="11.5" font-weight="800" text-anchor="end" fill="#8A6D3B" stroke="#FBF9F5" stroke-width="3" paint-order="stroke">대출 ' + L1[1].toFixed(2) + '%' + (L1 === Hm ? ' (최고)' : L1 === Lm ? ' (최저)' : '') + '</text>';
+      /* 대출금리 최고·최저 (보는 기간 안) — 최고는 선 위, 최저는 선 아래 · 지금 값 근처면 생략 */
+      var mm = function (x, txt, below) { var X = kx(x[0] + '-15'), Y = ry(x[1]); if (X == null || Math.abs(X - kx(L1[0] + '-15')) < 110) return; var tx = Math.min(W - 60, Math.max(60, X));
+        svg += '<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="3.2" fill="#8A6D3B" stroke="#FBF9F5" stroke-width="1.5"/><text x="' + tx.toFixed(1) + '" y="' + (below ? Y + 15 : Y - 8).toFixed(1) + '" font-size="11" font-weight="800" text-anchor="middle" fill="#8A6D3B" stroke="#FBF9F5" stroke-width="3" paint-order="stroke">' + txt + ' ' + x[1].toFixed(2) + '% (' + x[0].slice(2, 4) + '.' + (+x[0].slice(5, 7)) + '월)</text>'; };
+      mm(Hm, '대출 최고', false); if (Lm !== Hm) mm(Lm, '대출 최저', false); }
     svg += '<path d="' + d + '" fill="none" stroke="#FBF9F5" stroke-width="5"/><path d="' + d + '" fill="none" stroke="#2F7F8A" stroke-width="2.4" stroke-linejoin="round"/>';
     var lbl = function (x, r, an) { svg += '<text x="' + x.toFixed(1) + '" y="' + (ry(r) + (lrIn.length > 1 ? 15 : -6)).toFixed(1) + '" font-size="11.5" font-weight="800" text-anchor="' + an + '" fill="#2F7F8A" stroke="#FBF9F5" stroke-width="3" paint-order="stroke">' + r.toFixed(2) + '%</text>'; };
     var lx = 2; lbl(2, cr, 'start'); stp.forEach(function (t, i) { var last = i === stp.length - 1; if (t.x > 30 && t.x < W - 40 && (t.x - lx > 46 || last)) { lbl(t.x, t.r, 'middle'); lx = t.x; } else if (last) lbl(W - 2, t.r, 'end'); });   /* 글자끼리 겹치지 않게 46px 간격 */
@@ -931,8 +936,14 @@ body.dlFull .kindSw{display:none}
       var LP = lrIn.map(function (x) { return [qx(x[0] + '-15'), ry(x[1]), x]; });
       svg += '<polyline points="' + LP.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="' + LRC + '" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linejoin="round"/>';
       LP.forEach(function (p) { svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" fill="transparent"><title>' + p[2][0].replace('-', '년 ') + '월 은행 중소기업대출 금리 ' + p[2][1].toFixed(2) + '%</title></circle>'; });
-      var lp = LP[LP.length - 1], hi2 = LP.reduce(function (m, p) { return p[2][1] > m[2][1] ? p : m; }, LP[0]);
-      [hi2, lp].forEach(function (p, j) { if (j && p === hi2) return; svg += '<text x="' + Math.min(W - 2, Math.max(20, p[0])).toFixed(1) + '" y="' + (p[1] - 5).toFixed(1) + '" font-size="10" font-weight="800" text-anchor="' + (j ? 'end' : 'middle') + '" fill="' + LRC + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + (j ? '대출 ' : '') + p[2][1].toFixed(2) + '%</text>'; });
+      var lp = LP[LP.length - 1], hi2 = LP.reduce(function (m, p) { return p[2][1] > m[2][1] ? p : m; }, LP[0]), lo2 = LP.reduce(function (m, p) { return p[2][1] < m[2][1] ? p : m; }, LP[0]);
+      var ym = function (p) { return String(p[2][0]).slice(2, 4) + '.' + (+String(p[2][0]).slice(5, 7)) + '월'; };
+      var lbl = function (p, txt, below, anc) { svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" fill="' + LRC + '"/><text x="' + Math.min(W - 2, Math.max(24, p[0])).toFixed(1) + '" y="' + (below ? p[1] + 13 : p[1] - 6).toFixed(1) + '" font-size="10" font-weight="800" text-anchor="' + (anc || 'middle') + '" fill="' + LRC + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + txt + '</text>'; };
+      /* 대출금리 최고·최저 (보는 기간 안) + 지금 — 지금 값과 겹치면 생략 */
+      var far = function (p) { return p !== lp && Math.abs(p[0] - lp[0]) > 70; };
+      if (far(hi2)) lbl(hi2, '최고 ' + hi2[2][1].toFixed(2) + '% (' + ym(hi2) + ')', false);
+      if (lo2 !== hi2 && far(lo2)) lbl(lo2, '최저 ' + lo2[2][1].toFixed(2) + '% (' + ym(lo2) + ')', true);
+      svg += '<text x="' + Math.min(W - 2, lp[0]).toFixed(1) + '" y="' + (lp[1] - 6).toFixed(1) + '" font-size="10" font-weight="800" text-anchor="end" fill="' + LRC + '" stroke="#fff" stroke-width="3" paint-order="stroke">대출 ' + lp[2][1].toFixed(2) + '%' + (lp === hi2 ? ' (최고)' : lp === lo2 ? ' (최저)' : '') + '</text>';
     }
     steps.slice(1).forEach(function (t) { svg += '<circle cx="' + t.x.toFixed(1) + '" cy="' + ry(t.r).toFixed(1) + '" r="5" fill="transparent"><title>' + t.d.replace(/-/g, '.') + ' 기준금리 ' + t.r.toFixed(2) + '%</title></circle>'; });
     /* 글자: 처음 · 꺾이는 곳(최고·최저) · 지금 */
