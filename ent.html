@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- Google tag (gtag.js) : 방문 통계. 사무소 기기는 r-daum.com/?staff=1 로 한 번 접속하면 통계에서 빠짐 (?staff=0 으로 해제) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WPBH093KHG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function () {
+    try {
+      if (/[?&]staff=1\b/.test(location.search)) localStorage.setItem('daumStaff', '1');
+      if (/[?&]staff=0\b/.test(location.search)) localStorage.removeItem('daumStaff');
+      if (localStorage.getItem('daumStaff') === '1') window['ga-disable-G-WPBH093KHG'] = true;
+    } catch (e) { }
+  })();
+  gtag('js', new Date());
+  gtag('config', 'G-WPBH093KHG');
+  window.daumTrack = function (name, p) { try { gtag('event', name, p || {}); } catch (e) { } };
+  document.addEventListener('click', function (e) {   // 전화 버튼·매물 접수·상담 링크 클릭 수
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('a[href^="tel:"]')) window.daumTrack('click_call', { page: location.pathname });
+    if (t.closest('[data-intake]')) window.daumTrack('open_intake', { page: location.pathname });
+    if (t.closest('a[href*="#consult"]')) window.daumTrack('click_consult', { page: location.pathname });
+  }, true);
+</script>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjM2IiBmaWxsPSIjMUYzNjQ0Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjggMTgpIj48ZGVmcz4KPG1hc2sgaWQ9InRJIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjEyNCI+PHJlY3Qgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIyMS41IiB5PSIzOCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjQ0IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNTAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI1NiIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjYyIiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNjgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI3NCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjgwIiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iODYiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI5MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9Ijk4IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iMTA0IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PC9tYXNrPgo8bWFzayBpZD0iYkkiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDQiIGhlaWdodD0iMTI0Ij48cmVjdCB3aWR0aD0iMTA0IiBoZWlnaHQ9IjEyNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjQ4IiB5PSI0NCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjMuNCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjQ4IiB5PSI1OCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjMuNCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjQ4IiB5PSI3MiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjMuNCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjQ4IiB5PSI4NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjMuNCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjQ4IiB5PSIxMDAiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48L21hc2s+CjwvZGVmcz4KPHJlY3QgeD0iMjYuMiIgeT0iMiIgd2lkdGg9IjEuNiIgaGVpZ2h0PSIxMyIgZmlsbD0iI0M5QTQ2QSIvPgo8cGF0aCBkPSJNMTggMTEyVjMxTDI3IDE0TDM2IDMxVjExMloiIGZpbGw9IiNDOUE0NkEiIG1hc2s9InVybCgjdEkpIi8+CjxwYXRoIGQ9Ik00MSAzMUg1OEM4MyAzMSA5OCA1MCA5OCA3MS41Qzk4IDkzIDgzIDExMiA1OCAxMTJINDFaIiBmaWxsPSIjRjZGMkVBIiBtYXNrPSJ1cmwoI2JJKSIvPgo8cmVjdCB4PSI4IiB5PSIxMTYiIHdpZHRoPSI5MiIgaGVpZ2h0PSIzLjIiIGZpbGw9IiNGNkYyRUEiLz48L2c+PC9zdmc+">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#294652">
+<title>엔터테인먼트 사옥·통임대 전문 | 부동산다움</title>
+<meta name="description" content="연예기획사·엔터테인먼트 회사 사옥 통임대 전문. 강남·서초·성수·마포 통건물 임대 매물과 주변 기획사 분포를 지도로 확인하세요. 압구정역 부동산다움공인중개사사무소 02-555-1165">
+<link rel="canonical" href="https://r-daum.com/ent.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="부동산다움"><meta property="og:url" content="https://r-daum.com/ent.html">
+<meta property="og:title" content="엔터테인먼트 사옥·통임대 전문 | 부동산다움"><meta property="og:description" content="기획사 사옥으로 쓸 통건물 임대 매물을 한 지도에서. 연습실·녹음실·스튜디오 조건까지 현장에서 확인해 드립니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;family=IBM+Plex+Sans+KR:wght@500;600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;family=Montserrat:wght@500;600&amp;display=swap">
+<style>
+:root{--ink:#14191F;--navy:#294652;--navy2:#1F3740;--gold:#BC975E;--cream:#F7F3EC;--line:#E6E0D4;--mut:#6B757D;--red:#B0452B}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--navy);text-decoration:none}button{font-family:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.dmLock{display:inline-flex;align-items:center;gap:11px;line-height:1}.dmMark{height:44px;width:auto;display:block}.dmText{display:inline-flex;flex-direction:column;align-items:center;gap:6px;transform:translateY(3px)}.dmName{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:25px;line-height:.8;letter-spacing:.16em;margin-right:-.16em;color:#294652;white-space:nowrap;position:relative;top:4px}.dmRule{display:none}.dmTag{font-family:Montserrat,Inter,sans-serif;font-weight:600;font-size:7.5px;letter-spacing:.42em;color:#9C7A47;white-space:nowrap;position:relative;top:3px}
+.siteHead{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.headRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;max-width:1280px;margin:0 auto}
+.headRow nav{display:flex;gap:26px;font-weight:700;font-size:15px}.headRow nav a{color:var(--ink)}.headRow nav a.on{color:var(--navy);box-shadow:inset 0 -2px 0 var(--gold)}
+.headTel{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px}
+.hero{background:var(--navy);color:#fff;padding:56px 0 40px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero h1{margin:0 0 14px;font-size:clamp(30px,4.2vw,50px);line-height:1.18;font-weight:900;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{margin:0;max-width:34em;color:#C9D3D8;font-size:16.5px;line-height:1.75}
+.heroStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.18)}
+.heroStats div{padding:16px 14px 4px 0}.heroStats b{display:block;font-size:30px;font-weight:900;color:#fff;font-family:Inter,'Noto Sans KR',sans-serif}.heroStats span{font-size:13px;color:#AFC0C8}
+.heroCta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;font-size:15px;border:0;cursor:pointer}
+.btn.g{background:var(--gold);color:#1B1408}.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.mapSec{padding:28px 0 10px}
+.mapHd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.mapHd h2{margin:0;font-size:24px;font-weight:900}.mapHd h2 small{font-size:14px;font-weight:500;color:var(--mut);margin-left:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tgl{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid #D9C7A6;background:#FBF6EC;color:#6B4E1F;font-weight:800;font-size:14px;cursor:pointer}
+.tgl i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(188,151,94,.25)}
+.tgl[aria-pressed=false]{background:#fff;color:var(--mut);border-color:var(--line)}.tgl[aria-pressed=false] i{background:#C9CDD0;box-shadow:none}
+#map{height:min(62vh,600px);min-height:380px;border-radius:14px;border:1px solid var(--line);background:#EEF1F2}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13px;color:var(--mut)}.legend span{display:inline-flex;align-items:center;gap:6px}
+.lgL{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--navy);color:#fff;font-weight:800;font-size:11px}.lgC{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 1px #A88247}
+.mkL{transform:translate(-50%,-100%);padding:5px 9px;border-radius:8px;background:var(--navy);color:#fff;font:800 12px/1.2 'Noto Sans KR',sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative;cursor:pointer}
+.mkL:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--navy)}
+.mkL.hi{background:var(--red)}.mkL.hi:after{border-top-color:var(--red)}
+.mkC{transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 1px #A88247;cursor:default}
+.mkC b{position:absolute;left:14px;top:-4px;white-space:nowrap;font:700 11px/1 'Noto Sans KR',sans-serif;color:#6B4E1F;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;display:none}
+.showNames .mkC b{display:block}
+.listSec{padding:26px 0 40px}
+.listHd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.listHd h2{margin:0;font-size:22px;font-weight:900}
+.listHd select{min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-weight:700;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:var(--ink);transition:box-shadow .15s,border-color .15s}
+.card:hover,.card.hi{border-color:var(--navy);box-shadow:0 6px 18px rgba(20,25,31,.1)}
+.ph{aspect-ratio:16/10;background:#E9EDF0 center/cover no-repeat;position:relative}
+.ph .no{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9AA3A8;font-size:13px;font-weight:700}
+.ph .fl{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:6px;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.cb .ar{font-size:13px;color:var(--mut);font-weight:700}.cb h3{margin:0;font-size:16px;font-weight:800;line-height:1.45}
+.cb .pr{margin-top:4px;font-size:15px;font-weight:800}.cb .pr em{font-style:normal;color:var(--red)}
+.cb .sub{font-size:12.5px;color:var(--mut)}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.why{background:var(--cream);padding:48px 0}
+.why h2{margin:0 0 18px;font-size:24px;font-weight:900}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.chk li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}.chk b{display:block;font-size:15.5px;margin-bottom:6px}.chk span{font-size:14px;color:#46515B;line-height:1.65}
+.cta{padding:44px 0 60px;text-align:center}.cta h2{margin:0 0 8px;font-size:24px;font-weight:900}.cta p{margin:0 0 20px;color:var(--mut)}
+.cta .btn.n{background:var(--navy);color:#fff}.cta .btn.l{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.foot{border-top:1px solid var(--line);padding:22px 0;font-size:12.5px;color:var(--mut);line-height:1.7}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:860px){.wrap,.headRow{padding-left:18px;padding-right:18px}.headRow nav{display:none}.hero .wrap{grid-template-columns:1fr}.hero{padding:40px 0 28px}#map{height:58vh}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="siteHead"><div class="headRow">
+<a href="/" aria-label="부동산다움 홈" style="display: flex; align-items: center"><span class="dmLock dmLight"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQgMTI0IiB3aWR0aD0iMjA4IiBoZWlnaHQ9IjI0OCI+PGRlZnM+CjxtYXNrIGlkPSJ0TCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiPjxyZWN0IHdpZHRoPSIxMDQiIGhlaWdodD0iMTI0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjEuNSIgeT0iMzgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI0NCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjUwIiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNTYiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI2MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjY4IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNzQiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI4MCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9Ijg2IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iOTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI5OCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjEwNCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImJMIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjEyNCI+PHJlY3Qgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI0OCIgeT0iNDQiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iNTgiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iNzIiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iODYiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iMTAwIiB3aWR0aD0iNTYiIGhlaWdodD0iMy40IiBmaWxsPSIjMDAwIi8+PC9tYXNrPgo8L2RlZnM+CjxyZWN0IHg9IjI2LjIiIHk9IjIiIHdpZHRoPSIxLjYiIGhlaWdodD0iMTMiIGZpbGw9IiNCRTk2NUMiLz4KPHBhdGggZD0iTTE4IDExMlYzMUwyNyAxNEwzNiAzMVYxMTJaIiBmaWxsPSIjQkU5NjVDIiBtYXNrPSJ1cmwoI3RMKSIvPgo8cGF0aCBkPSJNNDEgMzFINThDODMgMzEgOTggNTAgOTggNzEuNUM5OCA5MyA4MyAxMTIgNTggMTEySDQxWiIgZmlsbD0iIzFGMzY0NCIgbWFzaz0idXJsKCNiTCkiLz4KPHJlY3QgeD0iOCIgeT0iMTE2IiB3aWR0aD0iOTIiIGhlaWdodD0iMy4yIiBmaWxsPSIjMUYzNjQ0Ii8+PC9zdmc+" alt="" aria-hidden="true" class="dmMark"><span class="dmRule"></span><span class="dmText"><span class="dmName">DAUM</span><span class="dmTag">REAL ESTATE</span></span></span></a>
+<nav aria-label="주 메뉴"><a href="/#map">임대</a><a href="/buildings.html">매매</a><a href="/deals.html">실거래가</a><a href="/ent.html" class="on" aria-current="page">엔터 사옥</a></nav>
+<a class="headTel" href="tel:025551165" aria-label="전화 상담 02-555-1165">02-555-1165</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+<div><h1>엔터테인먼트 <em>사옥·통임대</em><br>건물 한 채를 통째로</h1>
+<p>연습실·녹음실·촬영 스튜디오와 사무실을 한 건물에 담을 기획사를 위해, 강남·서초를 중심으로 통임대 건물만 모았습니다. 주변에 어떤 기획사들이 자리 잡고 있는지도 지도에서 함께 보세요.</p>
+<div class="heroCta"><a class="btn g" href="#list">통임대 매물 보기</a><a class="btn o" href="/#consult">원하는 조건 남기기</a></div></div>
+<div class="heroStats" aria-live="polite"><div><b id="stN">–</b><span>지금 통임대 매물</span></div><div><b id="stA">–</b><span>최대 전용 면적</span></div><div><b id="stC">–</b><span>지도에 표시한 기획사</span></div></div>
+</div></section>
+
+<section class="mapSec" id="mapSec"><div class="wrap">
+<div class="mapHd"><h2>지도로 보기<small>통임대 매물 · 중대형 기획사</small></h2>
+<div class="ctl"><button type="button" class="tgl" id="tglCo" aria-pressed="true"><i aria-hidden="true"></i><span>기획사 위치 켜짐</span></button>
+<button type="button" class="chip" data-band="" aria-pressed="true">면적 전체</button><button type="button" class="chip" data-band="s" aria-pressed="false">100평 미만</button><button type="button" class="chip" data-band="m" aria-pressed="false">100~300평</button><button type="button" class="chip" data-band="l" aria-pressed="false">300평 이상</button></div></div>
+<div id="map" role="region" aria-label="통임대 매물과 기획사 위치 지도"></div>
+<div class="legend"><span><i class="lgL">월세</i> 통임대 매물 (누르면 아래 목록에서 표시)</span><span><i class="lgC"></i> 매출 100억 이상 또는 직원 30명 이상 기획사 (공시·공공데이터 기준)</span></div>
+</div></section>
+
+<section class="listSec" id="list"><div class="wrap">
+<div class="listHd"><h2 id="listT">통임대 매물</h2><label>정렬 <select id="sort"><option value="new">최근 등록 순</option><option value="big">면적 큰 순</option><option value="cheap">월세 낮은 순</option></select></label></div>
+<div class="grid" id="grid"><div class="empty">매물을 불러오는 중입니다…</div></div>
+<p class="note">※ 지번은 상담 시 안내해 드립니다. 면적은 전용 기준, 금액은 협의 가능.</p>
+</div></section>
+
+<section class="why"><div class="wrap"><h2>기획사 사옥, 이런 것까지 현장에서 확인합니다</h2>
+<ul class="chk">
+<li><b>연습실·녹음실 방음</b><span>층간·이웃 소음 민원 이력, 방음 시공이 가능한 구조와 층고인지 미리 봅니다.</span></li>
+<li><b>건축물 용도</b><span>연습실·스튜디오로 쓰려면 용도 변경이 필요한지 건축물대장으로 먼저 따져 드립니다.</span></li>
+<li><b>장비 반입·주차</b><span>엘리베이터 크기, 차량 진입, 주차 대수와 촬영 차량 대기 공간까지 확인합니다.</span></li>
+<li><b>야간·주말 출입</b><span>보안·출입 시간 제한, 건물 내 다른 임차인 여부를 계약 전에 정리합니다.</span></li>
+</ul></div></section>
+
+<section class="cta"><div class="wrap"><h2>원하는 사옥 조건을 알려 주세요</h2><p>면적·지역·예산을 남겨 주시면 공개하지 않은 매물까지 골라 이메일로 보내 드립니다.</p>
+<div class="heroCta" style="justify-content:center"><a class="btn n" href="/#consult">조건 남기기</a><a class="btn l" href="tel:025551165">02-555-1165</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">부동산다움공인중개사사무소 · 개업공인중개사 안혁준 · 등록번호 제11680-2021-00537호 · 서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호 · 02-555-1165<br>기획사 위치는 대중문화예술기획업 등록 정보·전자공시·금융위원회 기업 정보로 표시한 참고용이며, 실제 사옥 위치와 다를 수 있습니다.</div></footer>
+
+<script>
+(function () {
+  var URL0 = 'https://script.google.com/macros/s/AKfycbyevvh7GTqebd5C3a8A2e8dKpkh2ujZeQL0i0xBYo9MvdvMwZ9g67u2yC89kRqKkLoKJg/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var Q = function (k) { return URL0 + (URL0.indexOf('?') < 0 ? '?' : '&') + k; };
+  var photoUrl = function (id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); };
+  var ITEMS = [], COS = [], BAND = '', SORT = 'new', MAP = null, MK = {}, CMK = [], CO_ON = true;
+  try { CO_ON = localStorage.getItem('entCoOn') !== '0'; } catch (e) { }
+  var isB = function (x) { return (x.cats || []).indexOf('building') >= 0 || /통임대|건물\s*전체|전층|사옥/.test(String(x.floor || '') + ' ' + String(x.title || '')); };
+  var man = function (v) { v = +v || 0; if (!v) return ''; if (v >= 10000) { var e = Math.floor(v / 10000), r = Math.round(v % 10000); return e + '억' + (r ? ' ' + r.toLocaleString('ko-KR') + '만' : ''); } return Math.round(v).toLocaleString('ko-KR') + '만'; };
+  var flS = function (f) { return String(f || '').replace(/\s+/g, '').replace(/^통임대\((.*)\)$/, '통임대 $1').replace(/^통임대$/, '통임대'); };
+  var dt = function (x) { var m = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(x.date || '')); return m ? +m[1] * 1e4 + +m[2] * 100 + +m[3] : 0; };
+  var bandOf = function (a) { a = +a || 0; return a >= 300 ? 'l' : a >= 100 ? 'm' : 's'; };
+  function view() { return ITEMS.filter(function (x) { return !BAND || bandOf(x.area) === BAND; }).sort(function (a, b) { return SORT === 'big' ? (b.area || 0) - (a.area || 0) : SORT === 'cheap' ? (a.rent || 9e9) - (b.rent || 9e9) : dt(b) - dt(a); }); }
+  function paintList() {
+    var L = view(); $('listT').textContent = '통임대 매물 ' + L.length + '건';
+    $('grid').innerHTML = L.length ? L.map(function (x) {
+      var ph = (x.photos || [])[0];
+      return '<a class="card" id="c_' + esc(x.id) + '" data-id="' + esc(x.id) + '" href="/#item/' + encodeURIComponent(x.id) + '"><div class="ph"' + (ph ? ' style="background-image:url(\'' + esc(photoUrl(ph, 640)) + '\')"' : '') + '>' + (ph ? '' : '<span class="no">사진은 상담 시 보내 드립니다</span>') + '<span class="fl">' + esc(flS(x.floor)) + '</span></div>' +
+        '<div class="cb"><span class="ar">' + esc([x.gu, x.dong].filter(Boolean).join(' ')) + (x.area ? ' · 전용 ' + Math.round(x.area).toLocaleString('ko-KR') + '평' : '') + (x.totArea ? ' · 연면적 ' + Math.round(x.totArea / 3.3058).toLocaleString('ko-KR') + '평' : '') + '</span><h3>' + esc(String(x.title || '').replace(/^\S+동\s*/, '')) + '</h3>' +
+        '<span class="pr">보증금 ' + esc(x.depText || man(x.dep)) + ' / 월세 <em>' + esc(x.rentText || man(x.rent)) + '</em></span><span class="sub">' + esc([x.premium, x.parking ? '주차 ' + x.parking : '', x.station].filter(Boolean).join(' · ')) + '</span></div></a>';
+    }).join('') : '<div class="empty">조건에 맞는 통임대 매물이 지금은 없습니다. 원하는 조건을 남겨 주시면 새로 나오는 매물을 먼저 알려 드립니다.</div>';
+    paintMarks();
+  }
+  function stats() {
+    $('stN').textContent = ITEMS.length + '건';
+    var mx = ITEMS.reduce(function (m, x) { return Math.max(m, +x.area || 0); }, 0); $('stA').textContent = mx ? Math.round(mx).toLocaleString('ko-KR') + '평' : '–';
+    $('stC').textContent = COS.length ? COS.length + '곳' : '–';
+  }
+  function paintMarks() {
+    if (!MAP) return; var on = {}; view().forEach(function (x) { on[x.id] = 1; });
+    Object.keys(MK).forEach(function (k) { MK[k].setMap(on[k] ? MAP : null); });
+  }
+  function hi(id, on) { var m = MK[id], el = m && m.getElement && m.getElement(), c = $('c_' + id); if (el) { var d = el.querySelector('.mkL'); if (d) d.classList.toggle('hi', on); } if (c) c.classList.toggle('hi', on); if (m) m.setZIndex(on ? 900 : 100); }
+  function drawItems() {
+    if (!MAP) return; Object.keys(MK).forEach(function (k) { MK[k].setMap(null); }); MK = {};
+    ITEMS.forEach(function (x) {
+      if (!(+x.lat && +x.lng)) return;
+      var m = new naver.maps.Marker({ position: new naver.maps.LatLng(+x.lat, +x.lng), map: MAP, zIndex: 100, title: x.title, icon: { content: '<div class="mkL">' + esc(x.area ? Math.round(x.area) + '평 · ' : '') + esc(x.rentText || man(x.rent)) + '</div>', anchor: new naver.maps.Point(0, 0) } });
+      naver.maps.Event.addListener(m, 'click', function () { var c = $('c_' + x.id); if (c) { c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); hi(x.id, true); setTimeout(function () { hi(x.id, false); }, 2200); } });
+      MK[x.id] = m;
+    });
+    paintMarks();
+  }
+  function drawCos() {
+    if (!MAP) return; CMK.forEach(function (m) { m.setMap(null); }); CMK = [];
+    if (!CO_ON) return;
+    COS.forEach(function (c) { CMK.push(new naver.maps.Marker({ position: new naver.maps.LatLng(c.lat, c.lng), map: MAP, zIndex: 40, title: c.n + ' · ' + c.g, icon: { content: '<div class="mkC"><b>' + esc(c.n) + '</b></div>', anchor: new naver.maps.Point(0, 0) } })); });
+  }
+  function tglPaint() { var b = $('tglCo'); b.setAttribute('aria-pressed', CO_ON ? 'true' : 'false'); b.querySelector('span').textContent = CO_ON ? '기획사 위치 켜짐' : '기획사 위치 꺼짐'; }
+  $('tglCo').onclick = function () { CO_ON = !CO_ON; try { localStorage.setItem('entCoOn', CO_ON ? '1' : '0'); } catch (e) { } tglPaint(); drawCos(); };
+  tglPaint();
+  document.querySelectorAll('[data-band]').forEach(function (b) { b.onclick = function () { BAND = b.getAttribute('data-band'); document.querySelectorAll('[data-band]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); paintList(); }; });
+  $('sort').onchange = function () { SORT = this.value; paintList(); };
+  $('grid').addEventListener('mouseover', function (e) { var c = e.target.closest('.card'); if (c) hi(c.getAttribute('data-id'), true); });
+  $('grid').addEventListener('mouseout', function (e) { var c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) hi(c.getAttribute('data-id'), false); });
+  function initMap() {
+    MAP = new naver.maps.Map('map', { center: new naver.maps.LatLng(37.5172, 127.0350), zoom: 13, scaleControl: false, mapDataControl: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT } });
+    var nm = function () { $('map').classList.toggle('showNames', MAP.getZoom() >= 15); }; naver.maps.Event.addListener(MAP, 'zoom_changed', nm); nm();
+    drawItems(); drawCos();
+  }
+  var sc = document.createElement('script'); sc.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg'; sc.onload = initMap; sc.onerror = function () { $('map').innerHTML = '<div class="empty" style="margin:20px">지도를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>'; }; document.head.appendChild(sc);
+  /* 매물: 우리 매물(공개) + 공실 매물관 중 통임대 */
+  var par = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
+  var pF = fetch(URL0).then(function (r) { return r.text(); }).then(par).catch(function () { return null; });
+  var pG = fetch(Q('gs=1')).then(function (r) { return r.text(); }).then(par).catch(function () { return null; });
+  Promise.all([pF, pG]).then(function (a) {
+    var have = {}, L = [];
+    ((a[0] && a[0].items) || []).forEach(function (x) { if (isB(x)) { have[x.id] = 1; L.push(x); } });
+    ((a[1] && a[1].rows) || []).forEach(function (r) { if (have[r[0]]) return; var x = { id: r[0], cats: String(r[1] || '').split(','), title: r[3], gu: r[4], dong: r[5], floor: r[6], area: +r[7] || 0, dep: +r[8] || 0, rent: +r[9] || 0, depText: r[10], rentText: r[11], premium: r[13], parking: r[14], date: r[18], lat: +r[19], lng: +r[20], photos: [] }; if (isB(x)) L.push(x); });
+    ITEMS = L; stats(); paintList(); drawItems();
+  });
+  fetch(Q('entco=1')).then(function (r) { return r.json(); }).then(function (j) { COS = (j && j.list) || []; stats(); drawCos(); }).catch(function () { });
+})();
+</script>
+</body>
+</html>
