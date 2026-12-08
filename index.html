@@ -4943,7 +4943,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           if (done && !box.querySelector('.dtSvFix')) try { svFixUi(box, pano, it, fx); } catch (e) { }
         });
         var show = function () {
-          if (done) return; done = true; face(); if (svFix.ok) try { svFixUi(box, pano, it, fx); } catch (e) { }
+          if (done) return; done = true; face();
+          (function keep() { if (!document.body.contains(box)) return; try { if (window.MGR && MGR.on() && !box.querySelector('.dtSvFix')) svFixUi(box, pano, it, fx); } catch (e) { } setTimeout(keep, 1000); })();   /* 고정 버튼이 늘 떠 있게 (매니저 로그인이 늦게 끝나거나 서버 답이 늦어도) */
           box.classList.add('hasPano'); box._pano = pano;
           var tag = document.createElement('span'); tag.className = 'dtPanoTag';
           tag.innerHTML = DT.it && DT.it.rt ? '네이버 거리뷰 · 실거래 건물' : '거리뷰 · 현장 사진은 상담 시 보내드립니다';
