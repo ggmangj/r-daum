@@ -4889,9 +4889,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     });
   }
   /* 거리뷰 고정: 직원이 고른 장면(위치·방향·확대)을 매물번호별로 저장 → 상세·PDF·브리핑이 그 장면으로 */
-  var SVF = null;
+  var SVF = null, SVFV = null;
+  try { SVFV = JSON.parse(localStorage.getItem('svfix1') || 'null'); } catch (e) { }   /* 지난번 받은 고정 목록을 먼저 써서 바로 띄움 (새 목록은 뒤에서 받아 바뀐 것만 반영) */
   function svFix() {
-    if (!SVF) SVF = (SHEET_URL ? fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'svfix=1').then(function (r) { return r.json(); }).then(function (j) { return (j && j.sv) || {}; }) : Promise.resolve({})).catch(function () { SVF = null; return {}; });
+    if (!SVF) SVF = (SHEET_URL ? fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'svfix=1').then(function (r) { return r.json(); }).then(function (j) { var m = (j && j.sv) || {}; SVFV = m; svFix.ok = 1; try { localStorage.setItem('svfix1', JSON.stringify(m)); } catch (e) { } return m; }) : Promise.resolve({})).catch(function () { SVF = null; return SVFV || {}; });
     return SVF;
   }
   function svFixUi(box, pano, it, fx) {   /* 매니저 모드에서만: 「이 장면으로 고정」 · 「고정 풀기」 */
@@ -4913,21 +4914,20 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   // 현장 사진이 없으면 네이버 거리뷰(파노라마)를 대신 보여줌 · 거리뷰가 없는 곳은 '사진 준비 중' 유지
   function detailPano(it) {
     var box = $('dtNoPhoto'); if (!box || !isFinite(it.lat) || !it.lat) return;
+    try { svFix(); } catch (e) { }
     var tries = 0, done = false;
     (function go() {
       if (!$('dtNoPhoto') || $('dtNoPhoto') !== box) return;
       var ok = window.naver && naver.maps && naver.maps.Panorama && M && M.kind === 'naver';
       if (!ok) { if (++tries === 20) panoKick(); if (tries < 150 && !(M && M.kind === 'leaflet')) setTimeout(go, 200); return; }
-      if (go.fx === undefined) { go.fx = null; Promise.race([svFix(), new Promise(function (r) { setTimeout(function () { r({}); }, 2500); })]).then(function (m) { go.fx = (m && m[it.id]) || 0; go(); }); return; }
-      if (go.fx === null) return;
-      var fx = go.fx || null;
+      var fx = (SVFV && SVFV[it.id]) || null;   /* 기다리지 않음: 아는 고정값으로 바로 띄우고, 서버 목록이 오면 다르면 옮김 */
       try {
         var target = fx ? new naver.maps.LatLng(fx.lat, fx.lng) : new naver.maps.LatLng(it.lat, it.lng);
         var host = document.createElement('div'); host.className = 'dtPanoHost';
         var inner = document.createElement('div'); inner.style.cssText = 'width:100%;height:100%';
         host.appendChild(inner); box.appendChild(host);
         var sz = function () { return new naver.maps.Size(Math.max(200, box.clientWidth), Math.max(150, box.clientHeight)); };
-        var popt = { size: sz(), position: target, pov: fx ? { pan: fx.pan, tilt: fx.tilt, fov: fx.fov } : { pan: 0, tilt: 5, fov: 100 }, aroundControl: false, flightSpot: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position && naver.maps.Position.TOP_RIGHT }, logoControl: true }; if (fx && fx.pid) popt.panoId = fx.pid;
+        var popt = { size: sz(), position: target, pov: fx ? { pan: fx.pan, tilt: fx.tilt, fov: fx.fov } : { pan: 0, tilt: 5, fov: 100 }, aroundControl: false, flightSpot: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position && naver.maps.Position.TOP_RIGHT }, logoControl: true }; 
         var pano = new naver.maps.Panorama(inner, popt);
         var face = function () {
           if (fx) { if (!face.once) { face.once = 1; try { pano.setPov({ pan: fx.pan, tilt: fx.tilt, fov: fx.fov }); } catch (e) { } } return; }   /* 고정된 장면은 그대로 */
@@ -4938,8 +4938,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
             pano.setPov({ pan: (brg + 360) % 360, tilt: 5, fov: 100 });
           } catch (e) { }
         };
+        svFix().then(function (m) {   /* 서버의 최신 고정값 */
+          var nf = (m && m[it.id]) || null, same = function (a, b) { return !a && !b || a && b && a.lat === b.lat && a.lng === b.lng && a.pan === b.pan && a.tilt === b.tilt && a.fov === b.fov; };
+          if (!same(nf, fx)) { fx = nf; face.once = 0; try { if (fx) { pano.setPosition(new naver.maps.LatLng(fx.lat, fx.lng)); pano.setPov({ pan: fx.pan, tilt: fx.tilt, fov: fx.fov }); } else { pano.setPosition(new naver.maps.LatLng(it.lat, it.lng)); } } catch (e) { } }
+          if (done && !box.querySelector('.dtSvFix')) try { svFixUi(box, pano, it, fx); } catch (e) { }
+        });
         var show = function () {
-          if (done) return; done = true; face(); try { svFixUi(box, pano, it, fx); } catch (e) { }
+          if (done) return; done = true; face(); if (svFix.ok) try { svFixUi(box, pano, it, fx); } catch (e) { }
           box.classList.add('hasPano'); box._pano = pano;
           var tag = document.createElement('span'); tag.className = 'dtPanoTag';
           tag.innerHTML = DT.it && DT.it.rt ? '네이버 거리뷰 · 실거래 건물' : '거리뷰 · 현장 사진은 상담 시 보내드립니다';
