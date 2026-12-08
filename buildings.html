@@ -1057,7 +1057,7 @@ body.detailMode .dtFloatBack.show{opacity:1;transform:translate(0,-50%)}
 .dtPanoHost{position:absolute;inset:0;z-index:1;opacity:0;overflow:hidden}
 .dtNoPhoto.hasPano .dtPanoHost{opacity:1}
 .dtNoPhoto>.dtSnap,.dtNoPhoto>.dtSnapTag{display:none}
-.dtSvFix{position:absolute;left:12px;top:12px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 80px)}.dtSvFix button{padding:7px 12px;border:0;border-radius:8px;background:#294652;color:#fff;font:700 12.5px/1 'Noto Sans KR',sans-serif;cursor:pointer}.dtSvFix button[data-a=clr]{background:#fff;color:#294652}.dtSvFix span{padding:5px 9px;border-radius:999px;background:rgba(20,25,31,.72);color:#fff!important;font-size:11.5px!important}
+.dtSvFix{position:absolute;left:12px;top:12px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 80px)}.dtSvFix button{padding:7px 12px;border:0;border-radius:8px;background:#294652;color:#fff;font:700 12.5px/1 'Noto Sans KR',sans-serif;cursor:pointer}.dtSvFix button[data-a=clr]{background:#fff;color:#294652}.dtSvFix span{padding:5px 9px;border-radius:999px;background:rgba(20,25,31,.72);color:#fff!important;font-size:11.5px!important}.dtSvFix span.ok{background:#1E7A4F;font-weight:700}.dtSvFix.busy button{opacity:.7;cursor:wait}.dtSvFix.done span.ok{animation:svOk 1.2s ease-out}@keyframes svOk{0%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(30,122,79,.35)}100%{transform:none;box-shadow:none}}@media (prefers-reduced-motion:reduce){.dtSvFix.done span.ok{animation:none}}
 @media print{.dtSvFix{display:none!important}}
 .dtNoPhoto.hasPano>svg,.dtNoPhoto.hasPano>b,.dtNoPhoto.hasPano>span:not(.dtPanoTag){visibility:hidden}
 .dtPanoTag{position:absolute;left:14px;bottom:14px;z-index:2;padding:7px 12px;border-radius:999px;background:rgba(20,25,31,.72);color:#FFFFFF!important;font-size:12.5px!important;font-weight:600;line-height:1.2!important;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -4897,14 +4897,17 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function svFixUi(box, pano, it, fx) {   /* 매니저 모드에서만: 「이 장면으로 고정」 · 「고정 풀기」 */
     if (!(window.MGR && MGR.on() && MGR.svSet)) return;
     var bar = document.createElement('div'); bar.className = 'dtSvFix';
-    var paint = function (on) { bar.innerHTML = '<button type="button" data-a="set">📌 ' + (on ? '지금 장면으로 다시 고정' : '이 장면으로 고정') + '</button>' + (on ? '<button type="button" data-a="clr">고정 풀기</button><span>고정됨 · PDF·브리핑도 이 장면</span>' : '<span>원하는 곳으로 옮기고 방향·확대를 맞춘 뒤 누르세요</span>'); };
+    var paint = function (on, msg) { bar.innerHTML = '<button type="button" data-a="set">📌 ' + (on ? '지금 장면으로 다시 고정' : '이 장면으로 고정') + '</button>' + (on ? '<button type="button" data-a="clr">고정 풀기</button>' : '') + '<span class="' + (msg ? 'ok' : '') + '">' + (msg || (on ? '고정됨 · PDF·브리핑도 이 장면' : '원하는 곳으로 옮기고 방향·확대를 맞춘 뒤 누르세요')) + '</span>'; };
     paint(!!fx); box.appendChild(bar);
     bar.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return; e.stopPropagation(); var a = b.getAttribute('data-a'), o = null;
       if (a === 'set') { try { var q = pano.getPosition(), pv = pano.getPov() || {}, L = (pano.getLocation && pano.getLocation()) || {}; o = { lat: q.lat(), lng: q.lng(), pan: pv.pan || 0, tilt: pv.tilt || 0, fov: pv.fov || 100, pid: L.panoId || L.id || '' }; } catch (x) { alert('거리뷰 위치를 읽지 못했습니다'); return; } }
-      b.disabled = true;
-      MGR.svSet(it.id, o).then(function (r) { if (!r || r.ok === false) throw new Error((r && r.error) || '저장 실패'); svFix().then(function (m) { if (o) m[it.id] = r.sv || o; else delete m[it.id]; }); paint(!!o); box.querySelectorAll('.dtSnap,.dtSnapTag').forEach(function (x) { x.remove(); }); box.classList.remove('hasSnap'); })
-        .catch(function (x) { b.disabled = false; alert('거리뷰 고정 저장 실패: ' + (x && x.message || x)); });
+      b.disabled = true; b.textContent = '저장 중…'; bar.classList.add('busy');
+      MGR.svSet(it.id, o).then(function (r) { if (!r || r.ok === false) throw new Error((r && r.error) || '저장 실패'); svFix().then(function (m) { if (o) m[it.id] = r.sv || o; else delete m[it.id]; });
+        var tm = new Date(), hm = ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
+        bar.classList.remove('busy'); paint(!!o, o ? '✓ ' + hm + ' 이 장면으로 고정했습니다 · PDF·브리핑도 이 장면' : '✓ ' + hm + ' 고정을 풀었습니다 · 처음 위치로 돌아갑니다');
+        bar.classList.remove('done'); void bar.offsetWidth; bar.classList.add('done'); box.querySelectorAll('.dtSnap,.dtSnapTag').forEach(function (x) { x.remove(); }); box.classList.remove('hasSnap'); })
+        .catch(function (x) { bar.classList.remove('busy'); paint(!!fx); alert('거리뷰 고정 저장 실패: ' + (x && x.message || x)); });
     };
   }
   // 현장 사진이 없으면 네이버 거리뷰(파노라마)를 대신 보여줌 · 거리뷰가 없는 곳은 '사진 준비 중' 유지
