@@ -1055,6 +1055,7 @@ body.detailMode .dtFloatBack.show{opacity:1;transform:translate(0,-50%)}
 <style id="panoCss">
 .dtPanoHost{position:absolute;inset:0;z-index:1;opacity:0;overflow:hidden}
 .dtNoPhoto.hasPano .dtPanoHost{opacity:1}
+.dtNoPhoto>.dtSnap,.dtNoPhoto>.dtSnapTag{display:none}
 .dtNoPhoto.hasPano>svg,.dtNoPhoto.hasPano>b,.dtNoPhoto.hasPano>span:not(.dtPanoTag){visibility:hidden}
 .dtPanoTag{position:absolute;left:14px;bottom:14px;z-index:2;padding:7px 12px;border-radius:999px;background:rgba(20,25,31,.72);color:#FFFFFF!important;font-size:12.5px!important;font-weight:600;line-height:1.2!important;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media (max-width:760px){.dtPanoTag{left:10px;bottom:10px;font-size:11.5px!important}}
@@ -1559,6 +1560,9 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
  .dtKeep{break-inside:avoid}
  .pg1{display:flex;flex-direction:column;min-height:348mm}.pg1>*{flex:none}
  .pg1.hasGal>.dtGal{flex:1 1 0;min-height:34mm;grid-template-rows:minmax(0,1fr)}
+ .dtNoPhoto.hasSnap{display:block!important;position:relative;padding:0!important;background:#E9EDF0!important;border-radius:10px!important;margin:0!important;width:100%!important;aspect-ratio:16/9}.dtNoPhoto.hasSnap>*:not(.dtSnap):not(.dtSnapTag){display:none!important}
+ .dtNoPhoto.hasSnap>.dtSnap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.pg1.hasGal>.dtNoPhoto.hasSnap{flex:1 1 0;min-height:34mm;aspect-ratio:auto}
+ .dtSnapTag{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:999px;background:rgba(20,25,31,.72);color:#fff!important;font-size:10px!important;font-weight:600}
  .pg1 .dtGal .dtMainWrap{height:100%}.pg1 .dtGal .dtMainImg{aspect-ratio:auto!important;height:100%!important;position:relative}.pg1 .dtGal .dtMainImg img{position:absolute;inset:0}
  .pg1 .dtGal .dtThumbs{height:100%}
  .pg1>.dtSec:has(.dtMapSnap),.pg1>.dtSec:has(.dtMapPrint[src]){margin-top:auto!important;padding-top:12px}
@@ -4617,7 +4621,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       try { var sx = 0; list.forEach(function (x) { var pts = x.r.pts, q = pts[Math.min(pts.length - 1, Math.max(1, Math.floor(pts.length / 4)))]; sx += q[0] - it.lng; }); east = sx > 0; } catch (e) { }   // 매물이 동선의 오른쪽이면 글자 상자를 왼쪽에
       try { mp.fitBounds(bounds, east ? { top: 40, right: 60, bottom: 30, left: 200 } : { top: 40, right: 220, bottom: 30, left: 40 }); } catch (e) { mp.fitBounds(bounds); }
       new naver.maps.Marker({ position: new naver.maps.LatLng(it.lat, it.lng), map: mp, zIndex: 300, icon: { content: '<div class="walkBox' + (east ? ' w' : '') + '">' + tags.join('') + '</div>', anchor: new naver.maps.Point(0, 0) } });   // 역·출구·도보 시간은 매물 바로 옆에 모아서
-      var lg = document.createElement('div'); lg.className = 'walkLegend'; lg.innerHTML = legend.join('');
+      var lg = document.createElement('div'); lg.className = 'walkLegend'; lg.innerHTML = legend.join(''); if (DT.el && DT.el.querySelector('.rtLoc')) lg.style.display = 'none';   /* 임대: 지도 오른쪽 지하철 표에 거리·시간이 있으니 지도 밑 안내 줄은 숨김 */
       var host = $('dtMap'); if (host && host.parentNode) { host.parentNode.querySelectorAll('.walkLegend').forEach(function (o) { o.remove(); }); host.parentNode.insertBefore(lg, host.nextSibling); }   /* 다시 그릴 때 두 줄씩 쌓이지 않게 */
     });
   }
@@ -4679,7 +4683,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var main = DT.el.querySelector('.dtMain'), grid = DT.el.querySelector('.dtGrid'); if (!main || !grid) return;
     var kids = [].slice.call(main.children), sl = DT.it && DT.it.sale && !DT.it.shop, cut = sl ? kids.findIndex(function (e) { return e.classList.contains('dtBldG'); }) : -1;
     var list = [DT.el.querySelector('.dtPrintHead'), DT.el.querySelector('.dtHead')].concat(sl ? (cut < 0 ? [] : kids.slice(0, cut)) : kids.filter(function (e) { return !e.classList.contains('dtBldG') && !e.querySelector('.dtOffice'); }));   /* 빌딩 매매: 첫 쪽은 사진·요약·위치까지, 나머지는 화면 순서대로 */
-    var box = document.createElement('div'); box.className = 'pg1' + (main.querySelector('.dtGal') ? ' hasGal' : '');
+    var box = document.createElement('div'); box.className = 'pg1' + (main.querySelector('.dtGal,.dtNoPhoto.hasSnap') ? ' hasGal' : '');
     grid.parentNode.insertBefore(box, grid);
     PG1 = [];
     list.forEach(function (e) { if (!e) return; PG1.push([e, e.parentNode, e.nextSibling]); box.appendChild(e); });
@@ -4690,6 +4694,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   window.addEventListener('afterprint', function () { pg1Unwrap(); unkeepHeads(); });
   function loadMapPrint(done) {
+    if (done && !loadMapPrint.snap && DT.it && DT.el && DT.el.querySelector('#dtNoPhoto') && !DT.el.querySelector('.dtSnap')) { loadMapPrint.snap = 1; panoSnap(DT.it, 9000).then(function () { loadMapPrint.snap = 0; loadMapPrint(done); }); return; }
     prepPrintGal(); keepHeads(); pg1Wrap();
     if (snapMap()) { done && done(); return; }
     var im = DT.el && DT.el.querySelector('.dtMapPrint'); if (!im) { done && done(); return; }
@@ -4708,19 +4713,19 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function rentTrHtml(it) { trCssOnce(); rentSt(it); return saleTrHtml(it, 1) || ''; }
   function rentBus(it) {   // 버스 정류장: 홈페이지 연동 서버(서울시 정류소정보) — 매물 위치 근처 300m
-    if (it.bus || it.busTry || it.sale || it.rt || !SHEET_URL || !isFinite(it.lat) || !it.lat) return; it.busTry = 1;
-    fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'busq=1&lat=' + (+it.lat).toFixed(5) + '&lng=' + (+it.lng).toFixed(5)).then(function (r) { return r.json(); }).then(function (d) {
+    if (it.bus || it.busTry || it.sale || it.rt || !SHEET_URL || !isFinite(it.lat) || !it.lat) return it._busP; it.busTry = 1;
+    return it._busP = fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'busq=1&lat=' + (+it.lat).toFixed(5) + '&lng=' + (+it.lng).toFixed(5)).then(function (r) { return r.json(); }).then(function (d) {
       if (!(d && d.ok && d.list && d.list.length)) return; it.bus = d.list;
       if (DT.it !== it || !DT.el) return;
       var box = DT.el.querySelector('.rtLoc'); if (!box) return; var old = box.querySelector(':scope>.slTr'), h = saleTrHtml(it, 1); if (!h) return;
       if (old) old.outerHTML = h; else box.insertAdjacentHTML('beforeend', h);
       if (it._mp) try { busMarks(it._mp, it); } catch (e) { }
-    }).catch(function () { it.busTry = 0; });
+    }).catch(function () { it.busTry = 0; it._busP = null; });
   }
   var TRCSS = 0;
   function trCssOnce() {
-    if (TRCSS || SALE_CSS_HAS_TR()) return; TRCSS = 1;
-    var st = document.createElement('style'); st.textContent = TR_CSS + RT_TR_CSS; document.head.appendChild(st);
+    if (TRCSS) return; TRCSS = 1;   /* 매매 화면 CSS에 지하철·버스 표가 이미 있어도 임대용 규칙(RT_TR_CSS: 정렬·안내 줄 숨김)은 따로 넣어야 함 */
+    var st = document.createElement('style'); st.textContent = (SALE_CSS_HAS_TR() ? '' : TR_CSS) + RT_TR_CSS; document.head.appendChild(st);
   }
   function detailMap(it) {
     var el = $('dtMap'); if (!el) return;
@@ -4819,6 +4824,55 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (!NAVER_KEY || PANO_KICK > 3) return;
     try { loadScript('https://oapi.map.naver.com/openapi/v3/maps-panorama.js?ncpKeyId=' + encodeURIComponent(NAVER_KEY) + '&t=' + Date.now()).catch(function () { }); } catch (e) { }
   }
+  /* PDF·상세 브리핑: 사진 없는 매물은 거리뷰 장면을 그림으로 (거리뷰는 3D 화면이라 인쇄·복사가 안 됨 → 거리뷰 원본 사진 6면에서 같은 장면을 그려 넣음) */
+  var PFACE = {};
+  function panoCam(p) { try { var v = p._panoModel._panoInfoProxy._panoInfo._cameraPan; if (typeof v === 'number') return v; } catch (e) { } var r = 0, seen = []; var walk = function (o, d) { if (!o || typeof o !== 'object' || seen.indexOf(o) >= 0 || d > 5) return false; seen.push(o); for (var k in o) { var v; try { v = o[k]; } catch (e) { continue; } if (k === '_cameraPan' && typeof v === 'number') { r = v; return true; } if (v && typeof v === 'object' && !(v instanceof Node) && walk(v, d + 1)) return true; } return false; }; try { walk(p, 0); } catch (e) { } return r; }
+  function panoFacesGet(id) {
+    if (PFACE[id]) return PFACE[id];
+    var F = ['f', 'b', 'l', 'r', 'u', 'd'], sv = null;
+    var one = function (f) {
+      return fetch('https://panorama.pstatic.net/image/' + id + '/512/T/' + f, { mode: 'cors' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).catch(function () {
+        if (!SHEET_URL) throw new Error('no server');
+        if (!sv) sv = fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'panof=' + encodeURIComponent(id)).then(function (r) { return r.json(); });
+        return sv.then(function (m) { if (!m || !m[f]) throw new Error('거리뷰 사진 없음'); return fetch(m[f]).then(function (r) { return r.blob(); }); });
+      }).then(function (b) { return createImageBitmap(b); }).then(function (bm) { var c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; var g = c.getContext('2d'); g.drawImage(bm, 0, 0); return { S: bm.width, d: g.getImageData(0, 0, bm.width, bm.height).data }; });
+    };
+    PFACE[id] = Promise.all(F.map(one)).then(function (L) { var o = {}; F.forEach(function (f, i) { o[f] = L[i]; }); return o; }).catch(function (e) { delete PFACE[id]; throw e; });
+    return PFACE[id];
+  }
+  function panoDraw(F, yaw, pitch, fov, w, h) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'), o = g.createImageData(w, h), D = o.data, r = Math.PI / 180, fl = (w / 2) / Math.tan(fov * r / 2), cy = Math.cos(yaw * r), sy = Math.sin(yaw * r), cp = Math.cos(pitch * r), sp = Math.sin(pitch * r), n = 0, a = 0, b = 0;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var x = i + .5 - w / 2, y = h / 2 - j - .5, y2 = y * cp + fl * sp, z2 = -y * sp + fl * cp, X = x * cy + z2 * sy, Z = -x * sy + z2 * cy, Y = y2, ax = Math.abs(X), ay = Math.abs(Y), az = Math.abs(Z), f, u, v;
+      if (az >= ax && az >= ay) { if (Z > 0) { f = 'f'; u = X / az; v = -Y / az; } else { f = 'b'; u = -X / az; v = -Y / az; } } else if (ax >= ay) { if (X > 0) { f = 'r'; u = -Z / ax; v = -Y / ax; } else { f = 'l'; u = Z / ax; v = -Y / ax; } } else if (Y > 0) { f = 'u'; u = X / ay; v = Z / ay; } else { f = 'd'; u = X / ay; v = -Z / ay; }
+      var q = F[f], S = q.S, px = Math.min(S - 1, Math.max(0, ((u + 1) / 2 * S) | 0)), py = Math.min(S - 1, Math.max(0, ((v + 1) / 2 * S) | 0)), k = (py * S + px) * 4, t = (j * w + i) * 4;
+      D[t] = q.d[k]; D[t + 1] = q.d[k + 1]; D[t + 2] = q.d[k + 2]; D[t + 3] = 255;
+      if ((t & 1023) === 0) { var L = D[t] * .3 + D[t + 1] * .59 + D[t + 2] * .11; n++; a += L; b += L * L; }
+    }
+    if (n && Math.sqrt(Math.max(0, b / n - (a / n) * (a / n))) < 7) return null;   /* 거의 한 색이면 실패로 */
+    g.putImageData(o, 0, 0); return c.toDataURL('image/jpeg', .88);
+  }
+  function panoSnap(it, ms) {   /* 사진 없는 매물: 거리뷰가 뜨길 기다렸다가 그림으로 → .dtNoPhoto 안에 인쇄용 그림 */
+    var box = DT.el && DT.el.querySelector('#dtNoPhoto'); if (!box || box.querySelector('.dtSnap')) return Promise.resolve();
+    var t0 = Date.now(), lim = ms || 9000;
+    return new Promise(function (res) {
+      (function wait() {
+        if (!document.body.contains(box)) return res();
+        if (!box._pano) { if (Date.now() - t0 < lim && (Date.now() - t0 < 3000 || box.querySelector('.dtPanoHost'))) return setTimeout(wait, 250); return res(); }   /* 거리뷰가 없는 곳이면 오래 기다리지 않음 */
+        try {
+          var p = box._pano, L = (p.getLocation && p.getLocation()) || {}, id = L.panoId || L.id || (p.getPanoId && p.getPanoId());
+          if (!id) { if (Date.now() - t0 < lim) return setTimeout(wait, 300); return res(); }
+          var pv = p.getPov() || { pan: 0, tilt: 5, fov: 100 };
+          var to = setTimeout(res, Math.max(2500, lim - (Date.now() - t0)));
+          panoFacesGet(id).then(function (F) {
+            var im = panoDraw(F, (pv.pan || 0) - panoCam(p), Math.max(-10, Math.min(25, pv.tilt || 5)), Math.min(100, pv.fov || 90), 1280, 760);
+            if (im && document.body.contains(box)) { box.insertAdjacentHTML('beforeend', '<img class="dtSnap" alt="거리뷰 사진" src="' + im + '"><span class="dtSnapTag">네이버 거리뷰 · 현장 사진은 상담 시 보내드립니다</span>'); box.classList.add('hasSnap'); }
+            clearTimeout(to); res();
+          }).catch(function () { clearTimeout(to); res(); });
+        } catch (e) { res(); }
+      })();
+    });
+  }
   // 현장 사진이 없으면 네이버 거리뷰(파노라마)를 대신 보여줌 · 거리뷰가 없는 곳은 '사진 준비 중' 유지
   function detailPano(it) {
     var box = $('dtNoPhoto'); if (!box || !isFinite(it.lat) || !it.lat) return;
@@ -4844,7 +4898,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         };
         var show = function () {
           if (done) return; done = true; face();
-          box.classList.add('hasPano');
+          box.classList.add('hasPano'); box._pano = pano;
           var tag = document.createElement('span'); tag.className = 'dtPanoTag';
           tag.innerHTML = DT.it && DT.it.rt ? '네이버 거리뷰 · 실거래 건물' : '거리뷰 · 현장 사진은 상담 시 보내드립니다';
           box.appendChild(tag);
@@ -5864,10 +5918,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       await bkSleep(700);
       await bkWait(function () { var h = $('dtMap'); return !h || [].every.call(h.querySelectorAll('img'), function (im) { return im.complete; }); }, 8000);   // 지도 조각 그림이 다 받아질 때까지 (덜 받으면 지도 한쪽이 빔)
       await bkSleep(300);
+      if (!it.sale && !it.rt) { if (!it.bus && !it._busP) { it.busTry = 0; try { rentBus(it); } catch (e) { } } await Promise.race([it._busP || Promise.resolve(), bkSleep(7000)]); await bkSleep(150); }   /* 버스 정류장이 늦게 와서 빠지지 않게 */
       await new Promise(function (r) { loadMapPrint(r); });
       await bkSleep(100);
       var w = DT.el.querySelector('.dtWrap'); if (!w) { pages.push(['miss', id]); continue; }
       var a = w.cloneNode(true), b = w.cloneNode(true);
+      (function () { var jb = String((o.jb && o.jb[id]) || it.jb || '').trim(), t = a.querySelector('.dtTitle'); if (!jb || !t || t.textContent.indexOf(jb) >= 0) return; var tx = [].slice.call(t.childNodes).filter(function (n) { return n.nodeType === 3 && n.nodeValue.indexOf(it.dong) >= 0; })[0]; if (tx) tx.nodeValue = tx.nodeValue.replace(it.dong, it.dong + ' ' + jb); else t.insertAdjacentText('afterbegin', it.dong + ' ' + jb + ' · '); })();   /* 브리핑 자료: 제목에 번지 (홈페이지 화면에는 동까지만) */
       try { pg1Unwrap(); unkeepHeads(); } catch (e) { }
       [].slice.call(a.children).forEach(function (c) { if (!c.classList.contains('pg1')) c.remove(); });
       var p1 = b.querySelector('.pg1'); if (p1) p1.remove();
