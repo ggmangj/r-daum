@@ -1560,14 +1560,14 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
  .dtKeep{break-inside:avoid}
  .pg1{display:flex;flex-direction:column;min-height:348mm}.pg1>*{flex:none}
  .pg1.hasGal>.dtGal{flex:1 1 0;min-height:34mm;grid-template-rows:minmax(0,1fr)}
- .pg1>.pgTop{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,2fr);gap:8px;flex:1 1 0;min-height:60mm}
+ .pg1>.pgTop{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:8px;flex:1 1 0;min-height:60mm}
  .pgTop>.dtGal,.pgTop>.dtNoPhoto.hasSnap{height:100%;min-height:0;aspect-ratio:auto!important}
  .pgTop>.dtGal{grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}.pgTop>.dtGal:not(:has(.dtThumbs .pp)){grid-template-columns:1fr!important}.pgTop>.dtGal:not(:has(.dtThumbs .pp)) .dtThumbs{display:none!important}
  .pgTop .dtGal .dtMainWrap{height:100%}.pgTop .dtGal .dtMainImg{aspect-ratio:auto!important;height:100%!important;position:relative}.pgTop .dtGal .dtMainImg img{position:absolute;inset:0}
  .pgTop .dtThumbs{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;height:100%}
- .pgTop>.dtPrice{margin:0!important;grid-template-columns:1fr!important;grid-template-rows:repeat(4,minmax(0,1fr));border-radius:10px!important;padding:2px 14px}
+ .pgTop>.dtPrice{margin:0!important;grid-template-columns:1fr!important;grid-template-rows:repeat(4,minmax(0,1fr));border-radius:10px!important;padding:2px 11px}
  .pgTop>.dtPrice>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0!important;border-left:0!important;border-top:1px solid #3D5E6B!important;min-width:0}.pgTop>.dtPrice>div:first-child{border-top:0!important}
- .pgTop>.dtPrice small{margin:0!important;font-size:11.5px!important;white-space:nowrap}.pgTop>.dtPrice b{font-size:19px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .pgTop>.dtPrice small{margin:0!important;font-size:11px!important;white-space:nowrap;flex:none}.pgTop>.dtPrice b{font-size:17px!important;letter-spacing:-.6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  .dtNoPhoto.hasSnap{display:block!important;position:relative;padding:0!important;background:#E9EDF0!important;border-radius:10px!important;margin:0!important;width:100%!important;aspect-ratio:16/9}.dtNoPhoto.hasSnap>*:not(.dtSnap):not(.dtSnapTag){display:none!important}
  .dtNoPhoto.hasSnap>.dtSnap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.pg1.hasGal>.dtNoPhoto.hasSnap{flex:1 1 0;min-height:34mm;aspect-ratio:auto}
  .dtSnapTag{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:999px;background:rgba(20,25,31,.72);color:#fff!important;font-size:10px!important;font-weight:600}
@@ -4629,8 +4629,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       try { var sx = 0; list.forEach(function (x) { var pts = x.r.pts, q = pts[Math.min(pts.length - 1, Math.max(1, Math.floor(pts.length / 4)))]; sx += q[0] - it.lng; }); east = sx > 0; } catch (e) { }   // 매물이 동선의 오른쪽이면 글자 상자를 왼쪽에
       try { mp.fitBounds(bounds, east ? { top: 40, right: 60, bottom: 30, left: 200 } : { top: 40, right: 220, bottom: 30, left: 40 }); } catch (e) { mp.fitBounds(bounds); }
       new naver.maps.Marker({ position: new naver.maps.LatLng(it.lat, it.lng), map: mp, zIndex: 300, icon: { content: '<div class="walkBox' + (east ? ' w' : '') + '">' + tags.join('') + '</div>', anchor: new naver.maps.Point(0, 0) } });   // 역·출구·도보 시간은 매물 바로 옆에 모아서
-      var lg = document.createElement('div'); lg.className = 'walkLegend'; lg.innerHTML = legend.join(''); if (DT.el && DT.el.querySelector('.rtLoc')) lg.style.display = 'none';   /* 임대: 지도 오른쪽 지하철 표에 거리·시간이 있으니 지도 밑 안내 줄은 숨김 */
-      var host = $('dtMap'); if (host && host.parentNode) { host.parentNode.querySelectorAll('.walkLegend').forEach(function (o) { o.remove(); }); host.parentNode.insertBefore(lg, host.nextSibling); }   /* 다시 그릴 때 두 줄씩 쌓이지 않게 */
+      var lg = document.createElement('div'); lg.className = 'walkLegend'; lg.innerHTML = legend.join(''); if (DT.el && DT.el.querySelector('.rtLoc')) { lg.className = 'walkLegend0'; lg.style.display = 'none'; }   /* 임대: 지도 오른쪽 지하철 표에 거리·시간이 있으니 지도 밑 안내 줄은 숨김 */
+      var host = $('dtMap'); if (host && host.parentNode) { host.parentNode.querySelectorAll('.walkLegend,.walkLegend0').forEach(function (o) { o.remove(); }); host.parentNode.insertBefore(lg, host.nextSibling); }   /* 다시 그릴 때 두 줄씩 쌓이지 않게 */
     });
   }
   // PDF 저장용 지도 그림 (네이버 Static Map · PDF 저장을 누를 때만 불러옴)
@@ -7487,7 +7487,7 @@ var MANAGER_URL='https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6
         var em = r.querySelector('em'), sm = em && em.querySelector('small'), py = em ? (em.firstChild && em.firstChild.nodeType === 3 ? em.firstChild.textContent : em.textContent).replace(/평.*/, '').trim() : '';
         return [r.querySelector('b').textContent.trim(), (r.querySelector('span') || {}).textContent || '', py, sm ? sm.textContent.replace('㎡', '').trim() : '', /\bme\b/.test(r.className)];
       });
-      D.walk = ((el.querySelector('.walkLegend') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+      D.walk = ((el.querySelector('.walkLegend,.walkLegend0') || {}).textContent || '').replace(/\s+/g, ' ').trim();
       var sInfo = secOf(el, '매물 정보'), sBld = el.querySelector('.dtBldG'), sLoc = secOf(el, '위치 정보'), sAdd = el.querySelector('.dtAdd');
       D.subInfo = subOf(sInfo); D.subBld = subOf(sBld); D.subLoc = subOf(sLoc); D.noteInfo = noteOf(sInfo); D.noteLoc = noteOf(sLoc); D.flvNote = noteOf(sBld, /용도/); D.regNote = noteOf(sBld, /HUB|대장 원본/);
       D.office0 = [['상호', '부동산다움공인중개사사무소'], ['대표', '개업공인중개사 안혁준'], ['등록번호', '제11680-2021-00537호'], ['사업자번호', '415-16-62854'], ['소재지', '서울특별시 강남구 신사동 578-1 일상빌딩 1층 101호'], ['전화', '02-555-1165']];
