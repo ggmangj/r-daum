@@ -1810,7 +1810,7 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 <style id="bookCss">
 html:has(body.bookMode){zoom:1!important}
 body.bookMode{overflow:hidden}
-#bookView{position:fixed;inset:0;z-index:5000;background:#3A4249;display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr;font-family:inherit}
+#bookView{position:fixed;inset:0;z-index:5000;background:#3A4249;display:grid;grid-template-columns:270px 1fr;grid-template-rows:auto 1fr;font-family:inherit}.bkSide .bkT2{display:block;min-width:0}.bkSide .bkT2 small{display:block;font-size:12px;color:#9AA4AC;margin-top:1px}
 #bookView .bkBar{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#24292E;color:#E8ECEF;padding:10px 16px}
 #bookView .bkTi{font-weight:800;font-size:15px;color:#fff;margin-right:6px}
 #bookView .bkBar button{height:34px;padding:0 14px;border-radius:8px;border:1px solid #4A535C;background:#30373D;color:#E8ECEF;font-weight:700;font-size:13px;cursor:pointer}
@@ -6083,6 +6083,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       [].forEach.call(rs, function (r) { if (r.media && /print/.test(r.media.mediaText) && !/screen/.test(r.media.mediaText)) [].forEach.call(r.cssRules, function (x) { if (x.type === 1) out.push(x.cssText); }); }); });
     var st = document.createElement('style'); st.id = 'bkScr'; st.textContent = '@media screen{' + out.join('\n') + '}'; document.head.appendChild(st);
   }
+  /* 왼쪽 목록 제목 두 줄: 「신사동 644-7」 / 「(지하1층~4층) 115평」 · 통임대는 첫 줄에 */
+  function bkSideT(t) {
+    var p = String(t || '').split(' · '); if (p.length < 3) return esc(t);
+    var f = p[1], tong = false, m = /^통임대\((.*)\)$/.exec(f); if (m) { tong = true; f = m[1]; } else if (f === '통임대') { tong = true; f = ''; }
+    f = f.replace(/^지하(\d+)~(?:지상)?(\d+)층$/, '지하$1층~$2층');
+    return '<span class="bkT2">' + esc(p[0] + (tong ? ' 통임대' : '')) + '<small>' + esc((f ? '(' + f + ') ' : '') + p.slice(2).join(' · ')) + '</small></span>';
+  }
   function bookPaint(o, pages, toc) {
     bookPrintCss();
     var cv = o.cv || {}, main = $('bkMain'), side = $('bkSide'), logo = (function () { var m = document.querySelector('.siteHead .dmLock'); return m ? m.outerHTML : '<b>DAUM REAL ESTATE</b>'; })();
@@ -6114,7 +6121,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     (o.map || []).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);   /* 짝수 쪽은 묶음이 오른쪽 → 지도 위쪽이 묶음 쪽으로 */
       sec.innerHTML = '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">'; main.appendChild(sec); });
     var total = p - 1;
-    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + (x.n || 2) - 1) + '</i>' + (MIXK ? '<em class="bkKd ' + (x.it && x.it.sale ? 's' : 'r') + '">' + (x.it && x.it.sale ? '매매' : '임대') + '</em>' : '') + esc(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : '') + (x.rr ? '<label class="bkAd"><input type="checkbox" data-rr="' + x.k + '" checked> 임대 현황 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
+    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + (x.n || 2) - 1) + '</i>' + (MIXK ? '<em class="bkKd ' + (x.it && x.it.sale ? 's' : 'r') + '">' + (x.it && x.it.sale ? '매매' : '임대') + '</em>' : '') + bkSideT(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : '') + (x.rr ? '<label class="bkAd"><input type="checkbox" data-rr="' + x.k + '" checked> 임대 현황 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
     side.onchange = function (e) { var r = e.target.closest('[data-rr]'); if (r) { main.querySelectorAll('.bkDt.bkRr[data-k="' + r.getAttribute('data-rr') + '"]').forEach(function (x) { x.classList.toggle('bkNoRr', !r.checked); }); bookFit(); return; } var c = e.target.closest('[data-ad]'); if (!c) return; main.querySelectorAll('.bkDt[data-k="' + c.getAttribute('data-ad') + '"]').forEach(function (x) { x.classList.toggle('bkNoAdd', !c.checked); x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.toggle('bkAddOff', !c.checked); }); }); bookFit(); };
     side.onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; var t = main.querySelector('.bkPg[data-p="' + b.getAttribute('data-go') + '"]'); if (t) t.scrollIntoView({ block: 'start' }); };
     document.addEventListener('keydown', function (e) { if (e.target.isContentEditable || !/^(PageDown|PageUp|ArrowRight|ArrowLeft)$/.test(e.key)) return; var P = [].slice.call(main.querySelectorAll('.bkPg')), cur = 0, y = main.scrollTop + 40;
