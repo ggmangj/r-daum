@@ -5965,7 +5965,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     document.body.classList.add('bookMode');
     var v = document.createElement('div'); v.id = 'bookView';
     v.innerHTML = '<div class="bkBar"><span class="bkTi">상세 브리핑</span><button type="button" class="bkPdf" id="bkPdf" disabled>🖨 PDF</button><button type="button" id="bkClose">닫기</button><span class="bkMsg" id="bkMsg">매물 상세를 만드는 중…</span></div>' +
-      '<nav class="bkSide" id="bkSide" aria-label="쪽 목록"></nav><main class="bkMain" id="bkMain"><div class="bkWait" id="bkWait"><span class="spin" aria-hidden="true"></span><b id="bkWt">매물 정보를 불러오는 중…</b><small>매물마다 지도·건축물대장을 받아 2쪽으로 맞춥니다. 잠시만 기다려 주세요.</small></div></main>';
+      '<nav class="bkSide" id="bkSide" aria-label="쪽 목록"></nav><main class="bkMain" id="bkMain"><div class="bkWait" id="bkWait"><span class="spin" aria-hidden="true"></span><b id="bkWt">매물 정보를 불러오는 중…</b><small>매물마다 지도·건축물대장을 받아 쪽을 맞춥니다 (임대 2쪽 · 빌딩 매매 4쪽). 잠시만 기다려 주세요.</small></div></main>';
     document.body.appendChild(v);
     $('bkClose').onclick = function () { location.hash = ''; location.reload(); };
     $('bkPdf').onclick = function () { var t0 = document.title; document.title = '부동산다움_상세브리핑_' + new Date().toISOString().slice(0, 10).replace(/-/g, ''); window.addEventListener('afterprint', function b() { document.title = t0; window.removeEventListener('afterprint', b); }); window.print(); };
@@ -6005,16 +6005,34 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       try { pg1Unwrap(); unkeepHeads(); } catch (e) { }
       [].slice.call(a.children).forEach(function (c) { if (!c.classList.contains('pg1')) c.remove(); });
       var p1 = b.querySelector('.pg1'); if (p1) p1.remove();
-      [a, b].forEach(function (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); });
+      var parts = it.sale && !it.shop ? bkSaleSplit(b) : [b];   /* 빌딩 매매: 1쪽 요약·위치 / 2쪽 건축물 / 3쪽 토지·규제 완화 / 4쪽 가격 판단 */
+      [a].concat(parts).forEach(function (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); });
         x.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; im.removeAttribute('loading'); if (im.currentSrc && im.currentSrc !== im.src) im.src = im.currentSrc; }); });   // 책자 아래쪽 사진도 바로 받게 (늦게 받기면 인쇄에 안 나옴)
       var adN = (a.querySelector('.dtAdd') || b.querySelector('.dtAdd')) ? (a.querySelectorAll('.dtAdd .adList li').length + b.querySelectorAll('.dtAdd .adList li').length - 1) : 0;
-      [a, b].forEach(function (x) { x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.add('bkAddOff'); }); });   // 같은 건물 추가 임대: 기본은 빼 둠 → 왼쪽 목록에서 매물마다 넣기
-      pages.push(['dt', a, it, 1, k], ['dt', b, it, 2, k]); pre(k, 'ok');
+      [a].concat(parts).forEach(function (x) { x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.add('bkAddOff'); }); });   // 같은 건물 추가 임대: 기본은 빼 둠 → 왼쪽 목록에서 매물마다 넣기
+      pages.push(['dt', a, it, 1, k]); parts.forEach(function (x, i) { pages.push(['dt', x, it, i + 2, k]); }); pre(k, 'ok');
       var jb0 = String((o.jb && o.jb[id]) || it.jb || '').trim(), fl0 = String(it.floor || '').replace(/(지하\s*\d+)\s*층\s*~/g, '$1~');   // 표지 목록: 동 + 번지 · 「지하1층~6층」→「지하1~6층」(2열에서 안 잘리게)
-      toc.push({ t: [it.dong + (jb0 ? ' ' + jb0 : ''), fl0, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 2, it: it, k: k, ad: adN });
+      toc.push({ t: [it.dong + (jb0 ? ' ' + jb0 : ''), fl0, it.area ? Math.round(it.area) + '평' : ''].filter(Boolean).join(' · '), n: 1 + parts.length, it: it, k: k, ad: adN });
     }
     try { document.body.classList.remove('detailMode'); DT.el.hidden = true; DT.el.innerHTML = ''; } catch (e) { }
     bookPaint(o, pages, toc);
+  }
+  function bkSaleSplit(b) {
+    var m = b.querySelector('.slMain'); if (!m) return [b];
+    var land = false, grp = [].slice.call(m.children).map(function (e) {
+      if (e.classList.contains('slPhPg')) return 0;
+      if (e.classList.contains('slPj') || e.querySelector('.dtOffice')) return 4;
+      if (e.classList.contains('dtRelax')) return 3;
+      if (e.querySelector('.slLand')) land = true;
+      return land ? 3 : 2;
+    }), out = [];
+    [2, 3, 4].forEach(function (g) {
+      if (grp.indexOf(g) < 0) return;
+      var c = b.cloneNode(true), cm = c.querySelector('.slMain');
+      [].slice.call(cm.children).forEach(function (e, i) { if (grp[i] !== g) e.remove(); });
+      out.push(c);
+    });
+    return out.length ? out : [b];
   }
   function bookPrintCss() {   // 인쇄용 규칙을 화면에도 그대로 → 화면에 보이는 쪽 = 인쇄되는 쪽
     if ($('bkScr')) return; var out = [];
@@ -6026,7 +6044,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     bookPrintCss();
     var cv = o.cv || {}, main = $('bkMain'), side = $('bkSide'), logo = (function () { var m = document.querySelector('.siteHead .dmLock'); return m ? m.outerHTML : '<b>DAUM REAL ESTATE</b>'; })();
     var today = new Date(), dt = today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일';
-    var pg = 2, list = toc.map(function (x) { var s = pg; pg += x.n; return { t: x.t, p: s, it: x.it, k: x.k, ad: x.ad }; }), mapN = (o.map || []).length;
+    var pg = 2, list = toc.map(function (x) { var s = pg; pg += x.n; return { t: x.t, p: s, n: x.n, it: x.it, k: x.k, ad: x.ad }; }), mapN = (o.map || []).length;
     var E = function (cls, v, ph) { return '<div class="bkE ' + cls + '" contenteditable="true" spellcheck="false" data-ph="' + esc(ph) + '">' + esc(v || '') + '</div>'; };
     main.innerHTML = '<section class="bkPg bkCover" data-p="1"><div class="bkCv"><div class="bkLogo"><div class="bkLg">' + logo + '</div><div class="bkOf"><b>부동산다움공인중개사사무소</b><div>작성일 ' + E('bkD', dt, '날짜') + '</div><div>담당자 ' + E('bkN', cv.name, '이름') + ' · ' + E('bkTel', cv.tel || '02-555-1165', '전화') + '</div></div></div>' +
       '<p class="bkL">받는 곳</p>' + E('bkTo', cv.to, '받는 회사·고객 이름 (눌러서 입력)') +
@@ -6050,13 +6068,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     (o.map || []).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);   /* 짝수 쪽은 묶음이 오른쪽 → 지도 위쪽이 묶음 쪽으로 */
       sec.innerHTML = '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">'; main.appendChild(sec); });
     var total = p - 1;
-    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + 1) + '</i>' + esc(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
+    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + (x.n || 2) - 1) + '</i>' + esc(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
     side.onchange = function (e) { var c = e.target.closest('[data-ad]'); if (!c) return; main.querySelectorAll('.bkDt[data-k="' + c.getAttribute('data-ad') + '"]').forEach(function (x) { x.classList.toggle('bkNoAdd', !c.checked); x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.toggle('bkAddOff', !c.checked); }); }); bookFit(); };
     side.onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; var t = main.querySelector('.bkPg[data-p="' + b.getAttribute('data-go') + '"]'); if (t) t.scrollIntoView({ block: 'start' }); };
     document.addEventListener('keydown', function (e) { if (e.target.isContentEditable || !/^(PageDown|PageUp|ArrowRight|ArrowLeft)$/.test(e.key)) return; var P = [].slice.call(main.querySelectorAll('.bkPg')), cur = 0, y = main.scrollTop + 40;
       P.forEach(function (q, i) { if (q.offsetTop <= y) cur = i; }); var to = P[Math.max(0, Math.min(P.length - 1, cur + (/Down|Right/.test(e.key) ? 1 : -1)))]; if (to) { e.preventDefault(); to.scrollIntoView({ block: 'start' }); } });
     main.addEventListener('scroll', function () { var y = main.scrollTop + 60, cur = 1; main.querySelectorAll('.bkPg').forEach(function (q) { if (q.offsetTop <= y) cur = +q.getAttribute('data-p'); });
-      side.querySelectorAll('[data-go]').forEach(function (b) { var a = +b.getAttribute('data-go'), z = /–/.test(b.querySelector('i').textContent) ? a + 1 : a; b.classList.toggle('on', cur >= a && cur <= z); }); }, { passive: true });
+      side.querySelectorAll('[data-go]').forEach(function (b) { var a = +b.getAttribute('data-go'), z = /–/.test(b.querySelector('i').textContent) ? +b.querySelector('i').textContent.split('–')[1] : a; b.classList.toggle('on', cur >= a && cur <= z); }); }, { passive: true });
     $('bkWait') && $('bkWait').remove();
     $('bkMsg').textContent = toc.length + '건 · ' + total + '쪽 · 표지의 점선 글자를 눌러 고친 뒤 「PDF」로 저장하세요 (인쇄 창에서 ‘PDF로 저장’, 용지 A4 세로)';
     document.querySelector('#bookView .bkTi').textContent = '상세 브리핑 · ' + toc.length + '건 · ' + total + '쪽';
