@@ -5688,7 +5688,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var rmap = {}; if (RT) RT.rows.forEach(function (x) { var k = rentFlKey(x.f); (rmap[k] = rmap[k] || []).push(x); });
     var tbl = RT ? rows.map(function (r, i) {
       var xs = rmap[rentFlKey(r.name)] || [], x = xs[0], c = x ? (RST[x.st] || RST['임대중']) : null, est = x && x.st === '공실';
-      var who = xs.map(function (q) { return q.st === '공용' ? q.up || '' : q.co || q.up || ''; }).filter(Boolean).join(' / ') || (x ? '—' : (function () { try { return shortUse(r) || ''; } catch (e) { return ''; } })());
+      var who = xs.map(function (q) { return q.st === '공용' ? q.up || '' : q.co || q.up || ''; }).filter(Boolean).join(' / ') || (x ? '—' : '');
       var sum = function (k) { var t = 0, has = false; xs.forEach(function (q) { if (q[k] != null) { t += q[k]; has = true; } }); return has ? RT.man(t) : '-'; };
       var money = x && x.st !== '공용' && x.st !== '자가 사용' ? (est ? '(' : '') + sum('dep') + ' / ' + sum('mon') + ' / ' + sum('mf') + (est ? ')' : '') : '-';
       return '<div class="flvR flvRr' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + (x ? '<i class="slRst" style="background:' + c[1] + ';color:' + c[2] + '">' + esc(x.st || '임대중') + '</i>' : '<i class="slRst" style="background:#F1EFE8;color:#8A939A">자료 없음</i>') + (who ? esc(who) : '') + '</span><em' + (est ? ' class="est"' : '') + '>' + money + (x && x.end ? '<small>만기 ' + esc(String(x.end).replace(/-/g, '.')) + '</small>' : '') + '</em></div>';
@@ -6754,7 +6754,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   /* 임대 현황 계산 (매니저 모드 · 빌딩 매매): 층별 현황 표에 합쳐 보여 줄 때도 같이 씀 */
   function rentCalc(it) {
     if (it._noRent || !(window.MGR && MGR.on()) || !it.sale || it.shop || !it.sinfo || it.sinfo.err) return null;
-    var R = it.sinfo.rent || {}, rows = R.rows || [];   /* 자료가 없어도 층별 현황 표에 합쳐 같은 모양으로 (층마다 '자료 없음') */
+    var R = it.sinfo.rent || {}, rows = R.rows || []; if (!rows.length) return null;
     var n = rentAge(R.d), need = !R.d || n > RENT_DAYS || rows.some(function (x) { return x.st === '확인 필요'; });
     var P = it.priceMan || 0, on = function (x) { return /^(임대중|명도 가능)$/.test(x.st || '임대중'); }, o = { R: R, rows: rows, n: n, need: need, dep: 0, mon: 0, mf: 0, fd: 0, fm: 0, tpy: 0, lpy: 0, cnt: 0 };
     rows.forEach(function (x) { if (on(x)) { o.dep += x.dep || 0; o.mon += x.mon || 0; o.mf += x.mf || 0; o.lpy += x.py || 0; o.cnt++; } if (on(x) || x.st === '공실') { o.fd += x.dep || 0; o.fm += x.mon || 0; } o.tpy += x.py || 0; });
@@ -6769,7 +6769,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<div><small>월 임대료 + 관리비</small><b>' + man(o.mon + o.mf) + '</b><em>월세 ' + man(o.mon) + ' · 관리비 ' + man(o.mf) + ' · 보증금 ' + man(o.dep) + '</em></div>' +
       '<div><small>총 임대면적</small><b>' + (o.lpy ? r1(o.lpy) + '평' : '-') + '</b><em>' + (o.lpy ? '약 ' + r1(o.lpy * PYC) + '㎡ · ' : '') + '전체 ' + r1(o.tpy) + '평 중 ' + (o.tpy ? Math.round(o.lpy / o.tpy * 100) : 0) + '%</em></div>' +
       (ly ? '<div><small>대출 가정 수익률</small><b>' + ly + '</b><em>대출 ' + (+R.loan || 0) + '% · 금리 ' + (+R.rate || 0) + '% · 자기자본 기준</em></div>' : '') + '</div>';
-    o.note = !rows.length ? '※ 임대 현황은 매도인 자료로 확인한 뒤 안내해 드립니다.' : '※ 임대 현황은 매도인 제공 자료 기준이며 계약 전 임대차계약서로 다시 확인해 드립니다.' + (need ? ' 확인일이 오래됐거나 확인이 필요한 층이 있어 현재와 다를 수 있습니다.' : '');
+    o.note = '※ 임대 현황은 매도인 제공 자료 기준이며 계약 전 임대차계약서로 다시 확인해 드립니다.' + (need ? ' 확인일이 오래됐거나 확인이 필요한 층이 있어 현재와 다를 수 있습니다.' : '');
     return o;
   }
   function rentFlKey(t) { t = String(t || '').replace(/\s+/g, '').toUpperCase(); var m; if (m = /^(?:지하|B)(\d+)/.exec(t)) return 'B' + m[1]; if (/옥탑|PH/.test(t)) return 'PH'; if (m = /^(?:지상)?(\d+)(?:층|F)?$/.exec(t)) return m[1]; return t; }
