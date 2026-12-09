@@ -4729,8 +4729,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   /* 임대 매물 위치: 오른쪽에 지하철·버스 (매매·실거래와 같은 모양) — PDF 한 장 높이는 예전 지도 높이 그대로(가로:세로 3.4:1) */
   function rentSt(it) {
     if (it.st || !isFinite(it.lat) || !it.lat) return;
-    it.st = STATIONS.map(function (s) { var d = distM(it.lat, it.lng, s[1], s[2]); return [s[0], Math.round(d / 10) * 10, Math.max(1, Math.round(d * 1.3 / 67))]; })
-      .filter(function (s) { return s[2] <= 15; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 3);
+    var all = STATIONS.map(function (s) { var d = distM(it.lat, it.lng, s[1], s[2]); return [s[0], Math.round(d / 10) * 10, Math.max(1, Math.round(d * 1.3 / 67))]; })
+      .sort(function (a, b) { return a[1] - b[1]; });
+    it.stN = all[0] || null;
+    it.st = all.filter(function (s) { return s[2] <= 15; }).slice(0, 3);
   }
   function rentTrHtml(it) { trCssOnce(); rentSt(it); return saleTrHtml(it, 1) || ''; }
   function rentBus(it) {   // 버스 정류장: 홈페이지 연동 서버(서울시 정류소정보) — 매물 위치 근처 300m
@@ -6247,7 +6249,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   var TR_CSS = '' +
       '.busMk{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:none}.busMk i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#0068B7;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box}.busMk span{font:700 11px/1 \'Noto Sans KR\',sans-serif;color:#0B4F8A;background:rgba(255,255,255,.9);padding:3px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
       '.busLg{display:inline-block;width:11px;height:11px;border-radius:3px;background:#0068B7;vertical-align:-1px;margin:0 2px}' +
-      '.slTr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}.slTrC{border:1px solid #E6E0D4;border-radius:12px;padding:12px 14px;background:#fff}.slTrC .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.slTrC .hd b{font-size:15px;color:#294652}.slTrC .hd span{font-size:12px;color:#8A939A}' +
+      '.slTrN p{margin:2px 0 0;font-size:14px;font-weight:700;color:#5A6470}.slTrN p span{display:block;margin-top:3px;font-size:12.5px;font-weight:500;color:#8A929A}'+'.slTr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}.slTrC{border:1px solid #E6E0D4;border-radius:12px;padding:12px 14px;background:#fff}.slTrC .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.slTrC .hd b{font-size:15px;color:#294652}.slTrC .hd span{font-size:12px;color:#8A939A}' +
       '.slTrR{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0EBE2;font-size:14px}.slTrR:first-of-type{border-top:0}.slTrR b{font-weight:700;color:#1F3644}.slTrR em{font-style:normal;font-size:12.5px;color:#6B757D;white-space:nowrap}.slTrR .ln{display:flex;gap:3px}.slTrR .ln i{font-style:normal;color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:9px;white-space:nowrap}' +
       '.slTrE p{margin:0;font-size:12.5px;color:#B0452B}@media print{.slTrE{display:none}}' +
       '.slTrR.bus{grid-template-columns:1fr auto}.slTrR.bus b small{font-weight:500;color:#8A939A;font-size:11.5px}.slTrR .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.slTrR .rt i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:6px;background:#fff}' +
@@ -6261,7 +6263,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     '.rtTrN{display:none}.rtLoc:has(>.slTr)+.dtNote .rtTrN{display:inline}' +
     '@media print{.rtLoc:has(>.slTr){display:grid!important;grid-template-columns:minmax(0,1fr) 62mm!important;gap:8px!important;aspect-ratio:3.4/1;overflow:hidden}' +
     '.rtLoc .slLocM{min-height:0!important;height:100%;overflow:hidden}.rtLoc .slLocM .dtMapSnap,.rtLoc .slLocM .dtMapPrint[src]{flex:1 1 0;height:100%!important;min-height:0;aspect-ratio:auto!important;object-fit:cover}' +
-    '.rtLoc>.slTr{gap:5px!important;overflow:hidden;align-content:stretch}.rtLoc .slTrC{padding:6px 9px!important;overflow:hidden}.rtLoc .slTrC .hd{margin-bottom:0}.rtLoc .slTrC .hd b{font-size:12.5px}.rtLoc .slTrC .hd span{display:none}' +
+    '.rtLoc .slTrN p{font-size:12px;margin:0}.rtLoc .slTrN p span{font-size:11px;margin-top:1px}'+'.rtLoc>.slTr{gap:5px!important;overflow:hidden;align-content:stretch}.rtLoc .slTrC{padding:6px 9px!important;overflow:hidden}.rtLoc .slTrC .hd{margin-bottom:0}.rtLoc .slTrC .hd b{font-size:12.5px}.rtLoc .slTrC .hd span{display:none}' +
     '.rtLoc .slTrR{padding:2px 0!important;font-size:11px!important;gap:4px!important}.rtLoc .slTrR .ln i{font-size:9.5px;min-width:16px;height:16px}.rtLoc .slTrR.bus .dir{font-size:10.5px}' +
     '.rtLoc>.slTr{grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch!important;height:100%;min-height:0}.rtLoc>.slTr>.slTrC:last-child{min-height:0}.rtLoc>.slTr>.slTrC:only-child{grid-row:1/-1}' +   /* 교통 칸 아래 끝 = 지도 아래 끝 (버스 칸이 남는 높이를 채움) */
     '.rtLoc .slLocM>*{border-radius:12px}.rtLoc .slLocM .dtMapSnap,.rtLoc .slLocM .dtMapPrint[src]{display:block;width:100%!important}' +
@@ -6376,6 +6378,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var ls = (LINES[s[0]] || []).slice(0, 3);
       return '<div class="slTrR"><span class="ln">' + (ls.length ? ls : ['']).map(function (l) { return '<i style="background:' + (LCOL[l] || '#7B858C') + '">' + esc(l === '수인분당' ? '분당' : l) + '</i>'; }).join('') + '</span><b>' + esc(s[0]) + '</b><em>' + (s[1] >= 1000 ? (s[1] / 1000).toFixed(1) + 'km' : s[1] + 'm') + ' · 도보 ' + s[2] + '분</em></div>';
     }).join('') + '</div>';
+    else if (Array.isArray(it.st)) {   /* 도보권 역 없음: 안내 + 가장 가까운 역 */
+      var nr0 = it.stN || it.st.slice().sort(function (x, y) { return x[1] - y[1]; })[0];
+      h += '<div class="slTrC slTrN"><div class="hd"><b>지하철</b><span>도보 15분 이내</span></div><p>도보권 지하철역이 없습니다' + (nr0 ? '<span>가장 가까운 역 · ' + esc(nr0[0]) + ' ' + (nr0[1] >= 1000 ? (nr0[1] / 1000).toFixed(1) + 'km' : nr0[1] + 'm') + ' · 도보 약 ' + nr0[2] + '분</span>' : '') + '</p></div>';
+    }
     if (b.length) h += '<div class="slTrC"><div class="hd"><b>버스</b><span>300m 안 정류장 · 지도에 <i class="busLg"></i> 표시</span></div>' + b.map(function (p) {
       var nr = p.n || (p.r || []).length;   /* 노선 번호는 빼고: 정류장 · 어느 방향 · 거리 · 도보 */
       return '<div class="slTrR bus"><b>' + esc(p.nm) + '</b><em>' + p.d + 'm · 도보 ' + Math.max(1, Math.round(p.d * 1.3 / 67)) + '분</em><div class="dir">' +
