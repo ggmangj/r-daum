@@ -2723,7 +2723,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!(g && g.rows)) status('공클 전체 목록을 받지 못함 (공개 공클만 표시)' + (g && g.error ? ': ' + g.error : ''));
     }).catch(fail);
   }
-  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, ddet: function (p) { return call('ddet', p); }, rtmemo: function (k) { return call('rtmemo', { k: k }); }, rtmemoSet: function (k, o) { return call('rtmemoset', { k: k, o: o }); }, svSet: function (id, o) { return call('svset', { id: id, o: o }); }, bfixSet: function (k, o) { return call('bfixset', { k: k, o: o }); }, landPut: function (p) { return call('landput', p); } };
+  return { on: on, start: start, extend: extend, decorate: decorate, gs: gs, pass: pass, pinCls: pinCls, pinStar: pinStar, popRow: popRow, miTag: miTag, dtRow: dtRow, favBtn: favBtn, sinfo: function (id) { return call('sinfo', { id: id }); }, rentFeed: function () { return call('feed', { w: 'rent' }); }, gsFeed: function () { return call('feed', { w: 'gs' }); }, ddet: function (p) { return call('ddet', p); }, rtmemo: function (k) { return call('rtmemo', { k: k }); }, rtmemoSet: function (k, o) { return call('rtmemoset', { k: k, o: o }); }, svSet: function (id, o) { return call('svset', { id: id, o: o }); }, bfixSet: function (k, o) { return call('bfixset', { k: k, o: o }); }, landPut: function (p) { return call('landput', p); } };
 })();
 </script>
 <script>
@@ -4012,15 +4012,16 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
 
   // 공실매물관(현장 미확인) 매물: 본 목록을 먼저 보여준 뒤 따로 불러와 합침
+  function gsRowItem(r) {
+        return { id: r[0], unv: 1, cats: String(r[1] || '').split(',').filter(Boolean), catLabel: r[2], title: r[3], point: '', gu: r[4], dong: r[5], building: '', floor: r[6], area: r[7],
+          dep: r[8], rent: r[9], depText: r[10], rentText: r[11], mgmt: r[12], premium: r[13], parking: r[14], elev: r[15], totalFloor: r[16], approval: r[17], date: r[18],
+          direction: '', moveIn: '', toilet: '', station: '', usage: '', structure: '', totArea: 0, parkTotal: '', bldElev: 0, bldSrc: 0, reg: null, photos: [], lat: r[19], lng: r[20], ho: r.length >= 24 ? r[23] || '' : r.length === 22 ? r[21] || '' : '', rcg: r.length >= 26 ? +r[25] || 0 : 0 };   /* rcg: 매니저 — 공클 층이 대장상 의원 용도 */
+  }
   function mergeGs(d, soft) {
       if (window.MGR && MGR.on()) d = MGR.gs(d);   // 매니저 모드: 노출 안 한 공클까지 (지번 포함)
       if (!d || !d.rows || !d.rows.length) return;
       var have = {}; ITEMS.forEach(function (i) { have[i.id] = 1; });
-      var add = d.rows.filter(function (r) { return !have[r[0]]; }).map(function (r) {
-        return { id: r[0], unv: 1, cats: String(r[1] || '').split(',').filter(Boolean), catLabel: r[2], title: r[3], point: '', gu: r[4], dong: r[5], building: '', floor: r[6], area: r[7],
-          dep: r[8], rent: r[9], depText: r[10], rentText: r[11], mgmt: r[12], premium: r[13], parking: r[14], elev: r[15], totalFloor: r[16], approval: r[17], date: r[18],
-          direction: '', moveIn: '', toilet: '', station: '', usage: '', structure: '', totArea: 0, parkTotal: '', bldElev: 0, bldSrc: 0, reg: null, photos: [], lat: r[19], lng: r[20], ho: r.length >= 24 ? r[23] || '' : r.length === 22 ? r[21] || '' : '', rcg: r.length >= 26 ? +r[25] || 0 : 0 };   /* rcg: 매니저 — 공클 층이 대장상 의원 용도 */
-      });
+      var add = d.rows.filter(function (r) { return !have[r[0]]; }).map(gsRowItem);
       if (window.MGR && MGR.on()) MGR.decorate(add, d);
       if (!add.length) return;
       ITEMS = ITEMS.concat(add);
@@ -5973,8 +5974,26 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (!o || !o.ids || !o.ids.length) { $('bkWt').textContent = '브리핑 주소가 올바르지 않습니다. 매니저 화면에서 「📘 상세」를 다시 눌러 주세요.'; return; }
     bookRun(o);
   }
+  /* 임대 + 매매 함께 만든 상세 브리핑: 매매 페이지(buildings.html)에는 임대 매물이 없으므로 임대 자료(공개·매니저 비공개·공클)를 따로 받아 둠 */
+  async function bkLoadRent(ids, o) {
+    var miss = ids.filter(function (id) { return !/^S/i.test(id) && !byId(id); }); if (!miss.length || !SHEET_URL) return;
+    $('bkWt').textContent = '임대 매물 ' + miss.length + '건 불러오는 중…';
+    var qs = SHEET_URL.indexOf('?') < 0 ? '?' : '&', par = function (t) { try { return JSON.parse(t); } catch (e) { return null; } }, jb0 = o.jb || {};
+    var put = function (x) { if (miss.indexOf(x.id) < 0 || RTD[x.id]) return; ['title', 'point', 'desc', 'options', 'station'].forEach(function (k) { if (x[k]) x[k] = scrubTxt(x[k]); }); if (x.premium === '권리금 협의') x.premium = '유선문의'; if (!x.jb && jb0[x.id]) x.jb = jb0[x.id]; RTD[x.id] = x; };
+    var d = par(await fetch(SHEET_URL).then(function (r) { return r.text(); }).catch(function () { return ''; })), items = (d && d.items) || [];
+    if (window.MGR && MGR.on() && MGR.rentFeed) { try { var a = await MGR.rentFeed(); if (a && a.items) { var hv = {}; items.forEach(function (x) { hv[x.id] = 1; }); a.items.forEach(function (x) { if (!hv[x.id]) items.push(x); }); var J = a.jb || {}; items.forEach(function (x) { if (!x.jb && J[x.id]) x.jb = J[x.id]; if (a.pm && a.pm[x.id]) x.pm = a.pm[x.id]; }); } } catch (e) { } }
+    items.forEach(put);
+    miss = miss.filter(function (id) { return !byId(id); }); if (!miss.length) return;
+    var g = null; if (window.MGR && MGR.on() && MGR.gsFeed) { try { g = await MGR.gsFeed(); } catch (e) { g = null; } }
+    if (!(g && g.rows)) g = par(await fetch(SHEET_URL + qs + 'gs=1').then(function (r) { return r.text(); }).catch(function () { return ''; }));
+    if (!(g && g.rows)) return;
+    var add = g.rows.filter(function (r) { return miss.indexOf(r[0]) >= 0; }).map(gsRowItem);
+    if (window.MGR && MGR.on()) { try { MGR.decorate(add, g); } catch (e) { } }
+    add.forEach(put);
+  }
   async function bookRun(o) {
     var ids = o.ids.slice(0, 60);
+    if (SM && ids.some(function (id) { return !/^S/i.test(id); })) await bkLoadRent(ids, o);
     await bkWait(function () { return ITEMS.length && ids.every(function (id) { return byId(id); }); }, 30000);
     await bkWait(function () { return window.naver && naver.maps && naver.maps.Map && M && M.kind === 'naver'; }, 15000);   // 네이버 지도가 준비된 뒤에 (안 그러면 빈 바탕 지도로 그려짐)
     var pages = [], toc = [], n = 0;
