@@ -3800,7 +3800,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var lo = rngNum($(o.min).value), hi = rngNum($(o.max).value);
     if (P) o.pop.querySelectorAll('.fbG button').forEach(function (b) {
       var i = +b.getAttribute('data-i'), v = i < 0 ? null : P[i], last = i === P.length;
-      var on = i < 0 ? (lo == null && hi == null) : last ? (lo === P[P.length - 1] && hi == null) : (v === lo || v === hi);
+      var gt = lo === P[P.length - 1] && hi == null;   /* 「초과」만 골랐을 때는 그 칸만 진하게 (마지막 금액 칸은 같이 안 눌림) */
+      var on = i < 0 ? (lo == null && hi == null) : last ? gt : !gt && (v === lo || v === hi);
       var mid = !on && i >= 0 && !last && lo != null && hi != null && v > lo && v < hi;
       b.classList.toggle('in', on); b.classList.toggle('mid', mid);
     });
