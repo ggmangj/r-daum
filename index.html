@@ -4412,7 +4412,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale ? ' slMain' + (it.shop ? ' slShop' : '') : '') + '">' + gal +
       (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldPick(it, bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml)) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
-       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true)
+       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleRentHtml(it) + saleLandHtml(it, true)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
         ''
@@ -6019,7 +6019,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (it.sale && window.MGR && MGR.on() && MGR.sinfo) {   /* 빌딩 매매: 임대 현황(매니저 자료) → 토지이용계획·공시지가(브이월드)까지 다 받은 뒤에 만듦 */
         $('bkWt').textContent = '임대 현황 불러오는 중… ' + (k + 1) + ' / ' + ids.length;
         await bkWait(function () { return it.sinfo && !it.sinfoBusy; }, 20000); await bkSleep(300);
-        if (!it.shop && it.sinfo && it.sinfo.vk && it.sinfo.pnu) {
+        if (it.sinfo && it.sinfo.vk && it.sinfo.pnu) {
           $('bkWt').textContent = '토지이용계획·공시지가 불러오는 중… ' + (k + 1) + ' / ' + ids.length;
           await bkWait(function () { return it.vw && !it.vw.busy; }, 20000); await bkSleep(300);
           await bkWait(function () { return DT.el.querySelector('.slVwSnap') || !DT.el.querySelector('#slVwMap'); }, 10000);
@@ -6044,7 +6044,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       [a].concat(parts).forEach(function (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); });
         x.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; im.removeAttribute('loading'); if (im.currentSrc && im.currentSrc !== im.src) im.src = im.currentSrc; }); });   // 책자 아래쪽 사진도 바로 받게 (늦게 받기면 인쇄에 안 나옴)
       var adN = (a.querySelector('.dtAdd') || b.querySelector('.dtAdd')) ? (a.querySelectorAll('.dtAdd .adList li').length + b.querySelectorAll('.dtAdd .adList li').length - 1) : 0;
-      if (it.sale && !it.shop && (rentCalc(it) || w.querySelector('.slRent'))) alt = await bkNoRentPg(it);   /* 임대 현황 뺀 2쪽도 미리 만들어 둠 → 왼쪽 목록에서 넣기·빼기 */
+      if (it.sale && (rentCalc(it) || w.querySelector('.slRent'))) alt = await bkNoRentPg(it);   /* 임대 현황 뺀 2쪽도 미리 만들어 둠 → 왼쪽 목록에서 넣기·빼기 */
       [a].concat(parts).forEach(function (x) { x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.add('bkAddOff'); }); });   // 같은 건물 추가 임대: 기본은 빼 둠 → 왼쪽 목록에서 매물마다 넣기
       pages.push(['dt', a, it, 1, k]); parts.forEach(function (x, i) { pages.push(['dt', x, it, i + 2, k, i === 0 ? alt : null]); }); pre(k, 'ok');
       var jb0 = String((o.jb && o.jb[id]) || it.jb || '').trim(), fl0 = String(it.floor || '').replace(/(지하\s*\d+)\s*층\s*~/g, '$1~');   // 표지 목록: 동 + 번지 · 「지하1층~6층」→「지하1~6층」(2열에서 안 잘리게)
@@ -6060,7 +6060,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       keepHeads(); pg1Wrap();
       var c = DT.el.querySelector('.dtWrap'); c = c && c.cloneNode(true);
       pg1Unwrap(); unkeepHeads();
-      if (c) { var p = c.querySelector('.pg1'); if (p) p.remove(); x = bkSaleSplit(c)[0] || null; }
+      if (c) { var p = c.querySelector('.pg1'); if (p) p.remove(); x = bkSaleSplit(c, it.shop)[0] || null; }
       if (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); }); x.querySelectorAll('img').forEach(function (im) { im.removeAttribute('loading'); if (im.currentSrc && im.currentSrc !== im.src) im.src = im.currentSrc; }); }
     } catch (e) { x = null; }
     it._noRent = 0;
@@ -6806,7 +6806,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function rentFlKey(t) { t = String(t || '').replace(/\s+/g, '').toUpperCase(); var m; if (m = /^(?:지하|B)(\d+)/.exec(t)) return 'B' + m[1]; if (/옥탑|PH/.test(t)) return 'PH'; if (m = /^(?:지상)?(\d+)(?:층|F)?$/.exec(t)) return m[1]; return t; }
   function saleRentHtml(it) {
-    if (it._noRent || !(window.MGR && MGR.on()) || !it.sale || it.shop) return '';
+    if (it._noRent || !(window.MGR && MGR.on()) || !it.sale) return '';   /* 상가점포: 층별 표와 합치지 않고 이 칸에 (해당 호실) */
     if (rentCalc(it) && it.reg && floorRows(it.reg).length) return '';   /* 층별 현황 표에 합쳐서 보여 줌 */
     var si = it.sinfo; if (si && si.rent && si.rent.show === 0) return '';
     if (!si) return '<section class="dtSec slRent"><h2>임대 현황</h2><p class="dtNote">임대 현황 불러오는 중…</p></section>';
@@ -6842,7 +6842,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       zn ? ['용도지역', zn.replace(/^제(\d)종/, '$1종').replace(/지역$/, ''), zn] : null,
       (r.purp || it.usage) ? ['건축물 주용도', String(r.purp || it.usage).replace(/^제(\d)종/, '$1종').replace(/시설$/, '').replace(/\s*\(.*$/, ''), r.purp || it.usage] : null,
       ay > 1900 ? ['사용승인', ay + '년', (r.apr && r.apr.length > 5 ? r.apr.replace(/-/g, '.') + ' · ' : '') + (ay <= cy ? (cy - ay + 1) + '년차' : '')] : null,
-      ['접한 도로', Lr[7] ? String(Lr[7]).replace(/\(.*$/, '') : '-', Lr[7] ? roadTxt(Lr[7]) : '토지특성 확인 중']].filter(Boolean);
+      ['접한 도로', Lr[7] ? String(Lr[7]).replace(/\(.*$/, '') : '-', Lr[7] ? roadTxt(Lr[7]) : '토지특성 확인 중'],
+      (function () { var j = +Lr[8] || +it.jiga || 0, mw = function (v) { return Math.round(v / 10000).toLocaleString('ko-KR') + '만'; }; return j ? ['개별공시지가', '평당 ' + mw(j * PYC), '㎡당 ' + mw(j) + (Lr[9] ? ' · ' + String(Lr[9]).replace(/-/g, '.') : '')] : null; })()].filter(Boolean);   /* 공시지가: 배수 없이 금액만 (건물 전체 필지 기준) */
     var spec = '<div class="slSpec" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + esc(t[0]) + '</small><b>' + esc(t[1]) + '</b>' + (t[2] ? '<em>' + esc(t[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
     var mg = window.MGR && MGR.on() && it.sinfo && !it.sinfo.err ? it.sinfo : null, R0 = mg && mg.rent || {};
     var lines = function (t) { return String(t || '').split(/\n+/).map(function (x) { return x.replace(/^[\s·•\-●○■□▪◆◇※✔✓▶►*]+/, '').trim(); }).filter(Boolean); }, pts = lines(R0.pts), cond = lines(R0.cond);
@@ -6898,7 +6899,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           '</div></div>';
       }
     }
-    if (window.MGR && MGR.on() && it.sale && !it.shop) h += vwHtml(it);
+    if (window.MGR && MGR.on() && it.sale) h += vwHtml(it);   /* 토지이용계획·공시지가 추이 (빌딩·상가점포 · 직원 화면) */
     h += '<p class="dtNote">※ 국토교통부 토지특성정보 · 개별공시지가 ' + esc(L[9] || '') + ' 기준. 도로접면(광대로 25m 이상 · 중로 12~25m · 소로 8~12m · 세로 8m 미만)은 국토교통부 개별공시지가 토지특성 조사 기준의 구분으로, 실제 도로 폭과 다를 수 있습니다. 증축 여유는 대지면적 × 남은 용적률로 계산한 산술값이며 실제 건축 가능 규모는 도로·일조·높이 제한 등에 따라 다릅니다.</p></section>';
     if (part === 'rx') return rx ? '<section class="dtSec dtRelax"><h2>건축 규제 완화</h2>' + rx + '</section>' : '';   /* 맨 아래에 따로 */
     return h;
