@@ -4413,7 +4413,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale ? ' slMain' + (it.shop ? ' slShop' : '') : '') + '">' + gal +
       (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldPick(it, bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml)) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
-       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + shopCmpHtml(it)
+       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
         ''
@@ -6576,7 +6576,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   /* PDF 사진 쪽 (빌딩 매매 · 화면에서는 위 사진첩으로 보고, 인쇄할 때만 한 쪽에 모아 찍힘): 첫 사진 크게 + 나머지 */
   /* 위치 정보 (빌딩 매매·상가점포): 도보 동선 지도 + 오른쪽 교통 칸 */
   function saleLocHtml(it) {
-    return '<section class="dtSec"><h2>위치 정보</h2><div class="slLoc"><div class="slLocM"><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '</div>' + (it.shop ? '' : saleTrHtml(it, 1)) + '</div><p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.' + (it.shop ? '' : '<br>※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.') + '</p></section>';
+    return '<section class="dtSec"><h2>위치 정보</h2><div class="slLoc"><div class="slLocM"><div class="dtMap" id="dtMap"></div>' + (isFinite(it.lat) && it.lat ? '<img class="dtMapPrint" alt="매물 위치 지도" data-src="' + esc(staticMapUrl(it)) + '">' : '') + '</div>' + saleTrHtml((function () { if (it.shop && !(it.st && it.st.length)) { it.st = null; rentSt(it); } return it; })(), 1) + '</div><p class="dtNote">※ ' + esc((it.gu || '강남구') + ' ' + (it.dong || '')) + ' 일대 · 지도 위치는 실제와 다를 수 있으며, 정확한 위치는 상담 시 안내해 드립니다.' + ('<br>※ 지하철은 직선거리 × 1.3, 분당 67m 기준 대략적인 도보 시간 · 버스는 서울시 버스정류소 정보(정류장까지 직선거리) 기준입니다.') + '</p></section>';
   }
   function salePhotoPg(it) {
     var ph = (it.photos || []).slice(0, 8); if (!it.sale || it.shop || ph.length < 2) return '';
@@ -6839,10 +6839,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function shopSumHtml(it) {
     var r = it.reg || {}, Lr = it.land || [], cy = new Date().getFullYear(), py = function (m2) { return (Math.round(m2 / PYC * 10) / 10).toLocaleString('ko-KR') + '평'; }, m2t = function (v) { return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '㎡'; };
     var zn = it.zone || Lr[2] || '', ay = +String(r.apr || '').slice(0, 4) || +it.yr || 0, sc = r.grnd ? (r.ugrnd ? 'B' + r.ugrnd + ' · ' : '') + r.grnd + 'F' : '';
-    var ctPp = it.ctM2 ? it.priceMan / (it.ctM2 / PYC) : 0, sn = it.snear || {}, cmpB = sn.df && sn.df.n >= 3 ? sn.df : sn.d && sn.d.n >= 3 ? sn.d : null;
-    var dif = cmpB && cmpB.med && it.pp ? Math.round((it.pp / cmpB.med - 1) * 100) : null, clsT = { '1': '1층', '2': '2층 이상', 'B': '지하' }[sn.cls] || '';
     var tiles = [
-      ['층', it.floor || '-', sc ? '건물 ' + sc : ''],
       zn ? ['용도지역', zn.replace(/^제(\d)종/, '$1종').replace(/지역$/, ''), zn] : null,
       (r.purp || it.usage) ? ['건축물 주용도', String(r.purp || it.usage).replace(/^제(\d)종/, '$1종').replace(/시설$/, '').replace(/\s*\(.*$/, ''), r.purp || it.usage] : null,
       ay > 1900 ? ['사용승인', ay + '년', (r.apr && r.apr.length > 5 ? r.apr.replace(/-/g, '.') + ' · ' : '') + (ay <= cy ? (cy - ay + 1) + '년차' : '')] : null,
@@ -6854,36 +6851,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var ptb = mg && (pts.length || cond.length) ? '<div class="slPts">' + (pts.length ? '<div><b>투자 포인트</b>' + pts.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + (cond.length ? '<div><b>매도 조건</b>' + cond.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + '</div>' : '';
     return addr + '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span><span>상가점포 (구분소유 호실)</span><span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span></div>' +
       '<div class="slSumP"><div class="main"><small>매매가</small><b>' + esc(it.depText) + '</b></div>' +
-      '<div><small>전용 평당가</small><b>' + (it.pp ? spw(it.pp) : '-') + '</b>' + (it.exM2 ? '<em class="slSubX bg"><span>전용 ' + py(it.exM2) + '</span> <span>' + m2t(it.exM2) + '</span></em>' : '') + '</div>' +
-      '<div><small>계약 평당가</small><b>' + (ctPp ? spw(ctPp) : '-') + '</b>' + (it.ctM2 ? '<em class="slSubX bg"><span>계약 ' + py(it.ctM2) + '</span> <span>' + m2t(it.ctM2) + '</span></em>' : '') + '</div>' +
-      '<div><small>주변 상가 시세 대비</small><b>' + (dif == null ? (it.bldDone ? '-' : '…') : (dif > 0 ? '+' : dif < 0 ? '−' : '±') + Math.abs(dif) + '%') + '</b>' + (cmpB ? '<em class="slSubX bg"><span>' + esc(it.dong) + ' ' + (cmpB === sn.df ? clsT : '상가') + '</span> <span>전용 평당 ' + spw(cmpB.med) + '</span></em>' : '') + '</div></div>' +
+      '<div><small>전용면적</small><b>' + (it.exM2 ? py(it.exM2) : '-') + '</b>' + (it.exM2 ? '<em class="slSubX bg"><span>' + m2t(it.exM2) + '</span></em>' : '') + '</div>' +
+      '<div><small>계약면적</small><b>' + (it.ctM2 ? py(it.ctM2) : '-') + '</b>' + (it.ctM2 ? '<em class="slSubX bg"><span>' + m2t(it.ctM2) + '</span></em>' : '') + '</div>' +
+      '<div><small>해당 층</small><b>' + esc(it.floor || '-') + '</b>' + (sc ? '<em class="slSubX bg"><span>건물 ' + esc(sc) + '</span></em>' : '') + '</div></div>' +
       spec + '</div>' + ptb +
       (mg ? '' : '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 호수와 정확한 위치는 상담 시 안내해 드립니다. 건물·토지 정보는 건물 전체 기준입니다.</p>');
-  }
-  /* 상가점포 「가격 판단」: 같은 건물 · 같은 층대 · 같은 동 상가(집합건물 호실) 실거래 — 전용 평당가 중간값 */
-  function shopCmpHtml(it) {
-    if (!it.bldDone) return '';
-    var sn = it.snear; if (!sn) return '';
-    var clsT = { '1': '1층', '2': '2층 이상', 'B': '지하' }[sn.cls] || '', me = it.pp || 0;
-    var dif = function (v) { if (!me || !v) return ''; var d = Math.round((me / v - 1) * 100); return ' <i class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '%</i>'; };
-    var difT = function (v) { if (!me || !v) return '-'; var d = Math.round((me / v - 1) * 100); return d > 0 ? d + '% 높음' : d < 0 ? -d + '% 낮음' : '같은 수준'; };
-    var rows = [];
-    if (sn.bf && sn.bf.n) rows.push(['같은 건물 · ' + clsT, sn.bf, 0]);
-    if (sn.b && sn.b.n) rows.push(['같은 건물 · 전체 층', sn.b, 0]);
-    if (sn.df && sn.df.n) rows.push([it.dong + ' · ' + clsT + ' 상가', sn.df, 0]);
-    if (sn.d && sn.d.n) rows.push([it.dong + ' · 상가 전체', sn.d, 0]);
-    if (!rows.length) return '<section class="dtSec slPj"><h2>가격 판단 <small class="dtH2s">상가 실거래 · 전용 평당가</small></h2><p class="dtNote">※ 최근 5년 이 동의 상가(호실) 실거래가 없어 비교할 수 없습니다. 상담 시 주변 시세 자료로 안내해 드립니다.</p></section>';
-    var base = (sn.bf && sn.bf.n >= 3) ? ['같은 건물 ' + clsT, sn.bf] : (sn.df && sn.df.n >= 3) ? [it.dong + ' ' + clsT + ' 상가', sn.df] : (sn.d && sn.d.n) ? [it.dong + ' 상가', sn.d] : null;
-    var h = '<section class="dtSec slPj"><h2>가격 판단 <small class="dtH2s">상가(호실) 실거래 · 전용 평당가</small></h2>' +
-      (base ? '<p class="slPjL">' + esc(base[0]) + ' 실거래 중간값보다 전용 평당가가 <b>' + difT(base[1].med) + '</b></p>' : '') +
-      '<h3 class="slPjH">① 전용 평당가 비교 <small>최근 ' + (sn.yrs || 5) + '년 중간값 · 오른쪽 %는 이 매물이 얼마나 높은지(+)·낮은지(−)</small></h3><table class="slPjTb"><colgroup><col><col style="width:14%"><col style="width:26%"></colgroup>' +
-      '<thead><tr><th>비교 대상</th><th>거래</th><th>전용 평당가</th></tr></thead><tbody>' +
-      '<tr class="me"><td>이 매물 (호가) · ' + esc(it.floor || '') + ' · 전용 ' + (Math.round(it.area * 10) / 10) + '평</td><td></td><td>' + spw(me) + '</td></tr>' +
-      rows.map(function (r) { return '<tr><td>' + esc(r[0]) + (r[1].n < 3 ? ' <small>표본 적음</small>' : '') + '</td><td>' + r[1].n + '건</td><td>' + (r[1].med ? spw(r[1].med) + dif(r[1].med) : '-') + '</td></tr>'; }).join('') + '</tbody></table>';
-    var L = sn.list || [];
-    if (L.length) h += '<h3 class="slPjH">② 같은 건물 최근 거래 <small>최근 ' + (sn.yrs || 5) + '년 · ' + L.length + '건 · 국토교통부 실거래</small></h3><div class="slTbW"><table class="slPjTb slCsTb"><thead><tr><th>계약</th><th>층</th><th>전용(평)</th><th>금액</th><th>전용 평당</th></tr></thead><tbody>' +
-      L.map(function (x) { var f = String(x[1] || ''); return '<tr><td>' + esc(String(x[0]).slice(2, 7).replace('-', '.')) + '</td><td>' + (f ? esc(/^-/.test(f) ? '지하' + f.slice(1) : f) + '층' : '-') + '</td><td>' + x[2] + '</td><td>' + spw(x[3]) + '</td><td>' + spw(x[4]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-    return h + '<p class="slTerms"><b>참고</b>국토교통부 상가·사무실(집합건물) 실거래 기준이며 해제·지분 거래는 뺐습니다. 층이 공개되지 않은 거래는 층대 비교에서 빠집니다. 임차 현황·권리금·호실 위치(코너·전면) 등은 반영되지 않은 단순 참고용입니다.</p></section>';
   }
   function saleLandHtml(it, basic, part) {
     var L = it.land, r = it.reg || {};
