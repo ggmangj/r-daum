@@ -4409,9 +4409,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '</div>' +
       '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
-      '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
+      '<div class="dtGrid"><div class="dtMain' + (it.sale ? ' slMain' + (it.shop ? ' slShop' : '') : '') + '">' + gal +
       (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldPick(it, bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml)) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
-       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + saleLocHtml(it)
+       it.sale ? (it.shop ? shopSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: it.reg, floor: it.floor, elev: it.elev, area: it.area }) : '', regHtml) + saleLandHtml(it, true) + shopCmpHtml(it)
           : saleSumHtml(it) + bldMsg + saleLocHtml(it) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0, rentRoll: rentCalc(it) }) : '', regHtml) + saleRentHtml(it) +
             saleLandHtml(it, false) + saleCmpHtml(it) + saleLandHtml(it, false, 'rx') + salePhotoPg(it)) +
         ''
@@ -4703,7 +4703,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function pg1Wrap() {
     if (!DT.el || DT.el.querySelector('.pg1')) return;
     var main = DT.el.querySelector('.dtMain'), grid = DT.el.querySelector('.dtGrid'); if (!main || !grid) return;
-    var kids = [].slice.call(main.children), sl = DT.it && DT.it.sale && !DT.it.shop, cut = sl ? kids.findIndex(function (e) { return e.classList.contains('dtBldG'); }) : -1;
+    var kids = [].slice.call(main.children), sl = DT.it && DT.it.sale, cut = sl ? kids.findIndex(function (e) { return e.classList.contains('dtBldG'); }) : -1;
     var list = [DT.el.querySelector('.dtPrintHead'), DT.el.querySelector('.dtHead')].concat(sl ? (cut < 0 ? [] : kids.slice(0, cut)) : kids.filter(function (e) { return !e.classList.contains('dtBldG') && !e.querySelector('.dtOffice'); }));   /* 빌딩 매매: 첫 쪽은 사진·요약·위치까지, 나머지는 화면 순서대로 */
     var box = document.createElement('div'); box.className = 'pg1' + (main.querySelector('.dtGal,.dtNoPhoto.hasSnap') ? ' hasGal' : '');
     grid.parentNode.insertBefore(box, grid);
@@ -5284,7 +5284,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     };
     fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + (it.sale ? 'sbld=' : 'bld=') + encodeURIComponent(it.id)).then(function (r) { return r.json(); }).then(function (d) {
       it.bldDone = 1;
-      if (it.sale && d && d.ok) { it.fix = d.fix || null; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; if (!d.b) { it.bldMsg = d.bErr ? '※ ' + d.bErr + '. 건물 정보는 상담 시 확인해 드립니다.' : ''; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); } it.bldBusy = 0; return; } }
+      if (it.sale && d && d.ok) { it.fix = d.fix || null; it.land = d.L || null; it.deal = d.deal || null; it.near = d.near || null; it.snear = d.snear || null; it.bus = d.bus || null; it.busErr = d.busErr || ''; if (!d.b) { it.bldMsg = d.bErr ? '※ ' + d.bErr + '. 건물 정보는 상담 시 확인해 드립니다.' : ''; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); } it.bldBusy = 0; return; } }
       if (!(d && d.ok && d.b)) {
         done(d && d.none ? '※ 건축물대장에서 이 건물을 찾지 못했습니다. 건물 정보는 상담 시 확인해 드립니다.'
           : d && d.error ? '※ 건축물대장 정보를 지금 불러오지 못했습니다 (' + d.error + '). 건물 정보는 상담 시 확인해 드립니다.'
@@ -6015,10 +6015,10 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!it) { pages.push(['miss', id]); toc.push({ t: 'No.' + id + ' (찾지 못함)', n: 1 }); pre(k, 'no'); continue; }
       openDetail(id);
       await bkSleep(200);
-      if (it.sale && !it.shop && window.MGR && MGR.on() && MGR.sinfo) {   /* 빌딩 매매: 임대 현황(매니저 자료) → 토지이용계획·공시지가(브이월드)까지 다 받은 뒤에 만듦 */
+      if (it.sale && window.MGR && MGR.on() && MGR.sinfo) {   /* 빌딩 매매: 임대 현황(매니저 자료) → 토지이용계획·공시지가(브이월드)까지 다 받은 뒤에 만듦 */
         $('bkWt').textContent = '임대 현황 불러오는 중… ' + (k + 1) + ' / ' + ids.length;
         await bkWait(function () { return it.sinfo && !it.sinfoBusy; }, 20000); await bkSleep(300);
-        if (it.sinfo && it.sinfo.vk && it.sinfo.pnu) {
+        if (!it.shop && it.sinfo && it.sinfo.vk && it.sinfo.pnu) {
           $('bkWt').textContent = '토지이용계획·공시지가 불러오는 중… ' + (k + 1) + ' / ' + ids.length;
           await bkWait(function () { return it.vw && !it.vw.busy; }, 20000); await bkSleep(300);
           await bkWait(function () { return DT.el.querySelector('.slVwSnap') || !DT.el.querySelector('#slVwMap'); }, 10000);
@@ -6039,7 +6039,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       try { pg1Unwrap(); unkeepHeads(); } catch (e) { }
       [].slice.call(a.children).forEach(function (c) { if (!c.classList.contains('pg1')) c.remove(); });
       var p1 = b.querySelector('.pg1'); if (p1) p1.remove();
-      var parts = it.sale && !it.shop ? bkSaleSplit(b) : [b], alt = null;   /* 빌딩 매매: 1쪽 요약·위치 / 2쪽 건축물 / 3쪽 토지·규제 완화 / 4쪽 가격 판단 */
+      var parts = it.sale ? bkSaleSplit(b, it.shop) : [b], alt = null;   /* 빌딩 매매: 1쪽 요약·위치 / 2쪽 건축물 / 3쪽 토지·규제 완화 / 4쪽 가격 판단 */
       [a].concat(parts).forEach(function (x) { x.querySelectorAll('[id]').forEach(function (e) { e.setAttribute('data-bkid', e.id); e.removeAttribute('id'); });
         x.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; im.removeAttribute('loading'); if (im.currentSrc && im.currentSrc !== im.src) im.src = im.currentSrc; }); });   // 책자 아래쪽 사진도 바로 받게 (늦게 받기면 인쇄에 안 나옴)
       var adN = (a.querySelector('.dtAdd') || b.querySelector('.dtAdd')) ? (a.querySelectorAll('.dtAdd .adList li').length + b.querySelectorAll('.dtAdd .adList li').length - 1) : 0;
@@ -6065,13 +6065,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     it._noRent = 0;
     return x;
   }
-  function bkSaleSplit(b) {
+  function bkSaleSplit(b, shop) {
     var m = b.querySelector('.slMain'); if (!m) return [b];
     var land = false, grp = [].slice.call(m.children).map(function (e) {
       if (e.classList.contains('slPhPg')) return 0;
       if (e.classList.contains('slPj') || e.querySelector('.dtOffice')) return 4;
       if (e.classList.contains('dtRelax')) return 3;
-      if (e.querySelector('.slLand')) land = true;
+      if (e.querySelector('.slLand') && !shop) land = true;   /* 상가점포: 토지는 건물 쪽에 같이 (3쪽: 요약·위치 / 건물·토지 / 가격 판단) */
       return land ? 3 : 2;
     }), out = [];
     [2, 3, 4].forEach(function (g) {
@@ -6409,7 +6409,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '@media (max-width:760px){.slVwT{grid-template-columns:1fr}}' +
       '@media print{.slLand{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slSpec{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important}.slCs{grid-template-columns:260px minmax(0,1fr)!important;align-items:stretch!important}.slCsMap{height:auto!important;min-height:0}.slCsSnap{height:100%!important;object-fit:cover}.slVwT{grid-template-columns:230px minmax(0,1fr)!important}.slVwMap{min-height:0}.slTr{grid-template-columns:1fr 1fr!important}.slPjT{grid-template-columns:repeat(4,minmax(0,1fr))!important}.slVwMap.nv{display:none!important}.slVwSnap{display:block;width:100%;height:auto}.slJg svg{max-height:42mm}.slJg{padding:8px 12px}.slVwT{break-inside:avoid}.slJg{break-inside:avoid}' +
       '.slPhPg{display:block;order:20!important}.slPhPg .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;height:316mm;break-inside:avoid}.slPhPg .g+.g{break-before:page}.slPhPg .g>div{min-height:0;overflow:hidden;border-radius:8px}.slPhPg img{width:100%;height:100%;object-fit:cover;display:block}' +
-      '.slMain>.dtBldG{order:1!important}.slMain>.dtSec:not(.slPhPg){order:1}.slMain>.dtSec:has(.slLand){break-before:page}.slMain>.dtRelax{order:2!important}.slMain>.slPj{order:3!important;break-before:page}.slMain>.slPhPg{break-before:page}.slMain>.dtSec:has(.dtOffice){order:30!important}}' +
+      '.slMain>.dtBldG{order:1!important}.slMain>.dtSec:not(.slPhPg){order:1}.slMain>.dtSec:has(.slLand){break-before:page}.slShop>.dtSec:has(.slLand){break-before:auto!important}.slMain>.dtRelax{order:2!important}.slMain>.slPj{order:3!important;break-before:page}.slMain>.slPhPg{break-before:page}.slMain>.dtSec:has(.dtOffice){order:30!important}}' +
       '.flvRent .flvT{display:flex;flex-direction:column}.flvRent .flvT>.flvR.flvRs{margin-top:auto;height:30px!important;min-height:30px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}.flvRent .flvT>.flvR.flvRs span{display:flex!important}.flvRent .flvD>.flvBarD{height:30px!important;box-sizing:border-box}' +
       '@media print{.slCsMap.nv{display:none!important}.slCsSnap{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #E6E0D4}.slCs{align-items:start}.slAddr em{display:none}.slPjT,.slPjTb,.slCs,.slRentG,.slPts{break-inside:avoid}.slPjH,.slPj>h2,.slRent>h2{break-after:avoid}}' +
       '.slCmpH{margin:22px 0 10px;font-size:16px;font-weight:800;color:#294652}.slCmpH small{font-size:13px;font-weight:500;color:#6B757D;margin-left:6px}' +
@@ -6775,7 +6775,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   // 매니저 모드: 임대 현황 · 지번 · 도로명 (매니저 「다움 매물 리스트」 수정창에서 입력)
   function saleInfoGet(it) {
     if (it.rt) return;
-    if (!(window.MGR && MGR.on() && MGR.sinfo) || !it.sale || it.shop || it.sinfo || it.sinfoBusy) return; it.sinfoBusy = 1;
+    if (!(window.MGR && MGR.on() && MGR.sinfo) || !it.sale || it.sinfo || it.sinfoBusy) return; it.sinfoBusy = 1;
     MGR.sinfo(it.id).then(function (d) { it.sinfo = d && d.ok ? d : { err: (d && d.error) || '불러오지 못함' }; if (d && d.lots && d.lots.length > 1) it.lots = d.lots; if (d && d.ok) { it.fixKey = d.fk || ''; it.fix = d.fix || null; } }).catch(function (e) { it.sinfo = { err: String(e && e.message || e) }; }).then(function () {
       it.sinfoBusy = 0; if (DT.it === it && DT.el && !DT.el.hidden) { var y0 = window.scrollY; paintDetail(it); window.scrollTo(0, y0); }
     });
@@ -6832,13 +6832,56 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<p class="dtNote">※ 매도인 제공 자료 기준이며 계약 전 임대차계약서로 다시 확인해 드립니다.' + (need ? ' 확인일이 오래됐거나 확인이 필요한 층이 있어 현재와 다를 수 있습니다.' : '') + '</p></section>';
   }
   // ⑤ 토지 (토지대장 + 공시지가 + 개발 여력)
+  var spw = function (man) { return !man ? '-' : man >= 10000 ? eok2(man) : Math.round(man).toLocaleString('ko-KR') + '만'; };   /* 상가 평당가: 1억 미만은 「3,500만」 */
+  /* 상가점포(호실) 매매 요약 — 빌딩 매매와 같은 틀: 금액 줄(매매가·전용 평당·계약 평당·주변 상가 시세 대비) + 건물 조건 줄 */
   function shopSumHtml(it) {
-    var r = it.reg || {}, ch = [it.floor, it.exM2 ? '전용 ' + (Math.round(it.area * 10) / 10) + '평 (' + it.exM2 + '㎡)' : '', it.ctM2 ? '계약 ' + (Math.round(it.ctM2 / PYC * 10) / 10) + '평 (' + it.ctM2 + '㎡)' : '',
-      r.apr ? '사용승인 ' + r.apr : (it.yr ? it.yr + '년 준공' : ''), (it.zone || (it.land && it.land[2]) || '').replace(/지역$/, '')].filter(Boolean);
-    return '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span><span>상가점포(구분소유 호실)</span><span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span></div>' +
-      '<div class="slSumP" style="grid-template-columns:1.35fr 1fr 1fr"><div class="main"><small>매매가</small><b>' + esc(it.depText) + '</b></div><div><small>전용 평당가</small><b>' + esc(it.rentText) + '</b></div><div><small>층</small><b>' + esc(it.floor || '-') + '</b></div></div>' +
-      (ch.length ? '<div class="slChips">' + ch.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
-      '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 호수와 정확한 위치는 상담 시 안내해 드립니다. 건물·토지 정보는 건물 전체 기준입니다.</p>';
+    var r = it.reg || {}, Lr = it.land || [], cy = new Date().getFullYear(), py = function (m2) { return (Math.round(m2 / PYC * 10) / 10).toLocaleString('ko-KR') + '평'; }, m2t = function (v) { return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '㎡'; };
+    var zn = it.zone || Lr[2] || '', ay = +String(r.apr || '').slice(0, 4) || +it.yr || 0, sc = r.grnd ? (r.ugrnd ? 'B' + r.ugrnd + ' · ' : '') + r.grnd + 'F' : '';
+    var ctPp = it.ctM2 ? it.priceMan / (it.ctM2 / PYC) : 0, sn = it.snear || {}, cmpB = sn.df && sn.df.n >= 3 ? sn.df : sn.d && sn.d.n >= 3 ? sn.d : null;
+    var dif = cmpB && cmpB.med && it.pp ? Math.round((it.pp / cmpB.med - 1) * 100) : null, clsT = { '1': '1층', '2': '2층 이상', 'B': '지하' }[sn.cls] || '';
+    var tiles = [
+      ['층', it.floor || '-', sc ? '건물 ' + sc : ''],
+      zn ? ['용도지역', zn.replace(/^제(\d)종/, '$1종').replace(/지역$/, ''), zn] : null,
+      (r.purp || it.usage) ? ['건축물 주용도', String(r.purp || it.usage).replace(/^제(\d)종/, '$1종').replace(/시설$/, '').replace(/\s*\(.*$/, ''), r.purp || it.usage] : null,
+      ay > 1900 ? ['사용승인', ay + '년', (r.apr && r.apr.length > 5 ? r.apr.replace(/-/g, '.') + ' · ' : '') + (ay <= cy ? (cy - ay + 1) + '년차' : '')] : null,
+      ['접한 도로', Lr[7] ? String(Lr[7]).replace(/\(.*$/, '') : '-', Lr[7] ? roadTxt(Lr[7]) : '토지특성 확인 중']].filter(Boolean);
+    var spec = '<div class="slSpec" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + esc(t[0]) + '</small><b>' + esc(t[1]) + '</b>' + (t[2] ? '<em>' + esc(t[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
+    var mg = window.MGR && MGR.on() && it.sinfo && !it.sinfo.err ? it.sinfo : null, R0 = mg && mg.rent || {};
+    var lines = function (t) { return String(t || '').split(/\n+/).map(function (x) { return x.replace(/^[\s·•\-●○■□▪◆◇※✔✓▶►*]+/, '').trim(); }).filter(Boolean); }, pts = lines(R0.pts), cond = lines(R0.cond);
+    var addr = mg ? '<div class="slAddr"><span><small>소재지</small>' + esc('서울 ' + (it.gu || '') + ' ' + (it.dong || '') + ' ' + (mg.jb || it.jb || '')) + '</span>' + (mg.road ? '<span><small>도로명</small>' + esc(mg.road) + '</span>' : '') + '<em>고객 전달용 · 홈페이지에는 동까지만 표시</em></div>' : '';
+    var ptb = mg && (pts.length || cond.length) ? '<div class="slPts">' + (pts.length ? '<div><b>투자 포인트</b>' + pts.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + (cond.length ? '<div><b>매도 조건</b>' + cond.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' : '') + '</div>' : '';
+    return addr + '<div class="slSum"><div class="slSumT"><span>' + esc((it.gu || '') + ' ' + (it.dong || '')) + '</span><span>상가점포 (구분소유 호실)</span><span>거래 형태 매매</span><span class="no">매물번호 ' + esc(it.id) + '</span></div>' +
+      '<div class="slSumP"><div class="main"><small>매매가</small><b>' + esc(it.depText) + '</b></div>' +
+      '<div><small>전용 평당가</small><b>' + (it.pp ? spw(it.pp) : '-') + '</b>' + (it.exM2 ? '<em class="slSubX bg"><span>전용 ' + py(it.exM2) + '</span> <span>' + m2t(it.exM2) + '</span></em>' : '') + '</div>' +
+      '<div><small>계약 평당가</small><b>' + (ctPp ? spw(ctPp) : '-') + '</b>' + (it.ctM2 ? '<em class="slSubX bg"><span>계약 ' + py(it.ctM2) + '</span> <span>' + m2t(it.ctM2) + '</span></em>' : '') + '</div>' +
+      '<div><small>주변 상가 시세 대비</small><b>' + (dif == null ? (it.bldDone ? '-' : '…') : (dif > 0 ? '+' : dif < 0 ? '−' : '±') + Math.abs(dif) + '%') + '</b>' + (cmpB ? '<em class="slSubX bg"><span>' + esc(it.dong) + ' ' + (cmpB === sn.df ? clsT : '상가') + '</span> <span>전용 평당 ' + spw(cmpB.med) + '</span></em>' : '') + '</div></div>' +
+      spec + '</div>' + ptb +
+      (mg ? '' : '<p class="dtNote">※ 「중개대상물의 표시·광고 명시사항 세부기준」에 따른 표시입니다. 소재지는 동까지만 표시하며, 호수와 정확한 위치는 상담 시 안내해 드립니다. 건물·토지 정보는 건물 전체 기준입니다.</p>');
+  }
+  /* 상가점포 「가격 판단」: 같은 건물 · 같은 층대 · 같은 동 상가(집합건물 호실) 실거래 — 전용 평당가 중간값 */
+  function shopCmpHtml(it) {
+    if (!it.bldDone) return '';
+    var sn = it.snear; if (!sn) return '';
+    var clsT = { '1': '1층', '2': '2층 이상', 'B': '지하' }[sn.cls] || '', me = it.pp || 0;
+    var dif = function (v) { if (!me || !v) return ''; var d = Math.round((me / v - 1) * 100); return ' <i class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '%</i>'; };
+    var difT = function (v) { if (!me || !v) return '-'; var d = Math.round((me / v - 1) * 100); return d > 0 ? d + '% 높음' : d < 0 ? -d + '% 낮음' : '같은 수준'; };
+    var rows = [];
+    if (sn.bf && sn.bf.n) rows.push(['같은 건물 · ' + clsT, sn.bf, 0]);
+    if (sn.b && sn.b.n) rows.push(['같은 건물 · 전체 층', sn.b, 0]);
+    if (sn.df && sn.df.n) rows.push([it.dong + ' · ' + clsT + ' 상가', sn.df, 0]);
+    if (sn.d && sn.d.n) rows.push([it.dong + ' · 상가 전체', sn.d, 0]);
+    if (!rows.length) return '<section class="dtSec slPj"><h2>가격 판단 <small class="dtH2s">상가 실거래 · 전용 평당가</small></h2><p class="dtNote">※ 최근 5년 이 동의 상가(호실) 실거래가 없어 비교할 수 없습니다. 상담 시 주변 시세 자료로 안내해 드립니다.</p></section>';
+    var base = (sn.bf && sn.bf.n >= 3) ? ['같은 건물 ' + clsT, sn.bf] : (sn.df && sn.df.n >= 3) ? [it.dong + ' ' + clsT + ' 상가', sn.df] : (sn.d && sn.d.n) ? [it.dong + ' 상가', sn.d] : null;
+    var h = '<section class="dtSec slPj"><h2>가격 판단 <small class="dtH2s">상가(호실) 실거래 · 전용 평당가</small></h2>' +
+      (base ? '<p class="slPjL">' + esc(base[0]) + ' 실거래 중간값보다 전용 평당가가 <b>' + difT(base[1].med) + '</b></p>' : '') +
+      '<h3 class="slPjH">① 전용 평당가 비교 <small>최근 ' + (sn.yrs || 5) + '년 중간값 · 오른쪽 %는 이 매물이 얼마나 높은지(+)·낮은지(−)</small></h3><table class="slPjTb"><colgroup><col><col style="width:14%"><col style="width:26%"></colgroup>' +
+      '<thead><tr><th>비교 대상</th><th>거래</th><th>전용 평당가</th></tr></thead><tbody>' +
+      '<tr class="me"><td>이 매물 (호가) · ' + esc(it.floor || '') + ' · 전용 ' + (Math.round(it.area * 10) / 10) + '평</td><td></td><td>' + spw(me) + '</td></tr>' +
+      rows.map(function (r) { return '<tr><td>' + esc(r[0]) + (r[1].n < 3 ? ' <small>표본 적음</small>' : '') + '</td><td>' + r[1].n + '건</td><td>' + (r[1].med ? spw(r[1].med) + dif(r[1].med) : '-') + '</td></tr>'; }).join('') + '</tbody></table>';
+    var L = sn.list || [];
+    if (L.length) h += '<h3 class="slPjH">② 같은 건물 최근 거래 <small>최근 ' + (sn.yrs || 5) + '년 · ' + L.length + '건 · 국토교통부 실거래</small></h3><div class="slTbW"><table class="slPjTb slCsTb"><thead><tr><th>계약</th><th>층</th><th>전용(평)</th><th>금액</th><th>전용 평당</th></tr></thead><tbody>' +
+      L.map(function (x) { var f = String(x[1] || ''); return '<tr><td>' + esc(String(x[0]).slice(2, 7).replace('-', '.')) + '</td><td>' + (f ? esc(/^-/.test(f) ? '지하' + f.slice(1) : f) + '층' : '-') + '</td><td>' + x[2] + '</td><td>' + spw(x[3]) + '</td><td>' + spw(x[4]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    return h + '<p class="slTerms"><b>참고</b>국토교통부 상가·사무실(집합건물) 실거래 기준이며 해제·지분 거래는 뺐습니다. 층이 공개되지 않은 거래는 층대 비교에서 빠집니다. 임차 현황·권리금·호실 위치(코너·전면) 등은 반영되지 않은 단순 참고용입니다.</p></section>';
   }
   function saleLandHtml(it, basic, part) {
     var L = it.land, r = it.reg || {};
