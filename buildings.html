@@ -3802,9 +3802,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var lo = rngNum($(o.min).value), hi = rngNum($(o.max).value);
     if (P) o.pop.querySelectorAll('.fbG button').forEach(function (b) {
       var i = +b.getAttribute('data-i'), v = i < 0 ? null : P[i], last = i === P.length;
-      var gt = lo === P[P.length - 1] && hi == null;   /* 「초과」만 골랐을 때는 그 칸만 진하게 (마지막 금액 칸은 같이 안 눌림) */
-      var on = i < 0 ? (lo == null && hi == null) : last ? gt : !gt && (v === lo || v === hi);
-      var mid = !on && i >= 0 && !last && lo != null && hi != null && v > lo && v < hi;
+      var gt = lo != null && hi == null && !!o.gt, solo = gt && !!o.solo;   /* 「초과」만 골랐을 때는 그 칸만 진하게 (마지막 값 칸은 같이 안 눌림) */
+      var on = i < 0 ? (lo == null && hi == null) : last ? gt : (v === lo && !solo) || v === hi;
+      var mid = !on && i >= 0 && !last && lo != null && (hi != null ? v > lo && v < hi : gt && !solo && v > lo);
       b.classList.toggle('in', on); b.classList.toggle('mid', mid);
     });
     if (o.kind === 'Floor') o.pop.querySelectorAll('.fbFl button').forEach(function (b) { b.classList.toggle('in', o.flp().indexOf(b.getAttribute('data-fp')) >= 0); });
@@ -3812,7 +3812,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var ok = o.pop.querySelector('.ok'), c = o.count(); if (ok) ok.textContent = c !== '' && c != null ? '매물 ' + c + '건 보기' : '적용';
   }
   function fbSet(key, lo, hi) {
-    var o = FB[key], a = $(o.min), b = $(o.max);
+    var o = FB[key], a = $(o.min), b = $(o.max); if (lo == null && hi == null) o.gt = o.solo = 0;
     a.value = lo == null ? '' : String(lo); b.value = hi == null ? '' : String(hi);
     a.dispatchEvent(new Event('input')); a.dispatchEvent(new Event('change'));
     if (o.rg) o.rg.classList.toggle('on', !!(a.value || b.value || (o.kind === 'Floor' && o.flp().length)));
@@ -3850,19 +3850,22 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         if (t.hasAttribute('data-fp')) { var orig = rg.querySelector('.flP [data-fp="' + t.getAttribute('data-fp') + '"]'); if (orig) orig.click(); setTimeout(fbPaint, 60); return fbPaint(); }
         if (t.hasAttribute('data-i')) {
           var i = +t.getAttribute('data-i'), P = pre, lo = rngNum($(o.min).value), hi = rngNum($(o.max).value);
-          if (i < 0) fbSet(key, null, null);
-          else if (i === P.length) fbSet(key, P[P.length - 1], null);   // 마지막 「+」: 그 이상
+          /* 먼저 누른 값 = 최소 · 두 번째 값 = 최대 · 「초과」 = 최대 없음 (최소를 골라 뒀으면 그 값부터 끝까지) */
+          if (i < 0) { o.gt = o.solo = 0; fbSet(key, null, null); }
+          else if (i === P.length) {
+            if (lo != null && !(o.gt && o.solo)) { o.gt = 1; o.solo = 0; fbSet(key, lo, null); }   // 300평 → 초과 : 300평부터 끝까지
+            else { o.gt = 1; o.solo = 1; fbSet(key, P[P.length - 1], null); }                       // 초과만 : 마지막 값 초과
+          }
           else { var v = P[i];
-            if (lo == null && hi != null && hi !== v) fbSet(key, Math.min(v, hi), Math.max(v, hi));   // 두 번째 고르기 → 범위
-            else if (lo != null && hi == null && lo !== v && lo !== P[P.length - 1]) fbSet(key, Math.min(v, lo), Math.max(v, lo));
-            else fbSet(key, null, v);   // 처음 고르기 → 그 금액(면적)까지
+            if (lo != null && hi == null && lo !== v && !o.gt) { o.gt = o.solo = 0; fbSet(key, Math.min(v, lo), Math.max(v, lo)); }   // 두 번째 고르기 → 범위
+            else { o.gt = o.solo = 0; fbSet(key, v, null); }   // 처음 고르기(또는 다시 고르기) → 그 값이 최소
           }
           setTimeout(fbPaint, 400); return fbPaint();
         }
       });
       pop.querySelectorAll('.fbI input').forEach(function (x) {
         var orig = $(x.getAttribute('data-s') === 'Min' ? o.min : o.max);
-        x.addEventListener('input', function () { orig.value = x.value; orig.dispatchEvent(new Event('input')); });
+        x.addEventListener('input', function () { o.gt = o.solo = 0; orig.value = x.value; orig.dispatchEvent(new Event('input')); });
         x.addEventListener('change', function () { orig.value = x.value; orig.dispatchEvent(new Event('change')); x.value = orig.value; fbPaint(); });
         x.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); x.dispatchEvent(new Event('change')); fbClose(); } });
       });
