@@ -4940,15 +4940,27 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var b = e.target.closest('button'); if (!b) return; e.stopPropagation(); var a = b.getAttribute('data-a'), o = null;
       if (a === 'map') { svPickMap(box, pano, it); return; }
       if (a === 'set') { try { var q = pano.getPosition(), pv = pano.getPov() || {}, L = (pano.getLocation && pano.getLocation()) || {}; o = { lat: q.lat(), lng: q.lng(), pan: pv.pan || 0, tilt: pv.tilt || 0, fov: pv.fov || 100, pid: L.panoId || L.id || '' }; } catch (x) { alert('거리뷰 위치를 읽지 못했습니다'); return; } }
-      b.disabled = true; b.textContent = '같은 건물 매물 찾는 중…'; bar.classList.add('busy'); var gids = [it.id];
-      /* 같은 번지(같은 건물)의 다른 매물(다른 층·호수, 임대·매매, 추가 매물)도 같은 장면으로 */
-      var jb0 = String(it.jb || it.jbText || '').replace(/\(.*$/, '').replace(/\s+/g, '').replace(/외.*$/, '').split(/[,，·]/)[0];
-      (it.gu && it.dong && /^(산)?\d+(-\d+)?$/.test(jb0) && MGR.ddet ? MGR.ddet({ gu: it.gu, dong: it.dong, jb: jb0, part: 'lst' }).then(function (d) { ((d && d.lst) || []).forEach(function (x) { if (x && x.id && gids.indexOf(String(x.id)) < 0) gids.push(String(x.id)); }); }).catch(function () { }) : Promise.resolve())
-      .then(function () { gids = gids.slice(0, 30); b.textContent = '저장 중…'; return MGR.svSet(gids.join(','), o); })
-      .then(function (r) { if (!r || r.ok === false) throw new Error((r && r.error) || '저장 실패'); svFix().then(function (m) { gids.forEach(function (g) { if (o) m[g] = r.sv || o; else delete m[g]; }); });
+      b.disabled = true; b.textContent = '저장 중…'; bar.classList.add('busy');
+      /* 같은 번지(같은 건물)의 다른 매물도 같은 장면으로: ① 지금 화면에 있는 매물은 바로 함께 저장 ② 다른 화면(임대↔매매·추가 매물)은 뒤에서 찾아 이어서 저장 → 기다리지 않음 */
+      var lotsOf = function (x) { return String(x || '').replace(/\(.*$/, '').replace(/\s+/g, '').replace(/외.*$/, '').split(/[,，·]/).filter(Boolean); };
+      var jb0 = lotsOf(it.jb || it.jbText)[0] || '', gids = [it.id];
+      if (it.gu && it.dong && jb0) ITEMS.forEach(function (x) { if (x && x.id && x.id !== it.id && x.gu === it.gu && x.dong === it.dong && lotsOf(x.jb || x.jbText).indexOf(jb0) >= 0 && gids.indexOf(x.id) < 0) gids.push(x.id); });
+      gids = gids.slice(0, 30);
+      var setMap = function (ids, sv) { svFix().then(function (m) { ids.forEach(function (g) { if (o) m[g] = sv || o; else delete m[g]; }); }); };
+      MGR.svSet(gids.join(','), o)
+      .then(function (r) { if (!r || r.ok === false) throw new Error((r && r.error) || '저장 실패'); setMap(gids, r.sv);
         var tm = new Date(), hm = ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
-        bar.classList.remove('busy'); var gn = gids.length > 1 ? ' (같은 건물 매물 ' + gids.length + '건 모두)' : ''; paint(!!o, o ? '✓ ' + hm + ' 이 장면으로 고정했습니다' + gn + ' · PDF·브리핑도 이 장면' : '✓ ' + hm + ' 고정을 풀었습니다' + gn);
-        bar.classList.remove('done'); void bar.offsetWidth; bar.classList.add('done'); box.querySelectorAll('.dtSnap,.dtSnapTag').forEach(function (x) { x.remove(); }); box.classList.remove('hasSnap'); })
+        bar.classList.remove('busy'); var gn = gids.length > 1 ? ' (같은 건물 ' + gids.length + '건)' : ''; paint(!!o, o ? '✓ ' + hm + ' 이 장면으로 고정했습니다' + gn + ' · PDF·브리핑도 이 장면' : '✓ ' + hm + ' 고정을 풀었습니다' + gn);
+        bar.classList.remove('done'); void bar.offsetWidth; bar.classList.add('done'); box.querySelectorAll('.dtSnap,.dtSnapTag').forEach(function (x) { x.remove(); }); box.classList.remove('hasSnap');
+        if (!(it.gu && it.dong && /^(산)?\d+(-\d+)?$/.test(jb0) && MGR.ddet)) return;
+        var sp = bar.querySelector('span'), base = sp ? sp.textContent : '';
+        if (sp) sp.textContent = base + ' · 다른 화면의 같은 건물 매물 확인 중…';
+        MGR.ddet({ gu: it.gu, dong: it.dong, jb: jb0, part: 'lst' }).then(function (d) {
+          var more = []; ((d && d.lst) || []).forEach(function (x) { var g = x && x.id ? String(x.id) : ''; if (g && gids.indexOf(g) < 0 && more.indexOf(g) < 0) more.push(g); });
+          more = more.slice(0, 30); if (!more.length) { if (sp && sp.isConnected) sp.textContent = base; return; }
+          return MGR.svSet(more.join(','), o).then(function (r2) { if (!r2 || r2.ok === false) throw 0; setMap(more, r2.sv); if (sp && sp.isConnected) sp.textContent = base + ' · 다른 화면 같은 건물 ' + more.length + '건도 ' + (o ? '고정' : '풀기') + ' 완료'; });
+        }).catch(function () { if (sp && sp.isConnected) sp.textContent = base + ' · 다른 화면 매물은 확인하지 못했습니다'; });
+      })
         .catch(function (x) { bar.classList.remove('busy'); paint(!!fx); alert('거리뷰 고정 저장 실패: ' + (x && x.message || x)); });
     };
   }
