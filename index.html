@@ -1373,7 +1373,7 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
 }
 @media print{.mapFullBtn,.mapFullClose,.autoSearch{display:none!important}}
 </style>
-<style id="walkCss">.walkTag{position:relative;transform:translate(-50%,calc(-100% - 10px));white-space:nowrap;color:#FFFFFF;font:600 12.5px/1 'Noto Sans KR',sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.walkTag b{font-weight:800;margin-right:2px}.walkEnd{width:12px;height:12px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}.walkBox{transform:translate(20px,-50%);display:flex;flex-direction:column;align-items:flex-start;gap:5px;white-space:nowrap}.walkBox.w{transform:translate(calc(-100% - 20px),-50%);align-items:flex-end}.walkRow{color:#fff;font:600 12.5px/1 'Noto Sans KR',sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.walkRow b{font-weight:800;margin-right:2px}@media (max-width:760px){.walkRow{font-size:11.5px;padding:6px 8px}}.walkTag i{position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0}.walkLegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:13.5px;color:#46515B}.walkLegend span{display:inline-flex;align-items:center;gap:6px}.walkLegend i{width:18px;height:4px;border-radius:2px;display:inline-block}@media print{.walkLegend{display:flex!important}}@media (max-width:760px){.walkTag{font-size:11.5px;padding:6px 8px}.walkLegend{flex-direction:column;font-size:13px}}</style>
+<style id="walkCss">.walkEnt{transform:translate(-50%,-50%);background:#FFFFFF;color:#294652;border:2px solid #294652;border-radius:9px;font:700 10.5px/1 'Noto Sans KR',sans-serif;padding:3px 5px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)}.walkTag{position:relative;transform:translate(-50%,calc(-100% - 10px));white-space:nowrap;color:#FFFFFF;font:600 12.5px/1 'Noto Sans KR',sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.walkTag b{font-weight:800;margin-right:2px}.walkEnd{width:12px;height:12px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}.walkBox{transform:translate(20px,-50%);display:flex;flex-direction:column;align-items:flex-start;gap:5px;white-space:nowrap}.walkBox.w{transform:translate(calc(-100% - 20px),-50%);align-items:flex-end}.walkRow{color:#fff;font:600 12.5px/1 'Noto Sans KR',sans-serif;padding:7px 10px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.walkRow b{font-weight:800;margin-right:2px}@media (max-width:760px){.walkRow{font-size:11.5px;padding:6px 8px}}.walkTag i{position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0}.walkLegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:13.5px;color:#46515B}.walkLegend span{display:inline-flex;align-items:center;gap:6px}.walkLegend i{width:18px;height:4px;border-radius:2px;display:inline-block}@media print{.walkLegend{display:flex!important}}@media (max-width:760px){.walkTag{font-size:11.5px;padding:6px 8px}.walkLegend{flex-direction:column;font-size:13px}}</style>
 <style id="rngCss">
 /* 검색 조건: 최소 ~ 최대 직접 입력 */
 .rng{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px 0 14px;border:1px solid #D9D2C4;border-radius:999px;background:#FFFFFF;transition:border-color .18s,box-shadow .18s,background-color .18s}
@@ -4601,11 +4601,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   var WALK_COL = ['#294652', '#C4553A', '#A07A3C'];
   /* 도보 길찾기(OSRM 공용 서버)는 한꺼번에 많이 부르면 429(요청 과다)로 막힘 → 같은 길은 한 번만, 브라우저에 30일 기억, 한 번에 하나씩 0.35초 간격, 429면 한 번 더 */
   var WALK_P = {}, WALK_Q = Promise.resolve();
-  function walkRoute(it, lat, lng) {
-    var key = 'walk3:' + (+it.lat).toFixed(5) + ',' + (+it.lng).toFixed(5) + '>' + lat + ',' + lng;
+  function walkRoute(it, lat, lng, o) {   /* o: 출발점(건물 입구) — 없으면 매물 위치 */
+    o = o || { lat: +it.lat, lng: +it.lng };
+    var key = 'walk3:' + (+o.lat).toFixed(5) + ',' + (+o.lng).toFixed(5) + '>' + lat + ',' + lng;
     if (WALK_P[key]) return WALK_P[key];
     try { var c = localStorage.getItem(key); if (c) { var o = JSON.parse(c); if (o && Date.now() - (o.t || 0) < 30 * 864e5) return (WALK_P[key] = Promise.resolve(o.v)); } } catch (e) { }
-    var u = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + it.lng + ',' + it.lat + ';' + lng + ',' + lat + '?overview=full&geometries=geojson';
+    var u = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + o.lng + ',' + o.lat + ';' + lng + ',' + lat + '?overview=full&geometries=geojson';
     var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
     var get = function (n) { return fetch(u).then(function (r) { if (r.status === 429 && n < 2) return wait(1500 * (n + 1)).then(function () { return get(n + 1); }); return r.json(); }); };
     var p = WALK_Q.then(function () { return get(0); }).then(function (j) {
@@ -4617,17 +4618,26 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     WALK_Q = p.then(function () { return wait(350); });
     return (WALK_P[key] = p);
   }
+  /* 출발점은 건물 주 출입구(도로명주소 좌표) — 못 받으면 매물 위치. 입구 좌표는 1.5초까지만 기다림 */
   function drawWalk(mp, it) {
     if (!window.fetch || !window.Promise || !naver.maps.Polyline) return;
+    var to = new Promise(function (ok) { setTimeout(function () { ok(null); }, 1500); });
+    Promise.race([typeof entGet === 'function' ? entGet(it) : Promise.resolve(null), to]).then(function (en) {
+      if (en && distM(it.lat, it.lng, en.lat, en.lng) > 150) en = null;   /* 너무 멀면(대장·좌표 오류) 쓰지 않음 */
+      drawWalk0(mp, it, en);
+    });
+  }
+  function drawWalk0(mp, it, en) {
+    var O = en ? { lat: en.lat, lng: en.lng } : { lat: +it.lat, lng: +it.lng };
     // 역마다 매물과 가까운 출구 순으로 정렬 → 직선 700m 안쪽 역 최대 4곳
     var sts = Object.keys(WALK_EX).map(function (n) {
-      return { n: n, ex: WALK_EX[n].map(function (e) { return { no: e[0], lat: e[1], lng: e[2], d: distM(it.lat, it.lng, e[1], e[2]) }; }).sort(function (a, b) { return a.d - b.d; }) };
+      return { n: n, ex: WALK_EX[n].map(function (e) { return { no: e[0], lat: e[1], lng: e[2], d: distM(O.lat, O.lng, e[1], e[2]) }; }).sort(function (a, b) { return a.d - b.d; }) };
     }).filter(function (s) { return s.ex[0].d < 700; }).sort(function (a, b) { return a.ex[0].d - b.ex[0].d; }).slice(0, 3);
     if (!sts.length) return;
     // 역마다 가까운 출구 최대 3곳(직선거리 차이 150m 이내)까지 실제 길로 재서 더 가까운 출구 선택
     Promise.all(sts.map(function (s) {
       var tries = s.ex.filter(function (e, i) { return i === 0 || (i < 2 && e.d - s.ex[0].d < 150); });
-      return Promise.all(tries.map(function (e) { return walkRoute(it, e.lat, e.lng).then(function (r) { return r ? { st: s.n, no: e.no, r: r, sd: e.d } : null; }); }))
+      return Promise.all(tries.map(function (e) { return walkRoute(it, e.lat, e.lng, O).then(function (r) { return r ? { st: s.n, no: e.no, r: r, sd: e.d } : null; }); }))
         .then(function (rs) {   // 길 거리 차이가 근소하면(30m 또는 10% 이내) 직선으로 더 가까운 출구 우선 — 큰길 건너편 출구가 지도 데이터 탓에 몇 m 차로 뽑히는 것 방지
           rs = rs.filter(Boolean).sort(function (a, b) { return a.r.d - b.r.d; }); var best = rs[0] || null;
           rs.forEach(function (x) { if (best && x.sd < best.sd && x.r.d - rs[0].r.d <= Math.max(30, rs[0].r.d * 0.1)) best = x; });
@@ -4646,6 +4656,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         tags.push('<div class="walkRow" style="background:' + col + '"><b>' + esc(x.st) + ' ' + esc(x.no) + '번 출구</b> 도보 ' + min + '분</div>');
         legend.push('<span><i style="background:' + col + '"></i>' + esc(name) + ' 약 ' + x.r.d.toLocaleString() + 'm · 도보 약 ' + min + '분</span>');
       });
+      if (en) { var eLL = new naver.maps.LatLng(O.lat, O.lng); bounds.extend(eLL);   /* 건물 입구: 동선이 시작하는 자리 표시 */
+        new naver.maps.Marker({ position: eLL, map: mp, zIndex: 250, icon: { content: '<div class="walkEnt">입구</div>', anchor: new naver.maps.Point(0, 0) } }); }
       var east = false;   // 동선이 매물에서 오른쪽(동쪽)으로 나가면 글자 상자는 왼쪽에 (선과 겹치지 않게)
       try { var sx = 0; list.forEach(function (x) { var pts = x.r.pts, q = pts[Math.min(pts.length - 1, Math.max(1, Math.floor(pts.length / 4)))]; sx += q[0] - it.lng; }); east = sx > 0; } catch (e) { }   // 매물이 동선의 오른쪽이면 글자 상자를 왼쪽에
       try { mp.fitBounds(bounds, east ? { top: 40, right: 60, bottom: 30, left: 200 } : { top: 40, right: 220, bottom: 30, left: 40 }); } catch (e) { mp.fitBounds(bounds); }
@@ -7647,7 +7659,7 @@ var MANAGER_URL='https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6
       });
       // 가로로 길게 잘라 냄 (동선·핀·글자 상자가 들어가도록)
       var h2 = Math.min(H, Math.round(W / 2.6)), y0 = Math.round((H - h2) / 2), ys = [];
-      host.querySelectorAll('.walkEnd,.walkBox,svg').forEach(function (e) { var a = rel(e); if (a.h < H * 1.5) ys.push(a.y, a.y + a.h); });
+      host.querySelectorAll('.walkEnd,.walkBox,.walkEnt,svg').forEach(function (e) { var a = rel(e); if (a.h < H * 1.5) ys.push(a.y, a.y + a.h); });
       if (ys.length) { var mn = Math.max(0, Math.min.apply(null, ys) - 16), mx = Math.min(H, Math.max.apply(null, ys) + 16); if (mx - mn > h2) h2 = Math.round(mx - mn); y0 = Math.round(Math.min(Math.max((mn + mx) / 2 - h2 / 2, 0), H - h2)); }
       var cy = y0 + h2 / 2;   // 동선 가운데
       return { crop: function (ratio) {   // PPT 칸 비율(가로/세로)에 맞게 위아래만 잘라 냄 → 지도가 눌리지 않음
