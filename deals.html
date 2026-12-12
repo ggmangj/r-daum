@@ -598,7 +598,7 @@ body.dlFull .kindSw{display:none}
       d = d || {};
       var keepDong = $('fDong').value;
       ALL = (d.rows || []).map(function (r) {
-        var o = { date: r[0], gu: r[1], dong: r[2], jb: r[3], ok: !!r[4], zone: r[5], use: r[6], year: r[7], land: r[8], bld: r[9], amt: r[10], share: !!r[11], lat: r[12], lng: r[13], gbn: r[14], la: +r[15] || 0, cf: r[16] || '', dart: !!r[17] };
+        var o = { date: r[0], gu: r[1], dong: r[2], jb: r[3], ok: !!r[4], zone: r[5], use: r[6], year: r[7], land: r[8], bld: r[9], amt: r[10], share: !!r[11], lat: r[12], lng: r[13], gbn: r[14], la: +r[15] || 0, cf: r[16] || '', dart: !!r[17], dupX: !!r[18] };
         o.key = [o.date, o.gu, o.dong, o.jb, o.amt, o.land].join('|');
         o.pp = o.land > 0 ? o.amt / py(o.land) : 0;          // 대지 평당가 (만원)
         o.bp = o.bld > 0 ? o.amt / py(o.bld) : 0;            // 연면적 평당가 (만원)
@@ -631,6 +631,7 @@ body.dlFull .kindSw{display:none}
     var lim = new Date(); lim.setMonth(lim.getMonth() - (opt.per || 60)); var ls = lim.toISOString().slice(0, 10);
     var p0 = num($('pMin').value), p1 = num($('pMax').value), l0 = num($('lMin').value), l1 = num($('lMax').value), b0 = num($('bMin').value), b1 = num($('bMax').value);
     return ALL.filter(function (o) {
+      if (o.dupX && !opt.withDup) return false;   /* 앞선 거래와 중복 신고로 보이는 거래: 목록·지도 팝업에만 보이고 건수·금액·평당가 통계에서는 뺌 */
       if (!opt.allTime) { if (opt.per) { if (o.date < ls) return false; } else if (!ySel(o.date, opt.yrs)) return false; }
       if (F.gu && o.gu !== F.gu) return false;
       if (!opt.anyDong && F.dong && o.dong !== F.dong) return false;
@@ -642,7 +643,7 @@ body.dlFull .kindSw{display:none}
     });
   }
   function apply(fit) {
-    VIEW = filtered(); shown = 60;
+    VIEW = filtered({ withDup: 1 }); shown = 60;
     var on = F.yrs.join() !== '1' || F.gu || F.dong || $('pMin').value || $('pMax').value || $('lMin').value || $('lMax').value || $('bMin').value || $('bMax').value;
     $('rst').classList.toggle('on', !!on);
     $('rgP').classList.toggle('on', !!($('pMin').value || $('pMax').value)); $('rgL').classList.toggle('on', !!($('lMin').value || $('lMax').value)); $('rgB').classList.toggle('on', !!($('bMin').value || $('bMax').value));
@@ -655,9 +656,9 @@ body.dlFull .kindSw{display:none}
     document.querySelectorAll('#fPer button').forEach(function (b) { var k = +b.getAttribute('data-y'), on = F.yrs.indexOf(k) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('small').textContent = k === 1 ? '최근1년' : (k - 1) + '~' + k + '년'; b.title = (k === 1 ? '최근 1년' : (k - 1) + '~' + k + '년 전') + ' · ' + c[k].toLocaleString('ko-KR') + '건'; }); }
   /* ---------- 요약 숫자 ---------- */
   function kpi() {
-    var n = VIEW.length, per = yLabel();
-    var pp = median(VIEW.filter(function (o) { return o.pp > 0 && !o.share && o.lx !== 'small'; }).map(function (o) { return o.pp; }));
-    var am = VIEW.map(function (o) { return o.amt; }), mx = VIEW.reduce(function (a, o) { return !a || o.amt > a.amt ? o : a; }, null);
+    var VS = VIEW.filter(function (o) { return !o.dupX; }), n = VS.length, per = yLabel();
+    var pp = median(VS.filter(function (o) { return o.pp > 0 && !o.share && o.lx !== 'small'; }).map(function (o) { return o.pp; }));
+    var am = VS.map(function (o) { return o.amt; }), mx = VS.reduce(function (a, o) { return !a || o.amt > a.amt ? o : a; }, null);
     var avg = n ? am.reduce(function (a, b) { return a + b; }, 0) / n : 0;
     $('kpi').innerHTML =
       '<div class="k"><small>거래 건수</small><b>' + n.toLocaleString('ko-KR') + '건</b><em>' + per + (F.dong ? ' · ' + esc(F.dong) : F.gu ? ' · ' + esc(F.gu) : '') + '</em></div>' +
@@ -674,8 +675,8 @@ body.dlFull .kindSw{display:none}
   }
   function itemHtml(o) {
     return '<button type="button" class="it' + (o.key === selKey ? ' on' : '') + '" data-k="' + esc(o.key) + '"><span class="t">' + esc(o.dong + ' ' + o.jb) + (o.ok ? '' : ' <span class="ap">일대</span>') + '<small>' + dotDate(o.date) + '</small></span>' +
-      '<span class="p"><b>' + eok(o.amt) + '</b>' + (o.lx === 'small' ? '<em style="color:#B4552F">' + o.lxT + '</em>' : '<em>평당 ' + eok(o.pp) + '</em>') + '</span>' +
-      '<span class="m">대지 ' + py(o.land) + '평 · ' + (o.bun ? o.bun.n + '필지 일괄' + (o.bun.got < o.bun.n ? ' (신고 ' + o.bun.got + '필지)' : ' · 연면적 ' + py(o.bld) + '평') : '연면적 ' + py(o.bld) + '평') + (o.year && !o.bun ? ' · ' + o.year + '년' : '') + (o.zone ? ' · ' + esc(o.zone) : '') + (o.share ? ' · 지분' : o.lx === 'small' ? ' · <b style="color:#B4552F">' + o.lxT + '</b>' : '') + '</span></button>';
+      '<span class="p"><b>' + eok(o.amt) + '</b>' + (o.dupX ? '<em style="color:#8A6A35">통계 제외</em>' : o.lx === 'small' ? '<em style="color:#B4552F">' + o.lxT + '</em>' : '<em>평당 ' + eok(o.pp) + '</em>') + '</span>' +
+      '<span class="m">대지 ' + py(o.land) + '평 · ' + (o.bun ? o.bun.n + '필지 일괄' + (o.bun.got < o.bun.n ? ' (신고 ' + o.bun.got + '필지)' : ' · 연면적 ' + py(o.bld) + '평') : '연면적 ' + py(o.bld) + '평') + (o.year && !o.bun ? ' · ' + o.year + '년' : '') + (o.zone ? ' · ' + esc(o.zone) : '') + (o.dupX ? ' · <b style="color:#8A6A35">앞선 거래와 중복 신고 추정</b>' : o.share ? ' · 지분' : o.lx === 'small' ? ' · <b style="color:#B4552F">' + o.lxT + '</b>' : '') + '</span></button>';
   }
   // 목록 폭: 모든 거래 중 가장 긴 줄이 한 줄에 들어가는 만큼만 (긴 줄 후보 40개를 실제 글꼴로 재서 한 번 정함)
   var LW_N = -1;
@@ -705,7 +706,7 @@ body.dlFull .kindSw{display:none}
 
   /* ---------- 동별 순위 ---------- */
   function dongStats() {
-    var by = {}; VIEW.forEach(function (o) { if (!(o.pp > 0) || o.share || o.lx === 'small') return; var k = o.gu + '|' + o.dong; (by[k] = by[k] || []).push(o.pp); });
+    var by = {}; VIEW.forEach(function (o) { if (!(o.pp > 0) || o.share || o.dupX || o.lx === 'small') return; var k = o.gu + '|' + o.dong; (by[k] = by[k] || []).push(o.pp); });
     return Object.keys(by).map(function (k) { return { k: k, gu: k.split('|')[0], dong: k.split('|')[1], v: median(by[k]), n: by[k].length }; });
   }
   function miniRank(st, mx) {
@@ -753,7 +754,7 @@ body.dlFull .kindSw{display:none}
     var box = $('nChart'); if (!box) return; var np = $('nPer'); if (np) np.textContent = yLabel();
     var cut = (function () { var d = new Date(); d.setMonth(d.getMonth() - 60); return d.toISOString().slice(0, 10); })(), st = {};
     NDONG.forEach(function (k) { st[k] = { k: k, dong: k.split('|')[1], n: 0, a: 0, b3: 0 }; });
-    ALL.forEach(function (o) { var g = st[o.gu + '|' + o.dong]; if (!g || o.share || o.lx === 'small' || o.date < cut || !ySel(o.date)) return; g.n++; g.a += o.amt; if (o.amt >= 3000000) g.b3++; });
+    ALL.forEach(function (o) { var g = st[o.gu + '|' + o.dong]; if (!g || o.share || o.dupX || o.lx === 'small' || o.date < cut || !ySel(o.date)) return; g.n++; g.a += o.amt; if (o.amt >= 3000000) g.b3++; });
     var L = Object.keys(st).map(function (k) { return st[k]; }).filter(function (g) { return g.n > 0; });
     if (!L.length) { box.innerHTML = ''; return; }
     L.forEach(function (g) { g.av = g.a / g.n; });
@@ -1013,7 +1014,7 @@ body.dlFull .kindSw{display:none}
     // 같은 지번에서 여러 번 거래된 건물은 핀 하나로 묶고(최근 거래 표시 + 「N회」), 누르면 거래 이력을 함께 보여줌
     var lots = {}, order = [];
     VIEW.forEach(function (o) {
-      if (!o.lat) return;
+      if (!o.lat || o.dupX) return;   /* 중복 신고 거래는 지도 핀에서 뺌 (같은 건물의 원래 거래 핀만) */
       if (o.ap) { var k = o.gu + '|' + o.dong; (ap[k] = ap[k] || { o: o, n: 0 }).n++; return; }   // 정확한 위치를 아직 못 찾은 거래는 동 가운데 한 묶음으로
       var lk = o.gu + '|' + o.dong + '|' + o.jb; if (!lots[lk]) { lots[lk] = []; order.push(lk); } lots[lk].push(o);
     });
@@ -1076,7 +1077,7 @@ body.dlFull .kindSw{display:none}
     return 'buildings.html#deal?' + Object.keys(p).filter(function (k) { return p[k] !== '' && p[k] != null; }).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
   }
   function popHtml(o) {
-    return '<div class="pop"><button type="button" class="x" aria-label="닫기">✕</button><h4>' + esc(o.gu + ' ' + o.dong + ' ' + o.jb) + (o.ok ? '' : ' 일대') + (o.share ? '<span class="tag">지분</span>' : o.lx === 'small' ? '<span class="tag" style="background:#B4552F;color:#fff">' + o.lxT + '</span>' : '') + (o.dart ? '<span class="tag" style="background:#1F5FA8;color:#fff">DART 공시</span>' : '') + (o.bun ? '<span class="tag">' + o.bun.n + '필지 일괄</span>' : o.multi ? '<span class="tag">' + o.multi + '건 합산</span>' : '') + '</h4>' +
+    return '<div class="pop"><button type="button" class="x" aria-label="닫기">✕</button><h4>' + esc(o.gu + ' ' + o.dong + ' ' + o.jb) + (o.ok ? '' : ' 일대') + (o.dupX ? '<span class="tag" style="background:#8A6A35">중복</span>' : o.share ? '<span class="tag">지분</span>' : o.lx === 'small' ? '<span class="tag" style="background:#B4552F;color:#fff">' + o.lxT + '</span>' : '') + (o.dart ? '<span class="tag" style="background:#1F5FA8;color:#fff">DART 공시</span>' : '') + (o.bun ? '<span class="tag">' + o.bun.n + '필지 일괄</span>' : o.multi ? '<span class="tag">' + o.multi + '건 합산</span>' : '') + '</h4>' +
       '<div class="dt">' + dotDate(o.date) + ' 계약 · ' + esc(o.gbn) + (o.zone ? ' · ' + esc(o.zone) : '') + '</div><div class="pr">' + eok(o.amt) + '</div>' +
       '<dl><dt>대지</dt><dd>' + py(o.land) + '평 (' + o.land + '㎡)' + (o.lx === 'small' ? ' · 신고 면적' : ' · 평당 ' + eok(o.pp)) + '</dd>' +
       (o.la ? '<dt>토지대장</dt><dd' + (o.lx ? ' style="color:#B4552F;font-weight:700"' : '') + '>' + py(o.la) + '평 (' + o.la.toLocaleString() + '㎡)' + '' + '</dd>' : '') +
@@ -1084,6 +1085,7 @@ body.dlFull .kindSw{display:none}
       (o.year ? '<dt>건축년도</dt><dd>' + o.year + '년</dd>' : '') + (o.use ? '<dt>건물 용도</dt><dd>' + esc(o.use) + '</dd>' : '') + '</dl>' +
       (o.bun ? '<div class="dt bunNote">※ <b>' + o.bun.n + '필지 일괄 거래</b> (' + esc(o.bun.lots.join(', ')) + ') — ' + esc(o.bun.src || '별도 확인') + '. 거래금액·대지는 ' + (o.bun.src ? '공시' : '확인 자료') + ' 기준 합계입니다.' + (o.bun.got < o.bun.n ? ' 국토부 실거래에는 아직 ' + o.bun.got + '필지만 신고되어 연면적은 신고된 필지 합계입니다.' : '') + (o.bun.memo ? '<br>' + esc(o.bun.memo) : '') + '</div>' : '') + (o.multi && !o.bun ? '<div class="dt">※ ' + (o.why === 'unit' ? '같은 날 같은 건물(지번·건축년도)로 호실·필지별로 나눠 신고된 ' : '같은 날 같은 금액으로 필지별로 나눠 신고된 ') + o.multi + '건을 한 거래로 보고 거래금액·대지·연면적을 모두 합쳤습니다.</div>' : '') + (o.alt && o.alt.length ? '<div class="dt">※ 같은 거래가 ' + esc(o.alt.join(', ')) + '(으)로도 신고되어 1건으로 정리했습니다.</div>' : '') +
       (o.ok ? '' : '<div class="dt">※ 국토부 공개자료에 지번이 일부만 나오고 건축물대장과도 일치하는 건물이 없어 ' + esc(o.dong) + ' 가운데에 표시했습니다. (지분 거래·신축·여러 필지 거래 등)</div>') +
+      (o.dupX ? '<div class="dt" style="color:#8A6A35">※ 앞선 거래와 금액·면적·건축년도가 모두 같아 같은 거래가 다시 신고된 것으로 보입니다. 거래 건수·금액·평당가 통계에서는 뺐습니다.</div>' : '') +
       (o.lx === 'small' ? '<div class="dt" style="color:#B4552F">※ ' + (o.lxOk ? o.lxT + '(등기부 확인) — 건물 전체가 아닌 지분·호실 일부 거래입니다.' : o.lxT + ' · 확인 필요 — 신고 대지면적이 토지대장 면적보다 훨씬 작아, 건물 전체가 아닌 지분이나 호실 일부를 거래한 것으로 보입니다.') + ' 평당가가 실제와 달라 동별·기간 평당가 통계에서는 뺐습니다.</div>' :
        o.lx === 'diff' ? '<div class="dt">※ 신고 대지면적이 현재 토지대장 면적과 차이가 있습니다. 거래 뒤 필지 합병이나 일부 거래일 수 있습니다.</div>' :
        o.lx === 'multi' ? '<div class="dt">※ 신고 대지면적이 이 지번의 토지대장 면적보다 커서, 옆 필지와 함께 거래된 것으로 보입니다. 평당가는 신고 면적 기준입니다.</div>' : '') +
