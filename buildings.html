@@ -1344,7 +1344,7 @@ body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .
 @keyframes mthLoad{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){#mapList .mapItem .miTh.sv{animation:none!important}}
 /* 목록 열기·닫기 손잡이: 글씨 크게 */
-#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}#map:not(.listOff) .mlTog{background:#FFFFFF!important;color:#294652!important;border:2px solid #294652!important;border-left:0!important}#map:not(.listOff) .mlTog:hover{background:#EEF2F4!important}#map:not(.listOff) .mlTog svg{color:#294652!important}   /* 펼친 상태(목록 닫기)는 흰 바탕 */
+#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}#map:not(.listOff) .mlTog{background:#F1E2C2!important;color:#294652!important;border:1px solid #D9BF8C!important;border-left:0!important}#map:not(.listOff) .mlTog:hover{background:#E9D3A6!important}#map:not(.listOff) .mlTog svg{color:#294652!important}   /* 펼친 상태(목록 닫기)는 흰 바탕 */
 #map.listOff .mlTog{background:#B4552F!important;box-shadow:3px 0 10px rgba(180,85,47,.4)!important}#map.listOff .mlTog:hover{background:#9A4524!important}#map.listOff .mlTog svg{color:#FFE2B8!important}   /* 닫힌 상태(목록 열기)는 주황 */
 </style>
 <style id="lx2Css">
@@ -1365,7 +1365,7 @@ body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .
 .lxBub{position:relative;background:#fff;border-radius:12px;padding:9px 12px 9px 42px;box-shadow:0 6px 16px rgba(20,25,31,.16);font-size:12.8px;line-height:1.55;color:#2A2F35}
 .lxBub:before{content:"";position:absolute;left:21px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#fff}.lx2 .lxPh:after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(17,27,33,.35));pointer-events:none;opacity:0}.lx2.hasFc .lxPh:after{opacity:0}
 .lxBub .av{position:absolute;left:9px;top:9px;width:25px;height:25px;border-radius:50%;background:#294652;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:-.5px}
-.lxBub p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.lxBub p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;white-space:pre-line}   /* 코멘트의 줄바꿈 그대로 */
 .lxBd{padding:12px 4px 4px}
 .lxTop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#8A8272}.lxTop em{font-style:normal;font-size:11px;color:#B0A898;white-space:nowrap}
 .lxTt i{font-style:normal;color:#CFC7B6;font-weight:400;margin:0 7px}.lxTt{margin:3px 0 5px;font-size:17px;font-weight:800;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1399,6 +1399,16 @@ body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .
 body.detailMode .listToMap,body.mapFull .listToMap{display:none!important}
 @media (max-width:760px){.listToMap{bottom:calc(84px + env(safe-area-inset-bottom));height:48px;font-size:15px;padding:0 22px 0 18px}}
 @media print{.listToMap,.mapToList{display:none!important}}
+.kindChips{display:none}
+@media (min-width:1101px){
+ body:not(.mapFull) #map .mapTools .mapTtl{display:none!important}
+ body:not(.mapFull) #map .mapTools .fbWrap:has(+ #mapKind),body:not(.mapFull) #map .mapTools>#mapKind{display:none!important}
+ body:not(.mapFull) #map .kindChips{display:flex;flex:none;order:-10;align-items:center;gap:2px;height:44px;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E2DACB;box-shadow:0 2px 10px rgba(20,25,31,.14)}
+ .kindChips button{height:34px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:#46515B;font:700 14px 'Noto Sans KR',sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+ .kindChips button:hover{background:#F3EEE4;color:#14191F}
+ .kindChips button.on{background:#294652;color:#FFFFFF}
+}
+@media (min-width:1101px) and (max-width:1499px){.kindChips button{padding:0 10px;font-size:13px}body:not(.mapFull) #map .mapTools .noSearch{min-width:130px!important}}
 html body section#allList{scroll-margin-top:var(--hdH,112px)!important}@media (min-width:1101px){html body #map.heroMap{scroll-margin-top:var(--hdH,112px)!important}}@media (min-width:1101px){#allList{padding-top:22px!important}}   /* 「목록으로 보기」로 오면 메뉴 바로 아래에 「매물 리스트」 제목 */
 </style>
 <style id="mapBleedCss">
@@ -2907,7 +2917,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       : '<div class="lxPh lxNo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8272" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg>매물 사진';
     var fc = String(it.fc || '').trim(), ini = String(it.fcBy || '다움').trim().slice(0, 2) || '다움';
     ph += '<div class="lxTg">' + chips.join('') + '</div>' + (it.featured ? '<span class="lxPick">★ 추천</span>' : '') + (it.photos && it.photos.length > 1 ? '<span class="lxN">사진 ' + it.photos.length + '</span>' : '') + '</div>';
-    ph = '<div class="lxHd">' + ph + (fc ? '<div class="lxBubW"><div class="lxBub lxBubG" aria-hidden="true"><p>' + esc(fc) + '</p></div><div class="lxBub lxBubR" title="' + esc(fc) + '"><span class="av">' + esc(ini) + '</span><p>' + esc(fc) + '</p></div></div>' : '') + '</div>';   /* 말풍선: 자리(G)는 두 줄 · 마우스를 올리면 실제 말풍선(R)이 전체 글로 커짐 (카드는 안 밀림) */   /* 말풍선: 사진과 글 사이에 걸침 */
+    ph = '<div class="lxHd">' + ph + (fc ? '<div class="lxBubW"><div class="lxBub lxBubG" aria-hidden="true"><p>' + esc(fc) + '</p></div><div class="lxBub lxBubR"><span class="av">' + esc(ini) + '</span><p>' + esc(fc) + '</p></div></div>' : '') + '</div>';   /* 말풍선: 자리(G)는 두 줄 · 마우스를 올리면 실제 말풍선(R)이 전체 글로 커짐 (카드는 안 밀림) */   /* 말풍선: 사진과 글 사이에 걸침 */
     var rt = it.rentText && it.rentText !== '문의' ? '월 ' + esc(it.rentText) : '월세 문의';
     var ev = simEv(it.elev), fx = ['주차 ' + esc(it.parking || '문의'), ev === 1 ? '엘리베이터 있음' : ev === 0 ? '엘리베이터 없음' : '', it.premium === '무권리' ? '무권리' : '권리금 ' + esc(it.premium && it.premium !== '유선문의' ? it.premium : '문의')].filter(Boolean);
     return '<a href="#item/' + encodeURIComponent(it.id) + '" class="listing lx2' + (fc ? ' hasFc' : '') + '" data-id="' + esc(it.id) + '">' + ph +
@@ -4447,6 +4457,17 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     window.addEventListener('resize', function () { if (document.body.classList.contains('mapFull') && !canFull()) { document.body.classList.remove('mapFull'); } if (M && M.resize) M.resize(); });
   })();
 
+  /* ---------- 지도 위 필터 줄: 매물 종류를 버튼으로 펼쳐 먼저 고르게 (원래 종류 선택칸과 같은 값) ---------- */
+  (function () {
+    var sel = $('mapKind'), tools = document.querySelector('#map .mapTools'); if (!sel || !tools) return;
+    var row = document.createElement('div'); row.className = 'kindChips'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', '매물 종류');
+    var ttl = tools.querySelector('.mapTtl'); tools.insertBefore(row, ttl ? ttl.nextSibling : tools.firstChild);
+    var draw = function () { row.innerHTML = [].map.call(sel.options, function (o) { return '<button type="button" data-v="' + esc(o.value) + '"' + (o.value === sel.value ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (o.value ? esc(o.text) : '전체') + '</button>'; }).join(''); };
+    draw(); sel.addEventListener('change', draw);
+    try { new MutationObserver(draw).observe(sel, { childList: true }); } catch (e) { }
+    row.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; sel.value = b.getAttribute('data-v'); sel.dispatchEvent(new Event('change', { bubbles: true })); draw(); });
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#mapReset,#mapReset2,.rstB')) setTimeout(draw, 60); });
+  })();
   /* ---------- 지도 전체 화면 배치: 메뉴 높이만큼 뺀 높이 · 「목록으로 보기」 건수 ---------- */
   (function () {
     var hd = function () { var t = document.querySelector('.topBar'), h = document.querySelector('.siteHead'); var v = (t ? t.offsetHeight : 0) + (h ? h.offsetHeight : 0); if (v) document.documentElement.style.setProperty('--hdB', v + 'px'); };
