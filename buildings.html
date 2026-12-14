@@ -1349,6 +1349,7 @@ body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .
 body.detailMode .listToMap,body.mapFull .listToMap{display:none!important}
 @media (max-width:760px){.listToMap{bottom:calc(84px + env(safe-area-inset-bottom));height:48px;font-size:15px;padding:0 22px 0 18px}}
 @media print{.listToMap,.mapToList{display:none!important}}
+html body section#allList{scroll-margin-top:var(--hdH,112px)!important}@media (min-width:1101px){html body #map.heroMap{scroll-margin-top:var(--hdH,112px)!important}}@media (min-width:1101px){#allList{padding-top:22px!important}}   /* 「목록으로 보기」로 오면 메뉴 바로 아래에 「매물 리스트」 제목 */
 </style>
 <style id="mapBleedCss">
 /* ===== 지도 전체 화면 배치 (PC 1101px 이상): 메뉴 아래를 지도로 채우고 필터·목록·도구를 지도 위에 띄움 (네이버부동산식) =====
@@ -2831,7 +2832,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   var CLUSTER_PX = 66, CIRCLE_ZOOM = 16, RADIUS_M = 70;
   // 첫 화면(검색 조건 없을 때) 지도 범위: 압구정역·사무소 주변
   var HOME_VIEW = { lat: 37.52539, lng: 127.02709 };
-  function homeView() { if (!M) return; if (!filtersOn() && M.set) { M.set(HOME_VIEW, innerWidth < 760 ? 16 : 17); } else if (VIEW.length) M.fit(VIEW); }
+  var HOME_VIEW_PC = { lat: 37.5239, lng: 127.0368 };   /* PC 지도 전체 화면: 신사·압구정~청담이 한눈에 */
+  function homeView() { if (!M) return; if (!filtersOn() && M.set) { if (innerWidth >= 1101) M.set(HOME_VIEW_PC, 16); else M.set(HOME_VIEW, innerWidth < 760 ? 16 : 17); } else if (VIEW.length) M.fit(VIEW); }
   var LIVE = false, ITEMS = [], featTab = 'all', mapTab = 'all', M = null, VIEW = [], focusId = null;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -2979,7 +2981,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   (function () { window.addEventListener('resize', alStick); var c = document.querySelector('#allList .alFcol'); if (c && window.ResizeObserver) new ResizeObserver(alStick).observe(c); })();
   function alMoreUi() {
     var P = $('alPager'), L = AL.L || [], n = Math.min(L.length, AL.page * AL.per); if (!P) return;
-    P.innerHTML = L.length > n ? '<button type="button" class="alMore" data-more="1">매물 더 보기 <small>' + n + ' / ' + L.length + '</small></button>' : (L.length ? '<span class="alEnd">지도에서 더 많은 매물을 볼 수 있어요</span><a href="#map" class="alMore alToMap">지도에서 매물 보기</a>' : '');
+    P.innerHTML = L.length > n ? '<button type="button" class="alMore" data-more="1">매물 더 보기 <small>' + n + ' / ' + L.length + '</small></button>' : (L.length ? '<span class="alEnd">지도에서 더 많은 매물을 볼 수 있어요</span>' : '');
     if (!AL.io && window.IntersectionObserver) { AL.io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) alMore(); }, { rootMargin: '600px 0px' }); AL.io.observe(P); }
   }
   function alMore() {
@@ -4312,8 +4314,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var hd = function () { var t = document.querySelector('.topBar'), h = document.querySelector('.siteHead'); var v = (t ? t.offsetHeight : 0) + (h ? h.offsetHeight : 0); if (v) document.documentElement.style.setProperty('--hdB', v + 'px'); };
     hd(); window.addEventListener('resize', hd); window.addEventListener('load', hd);
     (function () {   /* 매물 리스트를 보는 동안만 아래 가운데 「지도에서 보기」 */
-      var L = $('allList'), B = $('listToMap'); if (!L || !B || !window.IntersectionObserver) return;
-      new IntersectionObserver(function (es) { es.forEach(function (e) { B.classList.toggle('on', e.isIntersecting && e.intersectionRatio > 0.15); }); }, { threshold: [0, 0.15, 0.3] }).observe(L);
+      var L = $('allList'), B = $('listToMap'); if (!L || !B) return;
+      var chk = function () { var r = L.getBoundingClientRect(), vh = innerHeight; B.classList.toggle('on', L.offsetHeight > 0 && r.top < vh * 0.6 && r.bottom > vh * 0.4); };   /* 리스트가 화면 가운데에 걸쳐 있는 동안 계속 (길이와 상관없이) */
+      window.addEventListener('scroll', chk, { passive: true }); window.addEventListener('resize', chk); chk();
     })();
     var c = $('mapCount'), n = $('mapToListN'); if (!c || !n) return;
     var put = function () { var v = String(c.textContent || '').trim(); n.textContent = v && v !== '0' ? '· ' + v + '건' : ''; };
