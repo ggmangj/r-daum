@@ -3413,7 +3413,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   var HEAT = { on: false, fl: 'all', objs: [] };
   var HCOL = [[243, 233, 214], [217, 185, 127], [156, 111, 46], [90, 58, 16]];
   var HEAT_Z = 15;   // 이보다 멀리 보면 매물 대신 임대 평당가 (빌딩 매매 실거래가의 동별 대지 평당가처럼)
-  function heatActive() { return !SM && M && M.kind === 'naver' && M.raw && (HEAT.on || M.raw.getZoom() < HEAT_Z); }
+  function heatActive() { return !SM && heatMgr() && M && M.kind === 'naver' && M.raw && (HEAT.on || M.raw.getZoom() < HEAT_Z); }   /* 임대 평당가 지도·안내판은 매니저 모드에서만 */
   function heatFloor(f) { f = String(f || ''); return /지하|^\s*B\d/i.test(f) ? 'b' : /^\s*1\s*층|^\s*1F/i.test(f) ? '1' : 'up'; }
   function heatPoints() {
     return ITEMS.filter(function (it) {
@@ -3628,7 +3628,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         var hm = e.target.closest('[data-hsm]'); if (hm) { if (HS.mode !== hm.dataset.hsm) { HS.mode = hm.dataset.hsm; hsClear(); if (HS.mode === 'p') hsDrawPaint(); } heatUi(); return; }
         var hr = e.target.closest('[data-hsr]'); if (hr) { HS.r = +hr.dataset.hsr; heatUi(); if (HS.pt) hsRun(HS.pt[0], HS.pt[1]); return; } var b = e.target.closest('[data-hf]'); if (!b) return; HEAT.fl = b.dataset.hf; drawMap(); });
     }
-    var act = !!heatActive(); btn.classList.toggle('on', act); btn.setAttribute('aria-pressed', act ? 'true' : 'false'); btn.hidden = !(M && M.kind === 'naver'); pn.hidden = !(M && M.kind === 'naver');   // 안내판은 처음부터 항상
+    var act = !!heatActive(); btn.classList.toggle('on', act); btn.setAttribute('aria-pressed', act ? 'true' : 'false'); btn.hidden = !(M && M.kind === 'naver' && heatMgr()); pn.hidden = !(M && M.kind === 'naver' && heatMgr());   // 안내판은 처음부터 항상
     if ($('dongPick')) $('dongPick').classList.toggle('dpGrp', !btn.hidden);
     if (pn.hidden) return;
     var S = act ? (HEAT.stat || { n: 0, cells: 0 }) : (function () { var q = heatScale().qs || []; return { n: 0, cells: q.some(function (v) { return v > 0; }) ? 1 : 0, qs: CT.qs || q, pins: 1 }; })(), f1 = function (v) { return (Math.round(v * 10) / 10).toLocaleString('ko-KR'); }, chip = function (v, t) { return '<button type="button" data-hf="' + v + '"' + (HEAT.fl === v ? ' class="on"' : '') + '>' + t + '</button>'; };
