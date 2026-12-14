@@ -3660,7 +3660,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var d = new Date(+m[1], (+m[2] || 1) - 1, +m[3] || 1), lim = new Date(); lim.setFullYear(lim.getFullYear() - 5);
     return d >= lim && d <= new Date(Date.now() + 365 * 864e5);
   }
-  function kindOk(it, kd) { if (!kd) return true; if (SM) return kd === 'shop' ? !!it.shop : kd === 'bld' ? !it.shop : true;   /* 매매: 빌딩·건물 / 상가점포 */ if (kd === 'clinic' && regClinic(it)) return true; if (kd === 'new') return /신축|리모델링/.test((it.tags || []).join(' ') + ' ' + (it.title || '') + ' ' + (it.point || '')) || newApr(it); return (it.cats || []).indexOf(kd) >= 0; }
+  function kindOk(it, kd) { if (!kd) return true; if (SM) return kd === 'shop' ? !!it.shop : kd === 'bld' ? !it.shop : true;   /* 매매: 빌딩·건물 / 상가점포 */ if (kd === 'clinic' && (regClinic(it) || (it.tags || []).indexOf('병의원') >= 0)) return true;   /* 매니저 「키워드」에 병의원을 고른 매물도 */ if (kd === 'new') return /신축|리모델링/.test((it.tags || []).join(' ') + ' ' + (it.title || '') + ' ' + (it.point || '')) || newApr(it); return (it.cats || []).indexOf(kd) >= 0; }
   function mapFiltered() {
     var kd = $('mapKind') ? $('mapKind').value : '', bl = SM ? rngOf('Bld') : null, dong = $('mapDong').value, ar = rngOf('Area'), fl = rngOf('Floor'), dp = rngOf('Dep'), rt = rngOf('Rent');
     var inRange = function (v, r) { return !r || (v != null && isFinite(v) && (r[0] == null || v >= r[0]) && (r[1] == null || v <= r[1])); };
