@@ -98,7 +98,7 @@ input,select,textarea,button{font-family:inherit}
 .alPager button:hover:not(:disabled){border-color:#294652}
 .alPager button.on{background:#294652;border-color:#294652;color:#fff}
 .alPager button:disabled{opacity:.35;cursor:default}
-.alPager .gap{color:#8A8272;padding:0 4px} .alPager .alMore{padding:0 22px;border-radius:999px} .alPager .alMore small{margin-left:6px;font-weight:500;color:#8A8272} .alPager .alEnd{font-size:13px;color:#8A8272}
+.alPager .gap{color:#8A8272;padding:0 4px} .alPager .alMore{padding:0 22px;border-radius:999px} .alPager .alMore small{margin-left:6px;font-weight:500;color:#8A8272} .alPager .alEnd{font-size:13.5px;color:#6B6455}.alPager .alToMap{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 24px;border-radius:999px;background:#294652;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;border:0}.alPager .alToMap:before{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'/%3E%3Cpath d='M9 4v14M15 6v14'/%3E%3C/svg%3E") center/contain no-repeat}.alPager .alToMap:hover{background:#1E3540}.alPager:has(.alToMap){flex-direction:column;gap:10px}
 @media (max-width:760px){#allList .alTools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}#allList .alTools>select,#allList .alSearch,#alRgF,#alRgR{grid-column:1/-1}#allList .alSearch{order:-3}#allList .alTools>select{order:-2;width:100%!important;max-width:none!important}#alRgF{order:-1;min-width:0;flex-wrap:wrap;height:auto!important;padding:8px 12px!important;border-radius:16px!important;row-gap:6px}#alRgF .flSep{display:block;flex:0 0 100%;height:0;margin:0;background:none}#allList .alTools>.rng:not(#alRgF){min-width:0}.alPager button{min-width:36px;height:36px}}
 /* 지도 아래: 왼쪽 이달의 추천 매물(상담카드 폭) | 오른쪽 매물 리스트(지도 폭) */
 #allList .alSplit{display:grid;grid-template-columns:290px 1px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:14px;row-gap:16px;align-items:stretch}
@@ -1330,6 +1330,50 @@ body.mapFull .mapTools .mapFullBtn{display:none}
 body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .hpTitle{margin-bottom:6px;font-size:13px}body:not(.mapFull) .hpRow{margin-bottom:6px}body:not(.mapFull) .hpRow button{padding:5px 0;font-size:12px}body:not(.mapFull) .hpNote{display:none}   /* 메인 지도에서는 범례를 작게 */
 @media(max-width:560px){.heatPanel,body:not(.mapFull) .heatPanel{width:auto;right:10px;bottom:30px;padding:10px 12px}.hpTitle{margin-bottom:6px;font-size:13px}.hpRow{margin-bottom:6px}.hpRow button{padding:5px 0;font-size:12px}.hpNote{display:none}}
 </style>
+<style id="mapBleedCss">
+/* ===== 지도 전체 화면 배치 (PC 1101px 이상): 메뉴 아래를 지도로 채우고 필터·목록·도구를 지도 위에 띄움 (네이버부동산식) =====
+   왼쪽 소개 영역은 잠시 숨김 — 나중에 넣을 자리를 정하면 옮김 */
+@media (min-width:1101px){
+ body:not(.mapFull) #top{border-bottom:0!important;background:#EDE9E1!important}
+ body:not(.mapFull) #top .heroSplit{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
+ body:not(.mapFull) #top .heroLeft{display:none!important}
+ body:not(.mapFull) #map{position:relative;height:calc(100vh - var(--hdB,106px));min-height:620px;margin:0!important;padding:0!important}
+ body:not(.mapFull) #map .heroMapHead{display:none!important}
+ body:not(.mapFull) #map>p{position:absolute;right:16px;bottom:12px;z-index:20;margin:0!important;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.88);font-size:11.5px!important;max-width:420px}
+ body:not(.mapFull) #map .mapFullBtn{display:none!important}
+ /* 필터: 지도 위 한 줄 */
+ body:not(.mapFull) #map .mapTools{position:absolute;top:14px;left:16px;right:16px;z-index:40;margin:0!important;flex-wrap:nowrap!important;gap:8px!important;pointer-events:none}
+ body:not(.mapFull) #map .mapTools>*{pointer-events:auto}
+ body:not(.mapFull) #map .mapTools .mapTtl{height:44px;display:flex;align-items:center;gap:6px;margin:0!important;padding:0 18px;border-radius:999px;background:#294652;color:#FFFFFF;font-size:16px;letter-spacing:-.4px;box-shadow:0 2px 10px rgba(20,25,31,.2)}
+ body:not(.mapFull) #map .mapTools .mapTtl,body:not(.mapFull) #map .mapTools .mapTtl *{color:#FFFFFF!important}body:not(.mapFull) #map .mapTools .mapTtl span{color:#E9C88E!important;background:none!important}body:not(.mapFull) #map .mapTools .mapTtl em{font-style:normal;font-size:13px;color:#E9C88E}
+ body:not(.mapFull) #map .mapTools .rgnSel,body:not(.mapFull) #map .mapTools .rng,body:not(.mapFull) #map .mapTools .noSearch,body:not(.mapFull) #map .mapTools .mapReset{box-shadow:0 2px 10px rgba(20,25,31,.14)!important;border-color:#E2DACB}
+ body:not(.mapFull) #map .mapTools .rng{flex:0 0 auto}
+ body:not(.mapFull) #map .mapTools .noSearch{flex:1 1 220px;min-width:180px;margin-left:0!important}
+ /* 지도: 영역 전체 */
+ body:not(.mapFull) #map .elev{position:absolute!important;inset:0;display:block!important;border:0!important;border-radius:0!important;background:transparent!important}
+ body:not(.mapFull) #map .mmCol{position:absolute!important;inset:0}
+ body:not(.mapFull) #map #leafletMap{position:absolute!important;inset:0!important;height:auto!important}
+ /* 목록: 왼쪽에 떠 있는 패널 */
+ body:not(.mapFull) #map .mlCol{position:absolute!important;top:72px;left:16px;bottom:16px;width:380px;max-width:none!important;z-index:35;background:#FFFFFF;border:0!important;border-radius:16px;box-shadow:0 6px 24px rgba(20,25,31,.2);overflow:hidden;display:flex!important}
+ body:not(.mapFull) #map #mapList{height:auto!important;flex:1 1 auto;min-height:0}
+ body:not(.mapFull) #map.listOff .mlCol{display:none!important}
+ body:not(.mapFull) #map .mlTog{position:absolute;top:50%!important;left:396px!important;right:auto!important;z-index:36;border-radius:0 12px 12px 0!important;box-shadow:3px 0 8px rgba(20,25,31,.15)!important}
+ body:not(.mapFull) #map .mlTog svg{transform:none}
+ body:not(.mapFull) #map.listOff .mlTog{left:0!important}
+ body:not(.mapFull) #map.listOff .mlTog svg{transform:rotate(180deg)}
+ /* 지도 위 다른 것들은 목록 패널 오른쪽으로 */
+ body:not(.mapFull) #map .dongPick{top:72px;left:412px}
+ body:not(.mapFull) #map.listOff .dongPick{left:40px}
+ body:not(.mapFull) #map .heatPanel{left:412px;bottom:16px}
+ body:not(.mapFull) #map.listOff .heatPanel{left:40px}
+ /* 가운데 아래: 목록으로 보기 */
+ body:not(.mapFull) #map .mapToList{display:inline-flex}
+}
+.mapToList{display:none;position:absolute;left:calc(50% + 198px);bottom:22px;transform:translateX(-50%);z-index:38;height:50px;align-items:center;gap:8px;padding:0 28px;border-radius:999px;background:#294652;color:#FFFFFF;font:800 16px 'Noto Sans KR',sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(20,25,31,.3)}
+.mapToList em{font-style:normal;color:#E9C88E}.mapToList:hover{background:#1E3540}
+#map.listOff .mapToList{left:50%}
+@media print{.mapToList{display:none!important}}
+</style>
 <style id="mapFullCss">
 .mapFullBtn,.mapFullClose{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border:1px solid #294652;border-radius:999px;background:#FFFFFF;color:#294652;font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}
 .mapFullBtn:hover{background:#294652;color:#FFFFFF}.mapFullBtn svg{color:#BC975E}
@@ -1974,7 +2018,7 @@ body.bookMode{overflow:hidden}
 <div class="mmCol" style="flex: 999 1 400px; min-width: 0; position: relative">
 <button type="button" class="mlTog" id="mlTog" aria-controls="mapList" aria-expanded="true" title="매물 목록 닫기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span>목록</span></button>
 <button type="button" class="mapFullBtn" id="mapFullBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>지도 크게 보기</button>
-<div id="leafletMap" style="height: 571px; width: 100%; overflow: hidden; position: relative; background: #ECE6DA"></div>
+<a href="#allList" class="mapToList" id="mapToList">목록으로 보기 <em id="mapToListN"></em></a><div id="leafletMap" style="height: 571px; width: 100%; overflow: hidden; position: relative; background: #ECE6DA"></div>
 <div class="dongPick" id="dongPick"><select id="mapDong" class="sr" tabindex="-1" aria-hidden="true"><option value="">전체 지역</option></select><button type="button" class="dpBtn" id="dpBtn" aria-expanded="false" aria-controls="dpPanel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span id="dpLabel">법정동</span><b class="dpCaret" aria-hidden="true">▾</b><i class="dpX" role="button" aria-label="법정동 선택 해제" title="법정동 선택 해제">✕</i></button><div class="dpPanel" id="dpPanel" hidden></div></div>
 </div>
 </div>
@@ -2917,7 +2961,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   (function () { window.addEventListener('resize', alStick); var c = document.querySelector('#allList .alFcol'); if (c && window.ResizeObserver) new ResizeObserver(alStick).observe(c); })();
   function alMoreUi() {
     var P = $('alPager'), L = AL.L || [], n = Math.min(L.length, AL.page * AL.per); if (!P) return;
-    P.innerHTML = L.length > n ? '<button type="button" class="alMore" data-more="1">매물 더 보기 <small>' + n + ' / ' + L.length + '</small></button>' : (L.length > AL.per ? '<span class="alEnd">매물 ' + L.length + '건을 모두 봤어요</span>' : '');
+    P.innerHTML = L.length > n ? '<button type="button" class="alMore" data-more="1">매물 더 보기 <small>' + n + ' / ' + L.length + '</small></button>' : (L.length ? '<span class="alEnd">지도에서 더 많은 매물을 볼 수 있어요</span><a href="#map" class="alMore alToMap">지도에서 매물 보기</a>' : '');
     if (!AL.io && window.IntersectionObserver) { AL.io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) alMore(); }, { rootMargin: '600px 0px' }); AL.io.observe(P); }
   }
   function alMore() {
@@ -4245,6 +4289,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     window.addEventListener('resize', function () { if (document.body.classList.contains('mapFull') && !canFull()) { document.body.classList.remove('mapFull'); } if (M && M.resize) M.resize(); });
   })();
 
+  /* ---------- 지도 전체 화면 배치: 메뉴 높이만큼 뺀 높이 · 「목록으로 보기」 건수 ---------- */
+  (function () {
+    var hd = function () { var t = document.querySelector('.topBar'), h = document.querySelector('.siteHead'); var v = (t ? t.offsetHeight : 0) + (h ? h.offsetHeight : 0); if (v) document.documentElement.style.setProperty('--hdB', v + 'px'); };
+    hd(); window.addEventListener('resize', hd); window.addEventListener('load', hd);
+    var c = $('mapCount'), n = $('mapToListN'); if (!c || !n) return;
+    var put = function () { var v = String(c.textContent || '').trim(); n.textContent = v && v !== '0' ? '· ' + v + '건' : ''; };
+    put(); try { new MutationObserver(put).observe(c, { childList: true, characterData: true, subtree: true }); } catch (e) { }
+  })();
   /* ---------- 매물 목록 열고 닫기 (목록 닫으면 지도를 가로로 넓게) ---------- */
   (function () {
     var b = $('mlTog'), sec = $('map'); if (!b || !sec) return;
