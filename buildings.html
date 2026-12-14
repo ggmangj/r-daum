@@ -1344,7 +1344,7 @@ body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .
 @keyframes mthLoad{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){#mapList .mapItem .miTh.sv{animation:none!important}}
 /* 목록 열기·닫기 손잡이: 글씨 크게 */
-#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}
+#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}#map.listOff .mlTog{background:#B4552F!important;box-shadow:3px 0 10px rgba(180,85,47,.4)!important}#map.listOff .mlTog:hover{background:#9A4524!important}#map.listOff .mlTog svg{color:#FFE2B8!important}   /* 닫힌 상태(목록 열기)는 주황 */
 </style>
 <style id="alFullCss">
 /* 추천 매물 열은 잠시 숨김 (넣을 자리 정하면 옮김) → 매물 리스트를 전체 폭으로, PC 5열 */
@@ -1400,8 +1400,8 @@ html body section#allList{scroll-margin-top:var(--hdH,112px)!important}@media (m
  /* 지도 위 다른 것들은 목록 패널 오른쪽으로 */
  body:not(.mapFull) #map .dongPick{top:72px;left:478px}
  body:not(.mapFull) #map.listOff .dongPick{left:40px}
- body:not(.mapFull) #map .heatPanel{left:478px;bottom:16px}
- body:not(.mapFull) #map.listOff .heatPanel{left:40px}
+ body:not(.mapFull) #map .heatPanel{left:auto!important;right:16px!important;bottom:58px!important}
+ 
  /* 가운데 아래: 목록으로 보기 */
  body:not(.mapFull) #map .mapToList{display:inline-flex}
 }
@@ -3644,7 +3644,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function miThumb(it) {
     if (it.photos && it.photos.length) return '<span class="miTh"><img src="' + photoUrl(it.photos[0], 240) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add(\'none\');this.remove()"></span>';
     var c = MTH[it.id];
-    return '<span class="miTh sv' + (c === '-' ? ' none' : c ? ' ok' : '') + '" data-sv="' + esc(it.id) + '"' + (c && c !== '-' ? ' style="background-image:url(' + c + ')"' : '') + '><i>거리뷰</i></span>';
+    return '<span class="miTh sv' + (c === '-' ? ' none' : c ? ' ok' : '') + '" data-sv="' + esc(it.id) + '"' + (c && c !== '-' ? ' style="background-image:url(' + c + ')"' : '') + '></span>';
   }
   function mthWatch() {
     var L = $('mapList'); if (!L || !window.IntersectionObserver) return;
