@@ -25,9 +25,9 @@ a{color:inherit;text-decoration:none}
 .headRow .dmLight .dmTag{font-size:7.5px}
 .headRow .dmLight .dmName{font-size:22px}
 /* 헤더 (홈페이지와 같은 구성) */
-.hd{position:relative;z-index:5;display:flex;align-items:center;gap:34px;padding:14px 40px;background:rgba(255,253,248,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hd .dmMark{height:40px}.hd .dmName{font-size:22px}.hd .dmTag{font-size:7.5px}
-.hd nav{display:flex;gap:4px}
+.hd{position:relative;z-index:5;display:flex;align-items:center;gap:34px;padding:10px 40px;background:rgba(255,253,248,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+@media (max-width:1100px){.hd .dmMark{height:40px}.hd .dmName{font-size:22px}.hd .dmTag{font-size:7.5px}}
+.hd nav{display:flex;gap:4px;letter-spacing:-.3px}
 .hd nav a{height:40px;display:flex;align-items:center;padding:0 15px;border-radius:999px;font-weight:700;font-size:16px;color:#5A6470}
 .hd nav a:hover{background:#F1EADD;color:var(--navy)}
 .hd .acts{margin-left:auto;display:flex;gap:10px}
@@ -37,6 +37,23 @@ a{color:inherit;text-decoration:none}
 .hero{position:relative;min-height:calc(100vh - 69px);display:grid;grid-template-columns:minmax(380px,40%) 1fr;overflow:hidden;
   background:radial-gradient(1200px 700px at 78% 38%,#FFFDF8 0,rgba(255,253,248,0) 62%),linear-gradient(160deg,var(--ivory) 0,var(--ivory2) 100%)}
 .hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(41,70,82,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(41,70,82,.045) 1px,transparent 1px);background-size:56px 56px;-webkit-mask:radial-gradient(900px 600px at 75% 45%,#000,transparent 75%);mask:radial-gradient(900px 600px at 75% 45%,#000,transparent 75%);pointer-events:none}
+/* 배경 채우기 시안 */
+.bgx{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}
+.bgA{display:block}
+.bgA svg{width:100%;height:100%}
+.bgA{-webkit-mask:radial-gradient(560px 380px at 20% 60%,rgba(0,0,0,.18),#000 85%);mask:radial-gradient(560px 380px at 20% 60%,rgba(0,0,0,.18),#000 85%)}
+.bgA .rv{fill:rgba(41,70,82,.05);stroke:rgba(188,151,94,.35);stroke-width:1.2}
+.bgA .rd{fill:none;stroke:rgba(41,70,82,.13);stroke-width:7;stroke-linecap:round}
+.bgA .rd2{fill:none;stroke:rgba(255,253,248,.9);stroke-width:4.5;stroke-linecap:round}
+.bgA .al{fill:none;stroke:rgba(41,70,82,.07);stroke-width:1.2}
+.bgA .br{stroke:rgba(188,151,94,.45);stroke-width:1.4}
+.bgA text{font-family:'Noto Sans KR',sans-serif;fill:rgba(156,122,71,.55);font-weight:700;letter-spacing:.45em;font-size:15px}
+.bgA text.rn{fill:rgba(41,70,82,.30);font-size:13px;letter-spacing:.3em;font-weight:500}
+.bgA text.big{font-size:22px;letter-spacing:1.2em;fill:rgba(41,70,82,.22)}
+.bgA .pin circle.p{fill:var(--terra)}.bgA .pin circle.r{fill:none;stroke:var(--terra);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:pr 2.8s ease-out infinite}
+.bgA .pin text{fill:var(--terra);letter-spacing:.08em;font-size:14px;font-weight:800}
+@keyframes pr{from{transform:scale(.4);opacity:.9}to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bgA .pin circle.r{animation:none}}
 .copy{position:relative;z-index:3;padding:9vh 0 40px 64px;display:flex;flex-direction:column;justify-content:center}
 .loc{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--gold2);margin:0 0 18px}
 .loc:before{content:"";width:26px;height:1.5px;background:var(--gold)}
@@ -115,10 +132,28 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
  <div class="acts"><a class="btnT" href="index.html#contact">매물 접수</a><a class="btnL" href="tel:025551165">02-555-1165</a></div>
 </header>
 <main class="hero">
+<div class="bgx bgA" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<path class="rv" d="M-20 20 C 300 90, 520 40, 820 70 S 1350 30, 1620 60 L1620 -20 L-20 -20Z"/>
+<path class="rv" style="fill:none" d="M-20 100 C 300 170, 520 120, 820 150 S 1350 110, 1620 140"/>
+<path class="rv" style="stroke:none" d="M-20 20 C 300 90, 520 40, 820 70 S 1350 30, 1620 60 L1620 140 C 1350 110, 1080 170, 820 150 S 300 170, -20 100Z"/>
+<path class="br" d="M470 52V178M482 52V178"/><path class="br" d="M1150 46V168M1162 46V168"/>
+<text class="big" x="900" y="118">한 강</text>
+<g class="al"><path d="M0 320H1600M0 540H1600M0 760H1600M160 180V900M560 180V900M900 180V900M1260 180V900M0 430H1600M0 650H1600M360 180V900M1080 180V900M1440 180V900"/></g>
+<path class="rd" d="M-10 220 C 400 250, 800 205, 1610 235"/><path class="rd2" d="M-10 220 C 400 250, 800 205, 1610 235"/>
+<path class="rd" d="M-10 470 C 500 455, 1100 480, 1610 462"/><path class="rd2" d="M-10 470 C 500 455, 1100 480, 1610 462"/>
+<path class="rd" d="M-10 720 C 600 705, 1100 728, 1610 712"/><path class="rd2" d="M-10 720 C 600 705, 1100 728, 1610 712"/>
+<path class="rd" d="M300 170 C 290 450, 310 650, 290 910"/><path class="rd2" d="M300 170 C 290 450, 310 650, 290 910"/>
+<path class="rd" d="M735 225 C 742 500, 728 700, 740 910"/><path class="rd2" d="M735 225 C 742 500, 728 700, 740 910"/>
+<path class="rd" d="M1180 160 C 1170 420, 1192 650, 1178 910"/><path class="rd2" d="M1180 160 C 1170 420, 1192 650, 1178 910"/>
+<path class="rd" d="M1500 150 C 1490 450, 1512 650, 1498 910"/><path class="rd2" d="M1500 150 C 1490 450, 1512 650, 1498 910"/>
+<text class="rn" x="1240" y="214">압구정로</text><text class="rn" x="1240" y="452">도산대로</text><text class="rn" x="1240" y="702">학동로</text>
+<text x="250" y="160">신사동</text><text x="860" y="196">압구정동</text><text x="1320" y="330">청담동</text><text x="840" y="610">논현동</text><text x="1330" y="610">삼성동 →</text>
+<g class="pin"><circle class="r" cx="735" cy="226" r="9"/><circle class="p" cx="735" cy="226" r="6"/><text x="752" y="262">압구정역 · 부동산다움</text></g>
+</svg></div>
  <section class="copy">
   <p class="loc">압구정역 5번 출구 · 강남·서초 상업용 부동산</p>
   <h1>상가 · 병의원 · 사무실,<br><span class="b">부동산다움</span>에서<br>답을 찾다</h1>
-  <p class="lead">조건만 말씀해 주세요. 발품은 저희가 팔겠습니다.<br>신사·청담·논현·삼성 그 외 강남·서초 일대 매물을 현장에서 직접 확인해 중개합니다.</p>
+  <p class="lead">조건만 말씀해 주세요. 발품은 저희가 팔겠습니다. <br>신사·청담·논현·삼성 그 외 강남·서초 일대 매물을 현장에서 직접 확인해 중개합니다.</p>
   <div class="cats" id="cats">
    <a class="cat" data-k="clinic" href="index.html?kind=clinic#map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span><b>병의원</b><small>매물 <em data-n="clinic">-</em>건</small></span></a>
    <a class="cat" data-k="shop" href="index.html?kind=shop#map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></svg></i><span><b>상가</b><small>매물 <em data-n="shop">-</em>건</small></span></a>
@@ -162,9 +197,9 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
   function frame(now) {
     var W = stage.clientWidth, H = stage.clientHeight, t = (now - T0) / 1000;
     for (var i = 0; i < cards.length; i++) {
-      var u = ((i / cards.length) + (red ? 0 : t * 0.018)) % 1;          /* 0: 앞(왼쪽 아래) → 1: 뒤(오른쪽 위) */
-      var x = -0.04 * W + u * 1.0 * W, y = 0.80 * H - u * 0.72 * H, z = -u * 700, s = 1.15 - u * 0.2;
-      var op = u < 0.06 ? u / 0.06 : u > 0.9 ? (1 - u) / 0.1 : 1;
+      var u = (((i / cards.length) - (red ? 0 : t * 0.02)) % 1 + 1) % 1;   /* 1: 멀리(오른쪽 위, 작게) → 0: 가까이(왼쪽 아래, 크게) — 시간이 갈수록 다가옴 */
+      var x = -0.08 * W + u * 1.02 * W, y = 0.86 * H - u * 0.80 * H, z = 160 - u * 1500, s = 1.18 - u * 0.25;
+      var op = u < 0.07 ? u / 0.07 : u > 0.86 ? (1 - u) / 0.14 : 1;
       cards[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(-24deg) rotateX(4deg) rotateZ(-2deg) scale(' + s.toFixed(3) + ')';
       cards[i].style.opacity = op.toFixed(3); cards[i].style.zIndex = String(1000 - Math.round(u * 1000));
     }
