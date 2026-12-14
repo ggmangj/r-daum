@@ -4208,6 +4208,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (window.MGR && MGR.on()) items = MGR.extend(items);   // 매니저 모드: 비공개 매물·지번을 더함
     items.forEach(function (it) { ['title', 'point', 'desc', 'options', 'station'].forEach(function (k) { if (it[k]) it[k] = scrubTxt(it[k]); }); if (it.premium === '권리금 협의') it.premium = '유선문의'; });
     items.forEach(arFix); ITEMS = items; LIVE = !!live;
+    if (!load.kq) { load.kq = 1; try { var kq = new URLSearchParams(location.search).get('kind'), mk = $('mapKind'); if (kq && mk && [].some.call(mk.options, function (o) { return o.value === kq; })) setTimeout(function () { mk.value = kq; mk.dispatchEvent(new Event('change', { bubbles: true })); }, 0); } catch (e) { } }   /* 대문(gate.html)에서 종류를 골라 들어오면 그 종류로 */
     refreshDongs();
     $('mapUpdated').textContent = live && updated ? '업데이트 ' + new Date(updated).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
     $('demoNote').textContent = live ? '' : '(현재 예시 매물 표시 중 · 매물장 연결 전)';
