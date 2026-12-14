@@ -147,7 +147,7 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
 <path class="rd" d="M1180 160 C 1170 420, 1192 650, 1178 910"/><path class="rd2" d="M1180 160 C 1170 420, 1192 650, 1178 910"/>
 <path class="rd" d="M1500 150 C 1490 450, 1512 650, 1498 910"/><path class="rd2" d="M1500 150 C 1490 450, 1512 650, 1498 910"/>
 <text class="rn" x="1240" y="214">압구정로</text><text class="rn" x="1240" y="452">도산대로</text><text class="rn" x="1240" y="702">학동로</text>
-<text x="250" y="160">신사동</text><text x="860" y="196">압구정동</text><text x="1320" y="330">청담동</text><text x="840" y="610">논현동</text><text x="1330" y="610">삼성동 →</text>
+<text x="520" y="170">신사동</text><text x="860" y="196">압구정동</text><text x="1320" y="330">청담동</text><text x="840" y="610">논현동</text><text x="1330" y="610">삼성동 →</text>
 <g class="pin"><circle class="r" cx="735" cy="226" r="9"/><circle class="p" cx="735" cy="226" r="6"/><text x="752" y="262">압구정역 · 부동산다움</text></g>
 </svg></div>
  <section class="copy">
@@ -197,8 +197,8 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
   function frame(now) {
     var W = stage.clientWidth, H = stage.clientHeight, t = (now - T0) / 1000;
     for (var i = 0; i < cards.length; i++) {
-      var u = (((i / cards.length) - (red ? 0 : t * 0.02)) % 1 + 1) % 1;   /* 1: 멀리(오른쪽 위, 작게) → 0: 가까이(왼쪽 아래, 크게) — 시간이 갈수록 다가옴 */
-      var x = -0.08 * W + u * 1.02 * W, y = 0.86 * H - u * 0.80 * H, z = 160 - u * 1500, s = 1.18 - u * 0.25;
+      var u = (((i / cards.length) - (red ? 0 : t * 0.032)) % 1 + 1) % 1;   /* 1: 멀리(오른쪽 위, 작게) → 0: 가까이(왼쪽 아래, 크게) — 시간이 갈수록 다가옴 */
+      var a = 1 - u, x = (a * a * -0.14 + 2 * u * a * 0.80 + u * u * 1.02) * W, y = (a * a * 0.90 + 2 * u * a * 1.02 + u * u * 0.0) * H, z = 120 - u * 1400, s = 1.75 - Math.pow(u, 0.6) * 1.45;   /* 오른쪽 위 멀리(작게) → 큰 카드 아래로 돌아 → 왼쪽 아래 가까이(크게) */   /* 가까이 크게(×1.75) · 멀리 아주 작게 */
       var op = u < 0.07 ? u / 0.07 : u > 0.86 ? (1 - u) / 0.14 : 1;
       cards[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(-24deg) rotateX(4deg) rotateZ(-2deg) scale(' + s.toFixed(3) + ')';
       cards[i].style.opacity = op.toFixed(3); cards[i].style.zIndex = String(1000 - Math.round(u * 1000));
