@@ -1343,7 +1343,8 @@ body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .
 @keyframes mthLoad{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){#mapList .mapItem .miTh.sv{animation:none!important}}
 /* 목록 열기·닫기 손잡이: 글씨 크게 */
-#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}#map.listOff .mlTog{background:#B4552F!important;box-shadow:3px 0 10px rgba(180,85,47,.4)!important}#map.listOff .mlTog:hover{background:#9A4524!important}#map.listOff .mlTog svg{color:#FFE2B8!important}   /* 닫힌 상태(목록 열기)는 주황 */
+#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}#map:not(.listOff) .mlTog{background:#FFFFFF!important;color:#294652!important;border:2px solid #294652!important;border-left:0!important}#map:not(.listOff) .mlTog:hover{background:#EEF2F4!important}#map:not(.listOff) .mlTog svg{color:#294652!important}   /* 펼친 상태(목록 닫기)는 흰 바탕 */
+#map.listOff .mlTog{background:#B4552F!important;box-shadow:3px 0 10px rgba(180,85,47,.4)!important}#map.listOff .mlTog:hover{background:#9A4524!important}#map.listOff .mlTog svg{color:#FFE2B8!important}   /* 닫힌 상태(목록 열기)는 주황 */
 </style>
 <style id="alFullCss">
 /* 추천 매물 열은 잠시 숨김 (넣을 자리 정하면 옮김) → 매물 리스트를 전체 폭으로, PC 5열 */
@@ -3636,13 +3637,15 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   // 매물장 「특징」에서 고른 말 (병의원 · 인테리어 · 통임대 등)
   function tagsOf(it) { return (it && it.tags && it.tags.length ? it.tags : []).filter(function (t) { return t && t !== '무권리'; }); }
-  /* ---------- 지도 목록 오른쪽 대표사진: 사진이 있으면 첫 사진, 없으면 거리뷰 장면 (화면에 보이는 것만 하나씩 그려서 이 브라우저에 기억) ---------- */
-  var MTH = {}; try { MTH = JSON.parse(localStorage.getItem('mth1') || '{}') || {}; } catch (e) { MTH = {}; }
+  /* ---------- 지도 목록 오른쪽 대표사진: 사진이 있으면 첫 사진, 없으면 거리뷰 장면 (화면에 보이는 것만 하나씩 그려서 이 브라우저에 기억) ----------
+     못 그린 경우는 영구 기억하지 않고 12시간 뒤 다시 시도 · 입구/고정 위치에서 안 되면 매물 좌표로 한 번 더 · 각도 바꿔 한 번 더 */
+  var MTH = {}; try { localStorage.removeItem('mth1'); MTH = JSON.parse(localStorage.getItem('mth2') || '{}') || {}; } catch (e) { MTH = {}; }
   var MTHQ = [], MTHBUSY = false, MTHP = null, MTHIO = null;
-  function mthSave() { try { var k = Object.keys(MTH); if (k.length > 100) k.slice(0, k.length - 100).forEach(function (x) { delete MTH[x]; }); localStorage.setItem('mth1', JSON.stringify(MTH)); } catch (e) { try { localStorage.removeItem('mth1'); } catch (e2) { } } }
+  function mthSave() { try { var k = Object.keys(MTH); if (k.length > 100) k.slice(0, k.length - 100).forEach(function (x) { delete MTH[x]; }); localStorage.setItem('mth2', JSON.stringify(MTH)); } catch (e) { try { localStorage.removeItem('mth2'); } catch (e2) { } } }
+  function mthGet(id) { var v = MTH[id]; if (!v) return ''; if (v.charAt(0) === '-') { var t = +v.split(':')[1] || 0; if (Date.now() - t > 12 * 3600e3) { delete MTH[id]; return ''; } return '-'; } return v; }
   function miThumb(it) {
     if (it.photos && it.photos.length) return '<span class="miTh"><img src="' + photoUrl(it.photos[0], 240) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add(\'none\');this.remove()"></span>';
-    var c = MTH[it.id];
+    var c = mthGet(it.id);
     return '<span class="miTh sv' + (c === '-' ? ' none' : c ? ' ok' : '') + '" data-sv="' + esc(it.id) + '"' + (c && c !== '-' ? ' style="background-image:url(' + c + ')"' : '') + '></span>';
   }
   function mthWatch() {
@@ -3650,36 +3653,56 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (!MTHIO) MTHIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; MTHIO.unobserve(e.target); var id = e.target.getAttribute('data-sv'); if (MTHQ.indexOf(id) < 0) MTHQ.push(id); }); mthRun(); }, { root: L, rootMargin: '120px 0px' });
     MTHQ = []; L.querySelectorAll('.miTh.sv:not(.ok):not(.none)').forEach(function (el) { MTHIO.observe(el); });
   }
-  function mthPut(id, v) { MTH[id] = v; mthSave(); document.querySelectorAll('#mapList .miTh.sv[data-sv="' + id + '"]').forEach(function (el) { if (v === '-') el.classList.add('none'); else { el.style.backgroundImage = 'url(' + v + ')'; el.classList.add('ok'); } }); }
+  function mthPut(id, v, why) { MTH[id] = v === '-' ? '-:' + Date.now() + ':' + (why || '') : v; mthSave(); document.querySelectorAll('#mapList .miTh.sv[data-sv="' + id + '"]').forEach(function (el) { if (v === '-') el.classList.add('none'); else { el.style.backgroundImage = 'url(' + v + ')'; el.classList.add('ok'); } }); }
+  function mthPano(pos) {
+    if (!MTHP) { var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:160px;height:120px;pointer-events:none'; document.body.appendChild(host); MTHP = new naver.maps.Panorama(host, { position: pos, pov: { pan: 0, tilt: 5, fov: 90 }, aroundControl: false, flightSpot: false, zoomControl: false }); MTHP._new = 1; }
+    else MTHP.setPosition(pos);
+    return MTHP;
+  }
+  /* 위치 하나로 거리뷰 지점 찾기 → { pid, pp } 또는 null */
+  function mthFind(pos) {
+    return new Promise(function (res) {
+      var prev = MTHP ? MTHP._last : null, p = mthPano(pos), t0 = Date.now(), lim = p._new ? 9000 : 5000, moved = false;
+      var h = naver.maps.Event.addListener(p, 'pano_changed', function () { moved = true; });
+      (function go() {
+        var L = (p.getLocation && p.getLocation()) || {}, pid = L.panoId || L.id || (p.getPanoId && p.getPanoId()), pp = p.getPosition && p.getPosition();
+        var ok = pid && pp && (moved || pid !== prev || Date.now() - t0 > 2200);
+        if (!ok) { if (Date.now() - t0 < lim) return setTimeout(go, 250); naver.maps.Event.removeListener(h); return res(null); }
+        naver.maps.Event.removeListener(h); p._new = 0;
+        /* 지점이 너무 멀면(근처에 거리뷰 없음 → 이전 자리에 머문 것) 실패로 */
+        var d = distM(pos.lat(), pos.lng(), pp.lat(), pp.lng());
+        if (d > 120) return res(null);
+        p._last = pid; res({ pid: pid, pp: pp });
+      })();
+    });
+  }
   function mthRun() {
     if (MTHBUSY || !MTHQ.length) return;
     if (!(window.naver && naver.maps && naver.maps.Panorama)) { panoKick(); return setTimeout(mthRun, 1500); }
     var id = MTHQ.shift(), it = ITEMS.filter(function (x) { return x.id === id; })[0];
-    if (!it || MTH[id] || !document.querySelector('#mapList .miTh.sv[data-sv="' + id + '"]')) return mthRun();
+    if (!it || mthGet(id) || !document.querySelector('#mapList .miTh.sv[data-sv="' + id + '"]')) return mthRun();
     MTHBUSY = true;
-    var done = function (v) { if (v) mthPut(id, v); MTHBUSY = false; setTimeout(mthRun, 60); };
-    try {
-      var fx = (SVFV || {})[it.id], em = typeof entMem === 'function' ? entMem(it) : null;
-      var pos = fx ? new naver.maps.LatLng(fx.lat, fx.lng) : em && em.lat ? new naver.maps.LatLng(em.lat, em.lng) : new naver.maps.LatLng(it.lat, it.lng);
-      var p = MTHP, prev = p ? p._last : null, t0 = Date.now(), fin = false;
-      if (!p) { var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:160px;height:120px;pointer-events:none'; document.body.appendChild(host); p = MTHP = new naver.maps.Panorama(host, { position: pos, pov: { pan: 0, tilt: 5, fov: 90 }, aroundControl: false, flightSpot: false, zoomControl: false }); }
-      else p.setPosition(pos);
-      var go = function () {
-        if (fin) return;
-        var L = (p.getLocation && p.getLocation()) || {}, pid = L.panoId || L.id || (p.getPanoId && p.getPanoId()), pp = p.getPosition && p.getPosition();
-        var moved = pid && (pid !== prev || Date.now() - t0 > 1800);   /* 같은 거리뷰 지점이면 바뀌지 않으니 잠깐만 기다림 */
-        if (!moved || !pp) { if (Date.now() - t0 < 5000) return setTimeout(go, 250); fin = true; return done(pid ? null : '-'); }
-        fin = true; p._last = pid;
-        var pan, tilt = 8, fov = 80;
-        if (fx) { pan = fx.pan; tilt = fx.tilt || 5; fov = Math.min(90, fx.fov || 80); }
-        else { var R = Math.PI / 180, la1 = pp.lat() * R, la2 = it.lat * R, dl = (it.lng - pp.lng()) * R; pan = Math.atan2(Math.sin(dl) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl)) / R; }
+    var done = function (v, why) { if (v) mthPut(id, v, why); MTHBUSY = false; setTimeout(mthRun, 60); };
+    var fx = (SVFV || {})[it.id], em = typeof entMem === 'function' ? entMem(it) : null, LL = function (a, b) { return new naver.maps.LatLng(a, b); };
+    var tries = []; if (fx) tries.push(LL(fx.lat, fx.lng)); if (em && em.lat) tries.push(LL(em.lat, em.lng)); tries.push(LL(it.lat, it.lng));
+    var k = 0;
+    (function next() {
+      if (k >= tries.length) return done('-', 'nopano');
+      var pos = tries[k++];
+      mthFind(pos).then(function (r) {
+        if (!r) return next();
+        var useFx = fx && k === 1, pan, tilt = 6, fov = 80;
+        if (useFx) { pan = fx.pan; tilt = fx.tilt || 5; fov = Math.min(90, fx.fov || 80); }
+        else { var R = Math.PI / 180, la1 = r.pp.lat() * R, la2 = it.lat * R, dl = (it.lng - r.pp.lng()) * R; pan = Math.atan2(Math.sin(dl) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl)) / R; }
         setTimeout(function () {
-          var cam = panoCam(p);
-          panoFacesGet(pid).then(function (F) { var im = panoDraw(F, (pan || 0) - cam, Math.max(-10, Math.min(25, tilt)), fov, 160, 120); done(im || '-'); }).catch(function () { done(null); });
-        }, 150);
-      };
-      setTimeout(go, 300);
-    } catch (e) { done(null); }
+          var cam = panoCam(MTHP);
+          panoFacesGet(r.pid).then(function (F) {
+            var im = panoDraw(F, (pan || 0) - cam, Math.max(-10, Math.min(25, tilt)), fov, 160, 120) || panoDraw(F, (pan || 0) - cam, 0, 95, 160, 120);   /* 한 색으로 나오면 각도 바꿔 한 번 더 */
+            if (im) done(im); else next();
+          }).catch(function () { done('-', 'img'); });
+        }, 200);
+      });
+    })();
   }
   function miHtml(it) { var h = miHtml0(it); return window.MGR && MGR.on() ? h.replace('<span class="miMeta">', '<span class="miMeta">' + MGR.miTag(it)) : h; }
   function miHtml0(it) {
