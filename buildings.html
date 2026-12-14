@@ -4781,7 +4781,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   // 반경 바를 움직이면 그 반경 안에서 비슷한 매물을 다시 찾아 목록·지도를 바꿈
   function simRBind(it) {
-    var el = DT.el && DT.el.querySelector('#simR'); if (!el) return;
+    var el = DT.el && DT.el.querySelector('#simR'); if (!el || el._bound) return; el._bound = 1;
     el.addEventListener('input', function () { var v = $('simRv'); if (v) v.textContent = (el.value >= 1000 ? '1km' : el.value + 'm'); });
     el.addEventListener('change', function () {
       SIMR = { id: it.id, r: +el.value };
@@ -4791,6 +4791,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       simPanos();
     });
   }
+  function simKey(it) { var l = simList(it); return it.id + '|' + (SIMR && SIMR.id === it.id ? SIMR.r : (l.r || 400)) + '|' + l.map(function (p) { return p[0].id; }).join(',') + '|' + (SIMCUR && SIMCUR.on && SIMCUR.cur ? SIMCUR.cur.id : ''); }
   function simMapInit(it) {
     var el = DT.el && DT.el.querySelector('#simMap'); if (!el) return; var tries = 0;
     (function go() {
@@ -4798,7 +4799,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (!(window.naver && naver.maps && naver.maps.Map)) { if (tries++ < 120) setTimeout(go, 250); return; }
       var nm = naver.maps, l = simList(it), c = new nm.LatLng(it.lat, it.lng), B = new nm.LatLngBounds(c, c);
       var map = new nm.Map(el, { center: c, zoom: 16, scaleControl: false, mapDataControl: false, zoomControl: false, logoControlOptions: { position: nm.Position.BOTTOM_LEFT }, scrollWheel: true });
-      var rr = SIMR && SIMR.id === it.id ? SIMR.r : (l.r || 400); B.extend(new nm.LatLng(it.lat + rr / 111320, it.lng)); B.extend(new nm.LatLng(it.lat - rr / 111320, it.lng));
+      var rr = SIMR && SIMR.id === it.id ? SIMR.r : (l.r || 400); el._key = simKey(it); el._map = map; B.extend(new nm.LatLng(it.lat + rr / 111320, it.lng)); B.extend(new nm.LatLng(it.lat - rr / 111320, it.lng));
       new nm.Circle({ map: map, center: c, radius: rr, strokeColor: '#BC975E', strokeOpacity: 0.9, strokeWeight: 1.5, strokeStyle: 'dash', fillColor: '#BC975E', fillOpacity: 0.06, clickable: false });
       l.forEach(function (p, i) {
         var x = p[0]; if (!isFinite(x.lat) || !x.lat) return; var ll = new nm.LatLng(x.lat, x.lng); B.extend(ll);
@@ -5593,10 +5594,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     simSetCur(it);
     var keepPano = DT.el.querySelector('#dtNoPhoto.hasPano'); if (keepPano && keepPano._itId !== it.id) keepPano = null;   /* 같은 매물을 다시 그릴 때(대장·임대 정보 도착 등) 거리뷰는 지금 자리·방향 그대로 옮겨 붙임 → 처음 위치로 튕기지 않게 */
     if (keepPano) keepPano.remove();
+    var keepSm = DT.el.querySelector('.simMapC'), smEl = keepSm && keepSm.querySelector('#simMap'); if (!(smEl && smEl._map && smEl._key === simKey(simBase(it)))) keepSm = null; else keepSm.remove();   /* 같은 매물을 다시 그릴 때 「비슷한 매물 위치」 지도는 확대·이동한 그대로 */
     DT.el.innerHTML = detailHtml(it); dtHeads(DT.el, it); 
     if (keepPano) { var nb = DT.el.querySelector('#dtNoPhoto'); if (nb) { nb.replaceWith(keepPano); setTimeout(function () { try { keepPano._pano.setSize(new naver.maps.Size(keepPano.clientWidth, keepPano.clientHeight)); } catch (e) { } }, 0); } else keepPano = null; }
 
-    saleInfoGet(it); bindDetail(it); if (it.rt) dealMemoBind(it); detailMap(it); try { rentBus(it); } catch (e) { } slCsMap(it); vwInit(it); renderFloors(); simPanos(); simMapInit(simBase(it)); simRBind(simBase(it)); renderAddSum(it); DT.el.querySelectorAll('input[data-add]').forEach(function (c) { c.addEventListener('change', function () { renderAddSum(it); }); }); if (!(it.photos && it.photos.length) && !keepPano) detailPano(it);
+    saleInfoGet(it); bindDetail(it); if (it.rt) dealMemoBind(it); detailMap(it); try { rentBus(it); } catch (e) { } slCsMap(it); vwInit(it); renderFloors(); simPanos(); if (keepSm) { var nsm = DT.el.querySelector('.simMapC'); if (nsm) nsm.replaceWith(keepSm); else keepSm = null; } if (!keepSm) simMapInit(simBase(it)); simRBind(simBase(it)); renderAddSum(it); DT.el.querySelectorAll('input[data-add]').forEach(function (c) { c.addEventListener('change', function () { renderAddSum(it); }); }); if (!(it.photos && it.photos.length) && !keepPano) detailPano(it);
   }
   // 공실매물관 매물: 상세를 열 때 건축물대장(층별 현황·건축물정보)을 불러와 다시 그림
   function loadGsBld(it) {
