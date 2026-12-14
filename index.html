@@ -1330,6 +1330,21 @@ body.mapFull .mapTools .mapFullBtn{display:none}
 body:not(.mapFull) .heatPanel{width:250px;padding:10px 12px}body:not(.mapFull) .hpTitle{margin-bottom:6px;font-size:13px}body:not(.mapFull) .hpRow{margin-bottom:6px}body:not(.mapFull) .hpRow button{padding:5px 0;font-size:12px}body:not(.mapFull) .hpNote{display:none}   /* 메인 지도에서는 범례를 작게 */
 @media(max-width:560px){.heatPanel,body:not(.mapFull) .heatPanel{width:auto;right:10px;bottom:30px;padding:10px 12px}.hpTitle{margin-bottom:6px;font-size:13px}.hpRow{margin-bottom:6px}.hpRow button{padding:5px 0;font-size:12px}.hpNote{display:none}}
 </style>
+<style id="miThCss">
+/* 지도 목록: 오른쪽 대표사진 (사진 · 없으면 거리뷰) */
+#mapList .mapItem.hasTh{flex-direction:row!important;align-items:center;gap:12px}
+#mapList .mapItem .miTx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto;order:1;overflow:hidden}#mapList .mapItem .miTx>span{overflow:hidden;text-overflow:ellipsis}
+#mapList .mapItem .miTh{order:2;flex:none;width:96px;height:72px;border-radius:10px;overflow:hidden;background:#ECE6DA center/cover no-repeat;position:relative}
+#mapList .mapItem .miTh img{width:100%;height:100%;object-fit:cover;display:block}
+#mapList .mapItem .miTh i{position:absolute;left:5px;bottom:5px;font:700 10px/1 'Noto Sans KR',sans-serif;font-style:normal;color:#FFFFFF;background:rgba(20,25,31,.55);padding:3px 5px;border-radius:4px}
+#mapList .mapItem .miTh.sv:not(.ok) i{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);background:none;color:#9A9285}
+#mapList .mapItem .miTh.sv:not(.ok):not(.none){background-image:linear-gradient(90deg,#ECE6DA 0,#F5F0E7 50%,#ECE6DA 100%);background-size:200% 100%;animation:mthLoad 1.2s linear infinite}
+#mapList .mapItem .miTh.none{background:#F1ECE2}#mapList .mapItem .miTh.none i{color:#B5AD9F}
+@keyframes mthLoad{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){#mapList .mapItem .miTh.sv{animation:none!important}}
+/* 목록 열기·닫기 손잡이: 글씨 크게 */
+#map .mlTog{width:34px!important;height:118px!important;font-size:13.5px!important;letter-spacing:2px!important;gap:6px!important}
+</style>
 <style id="alFullCss">
 /* 추천 매물 열은 잠시 숨김 (넣을 자리 정하면 옮김) → 매물 리스트를 전체 폭으로, PC 5열 */
 #allList .alFcol,#allList .alFH,#allList .alFB,#allList .alFP,#allList .alDiv{display:none!important}
@@ -1374,22 +1389,22 @@ html body section#allList{scroll-margin-top:var(--hdH,112px)!important}@media (m
  body:not(.mapFull) #map .mmCol{position:absolute!important;inset:0}
  body:not(.mapFull) #map #leafletMap{position:absolute!important;inset:0!important;height:auto!important}
  /* 목록: 왼쪽에 떠 있는 패널 */
- body:not(.mapFull) #map .mlCol{position:absolute!important;top:72px;left:16px;bottom:16px;width:380px;max-width:none!important;z-index:35;background:#FFFFFF;border:0!important;border-radius:16px;box-shadow:0 6px 24px rgba(20,25,31,.2);overflow:hidden;display:flex!important}
+ body:not(.mapFull) #map .mlCol{position:absolute!important;top:72px;left:16px;bottom:16px;width:440px;max-width:none!important;z-index:35;background:#FFFFFF;border:0!important;border-radius:16px;box-shadow:0 6px 24px rgba(20,25,31,.2);overflow:hidden;display:flex!important}
  body:not(.mapFull) #map #mapList{height:auto!important;flex:1 1 auto;min-height:0}
  body:not(.mapFull) #map.listOff .mlCol{display:none!important}
- body:not(.mapFull) #map .mlTog{position:absolute;top:50%!important;left:396px!important;right:auto!important;z-index:36;border-radius:0 12px 12px 0!important;box-shadow:3px 0 8px rgba(20,25,31,.15)!important}
+ body:not(.mapFull) #map .mlTog{position:absolute;top:50%!important;left:456px!important;right:auto!important;z-index:36;border-radius:0 12px 12px 0!important;box-shadow:3px 0 8px rgba(20,25,31,.15)!important}
  body:not(.mapFull) #map .mlTog svg{transform:none}
  body:not(.mapFull) #map.listOff .mlTog{left:0!important}
  body:not(.mapFull) #map.listOff .mlTog svg{transform:rotate(180deg)}
  /* 지도 위 다른 것들은 목록 패널 오른쪽으로 */
- body:not(.mapFull) #map .dongPick{top:72px;left:412px}
+ body:not(.mapFull) #map .dongPick{top:72px;left:478px}
  body:not(.mapFull) #map.listOff .dongPick{left:40px}
- body:not(.mapFull) #map .heatPanel{left:412px;bottom:16px}
+ body:not(.mapFull) #map .heatPanel{left:478px;bottom:16px}
  body:not(.mapFull) #map.listOff .heatPanel{left:40px}
  /* 가운데 아래: 목록으로 보기 */
  body:not(.mapFull) #map .mapToList{display:inline-flex}
 }
-.mapToList{left:calc(50% + 198px)}#map.listOff .mapToList{left:50%}
+.mapToList{left:calc(50% + 228px)}#map.listOff .mapToList{left:50%}
 </style>
 <style id="mapFullCss">
 .mapFullBtn,.mapFullClose{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border:1px solid #294652;border-radius:999px;background:#FFFFFF;color:#294652;font:700 14px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}
@@ -2033,9 +2048,9 @@ body.bookMode{overflow:hidden}
 <div id="mapList" style="overflow-y: auto; height: 520px"></div>
 </div>
 <div class="mmCol" style="flex: 999 1 400px; min-width: 0; position: relative">
-<button type="button" class="mlTog" id="mlTog" aria-controls="mapList" aria-expanded="true" title="매물 목록 닫기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span>목록</span></button>
+<button type="button" class="mlTog" id="mlTog" aria-controls="mapList" aria-expanded="true" title="매물 목록 닫기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span>목록 닫기</span></button>
 <button type="button" class="mapFullBtn" id="mapFullBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>지도 크게 보기</button>
-<a href="#allList" class="mapToList" id="mapToList">목록으로 보기 <em id="mapToListN"></em></a><div id="leafletMap" style="height: 571px; width: 100%; overflow: hidden; position: relative; background: #ECE6DA"></div>
+<a href="#allList" class="mapToList" id="mapToList">추천 매물 보기 <em id="mapToListN"></em></a><div id="leafletMap" style="height: 571px; width: 100%; overflow: hidden; position: relative; background: #ECE6DA"></div>
 <div class="dongPick" id="dongPick"><select id="mapDong" class="sr" tabindex="-1" aria-hidden="true"><option value="">전체 지역</option></select><button type="button" class="dpBtn" id="dpBtn" aria-expanded="false" aria-controls="dpPanel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span id="dpLabel">법정동</span><b class="dpCaret" aria-hidden="true">▾</b><i class="dpX" role="button" aria-label="법정동 선택 해제" title="법정동 선택 해제">✕</i></button><div class="dpPanel" id="dpPanel" hidden></div></div>
 </div>
 </div>
@@ -2996,6 +3011,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     $('alCnt').textContent = all.length ? L.length + '건' : '';
     $('allList').style.display = all.length ? '' : 'none';
     AL.L = L;
+    var tln = $('mapToListN'); if (tln) tln.textContent = L.length ? '· ' + L.length + '건' : '';   /* 지도 「추천 매물 보기」 건수 = 사진 올린 매물 리스트 건수 */
     g.innerHTML = L.length ? L.slice(0, AL.page * AL.per).map(card).join('') + (setTimeout(function () { fitPr(g); }, 0), '') : '<div class="alEmpty">조건에 맞는 매물이 없어요. 조건을 넓히거나 02-555-1165 로 문의 주세요.</div>';
     alMoreUi();
     $('alReset').classList.toggle('on', alOn());
@@ -3616,21 +3632,66 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   // 목록: 종류·동 / 제목 / 보증금·월세·관리비 세 줄 (긴 층 표기는 목록에서만 짧게: 통임대(지하1층~5층) → 통임대, 연층(지하1층~2층) → 연층(B1~2층))
   function miTitleText(it) {
-    return noPrem(it.title).replace(/통임대\([^)]*\)/, '통임대').replace(/연층\(\s*([^)~]*?)\s*~\s*([^)]*?)\s*\)/, function (x, a, b) { return '연층(' + a.replace(/^지하\s*/, 'B').replace(/층$/, '') + '~' + b.replace(/^지하\s*/, 'B') + ')'; });
+    return noPrem(it.title).replace(/(\d+(?:\.\d+)?평)\s+\S.*$/, '$1')   /* 「…80평 사무실·상가」: 종류는 첫 줄에 있으니 평수에서 끝냄 */.replace(/통임대\([^)]*\)/, '통임대').replace(/연층\(\s*([^)~]*?)\s*~\s*([^)]*?)\s*\)/, function (x, a, b) { return '연층(' + a.replace(/^지하\s*/, 'B').replace(/층$/, '') + '~' + b.replace(/^지하\s*/, 'B') + ')'; });
   }
   // 매물장 「특징」에서 고른 말 (병의원 · 인테리어 · 통임대 등)
   function tagsOf(it) { return (it && it.tags && it.tags.length ? it.tags : []).filter(function (t) { return t && t !== '무권리'; }); }
+  /* ---------- 지도 목록 오른쪽 대표사진: 사진이 있으면 첫 사진, 없으면 거리뷰 장면 (화면에 보이는 것만 하나씩 그려서 이 브라우저에 기억) ---------- */
+  var MTH = {}; try { MTH = JSON.parse(localStorage.getItem('mth1') || '{}') || {}; } catch (e) { MTH = {}; }
+  var MTHQ = [], MTHBUSY = false, MTHP = null, MTHIO = null;
+  function mthSave() { try { var k = Object.keys(MTH); if (k.length > 100) k.slice(0, k.length - 100).forEach(function (x) { delete MTH[x]; }); localStorage.setItem('mth1', JSON.stringify(MTH)); } catch (e) { try { localStorage.removeItem('mth1'); } catch (e2) { } } }
+  function miThumb(it) {
+    if (it.photos && it.photos.length) return '<span class="miTh"><img src="' + photoUrl(it.photos[0], 240) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add(\'none\');this.remove()"></span>';
+    var c = MTH[it.id];
+    return '<span class="miTh sv' + (c === '-' ? ' none' : c ? ' ok' : '') + '" data-sv="' + esc(it.id) + '"' + (c && c !== '-' ? ' style="background-image:url(' + c + ')"' : '') + '><i>거리뷰</i></span>';
+  }
+  function mthWatch() {
+    var L = $('mapList'); if (!L || !window.IntersectionObserver) return;
+    if (!MTHIO) MTHIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; MTHIO.unobserve(e.target); var id = e.target.getAttribute('data-sv'); if (MTHQ.indexOf(id) < 0) MTHQ.push(id); }); mthRun(); }, { root: L, rootMargin: '120px 0px' });
+    MTHQ = []; L.querySelectorAll('.miTh.sv:not(.ok):not(.none)').forEach(function (el) { MTHIO.observe(el); });
+  }
+  function mthPut(id, v) { MTH[id] = v; mthSave(); document.querySelectorAll('#mapList .miTh.sv[data-sv="' + id + '"]').forEach(function (el) { if (v === '-') el.classList.add('none'); else { el.style.backgroundImage = 'url(' + v + ')'; el.classList.add('ok'); } }); }
+  function mthRun() {
+    if (MTHBUSY || !MTHQ.length) return;
+    if (!(window.naver && naver.maps && naver.maps.Panorama)) { panoKick(); return setTimeout(mthRun, 1500); }
+    var id = MTHQ.shift(), it = ITEMS.filter(function (x) { return x.id === id; })[0];
+    if (!it || MTH[id] || !document.querySelector('#mapList .miTh.sv[data-sv="' + id + '"]')) return mthRun();
+    MTHBUSY = true;
+    var done = function (v) { if (v) mthPut(id, v); MTHBUSY = false; setTimeout(mthRun, 60); };
+    try {
+      var fx = (SVFV || {})[it.id], em = typeof entMem === 'function' ? entMem(it) : null;
+      var pos = fx ? new naver.maps.LatLng(fx.lat, fx.lng) : em && em.lat ? new naver.maps.LatLng(em.lat, em.lng) : new naver.maps.LatLng(it.lat, it.lng);
+      var p = MTHP, prev = p ? p._last : null, t0 = Date.now(), fin = false;
+      if (!p) { var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:160px;height:120px;pointer-events:none'; document.body.appendChild(host); p = MTHP = new naver.maps.Panorama(host, { position: pos, pov: { pan: 0, tilt: 5, fov: 90 }, aroundControl: false, flightSpot: false, zoomControl: false }); }
+      else p.setPosition(pos);
+      var go = function () {
+        if (fin) return;
+        var L = (p.getLocation && p.getLocation()) || {}, pid = L.panoId || L.id || (p.getPanoId && p.getPanoId()), pp = p.getPosition && p.getPosition();
+        var moved = pid && (pid !== prev || Date.now() - t0 > 1800);   /* 같은 거리뷰 지점이면 바뀌지 않으니 잠깐만 기다림 */
+        if (!moved || !pp) { if (Date.now() - t0 < 5000) return setTimeout(go, 250); fin = true; return done(pid ? null : '-'); }
+        fin = true; p._last = pid;
+        var pan, tilt = 8, fov = 80;
+        if (fx) { pan = fx.pan; tilt = fx.tilt || 5; fov = Math.min(90, fx.fov || 80); }
+        else { var R = Math.PI / 180, la1 = pp.lat() * R, la2 = it.lat * R, dl = (it.lng - pp.lng()) * R; pan = Math.atan2(Math.sin(dl) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl)) / R; }
+        setTimeout(function () {
+          var cam = panoCam(p);
+          panoFacesGet(pid).then(function (F) { var im = panoDraw(F, (pan || 0) - cam, Math.max(-10, Math.min(25, tilt)), fov, 160, 120); done(im || '-'); }).catch(function () { done(null); });
+        }, 150);
+      };
+      setTimeout(go, 300);
+    } catch (e) { done(null); }
+  }
   function miHtml(it) { var h = miHtml0(it); return window.MGR && MGR.on() ? h.replace('<span class="miMeta">', '<span class="miMeta">' + MGR.miTag(it)) : h; }
   function miHtml0(it) {
-    if (it.sale) return '<button type="button" class="mapItem' + (it.id === focusId ? ' on' : '') + '" data-id="' + esc(it.id) + '">' +
+    if (it.sale) return '<button type="button" class="mapItem hasTh' + (it.id === focusId ? ' on' : '') + '" data-id="' + esc(it.id) + '">' + miThumb(it) + '<span class="miTx">' +
       '<span class="miMeta">' + (it.shop ? '<em class="miTag shopTag">상가점포</em>' : '<em class="miTag bldTag">빌딩·건물</em>') + esc(it.dong) + '</span>' +
       '<span class="miTitle">' + listTitle(it.title) + '</span>' +
-      '<span class="miPrice">매매 <b class="miDep">' + esc(it.depText) + '</b><i>/</i>' + (it.shop ? '전용 평당' : '대지 평당') + ' <b class="miRent">' + esc(it.rentText) + '</b>' + (it.yr ? '<i>/</i><b class="miMg">' + it.yr + '년</b>' : '') + '</span></button>';
-    return '<button type="button" class="mapItem' + (it.id === focusId ? ' on' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<span class="miPrice">매매 <b class="miDep">' + esc(it.depText) + '</b><i>/</i>' + (it.shop ? '전용 평당' : '대지 평당') + ' <b class="miRent">' + esc(it.rentText) + '</b>' + (it.yr ? '<i>/</i><b class="miMg">' + it.yr + '년</b>' : '') + '</span></span></button>';
+    return '<button type="button" class="mapItem hasTh' + (it.id === focusId ? ' on' : '') + '" data-id="' + esc(it.id) + '">' + miThumb(it) + '<span class="miTx">' +
       '<span class="miMeta">' + esc(it.catLabel) + ' · ' + esc(it.dong) + tagsOf(it).map(function (t) { return '<em class="miTag">' + esc(t) + '</em>'; }).join('') + '</span>' +
       '<span class="miTitle">' + listTitle(miTitleText(it)) + '</span>' +
       '<span class="miPrice">보 <b class="miDep">' + esc(it.depText) + '</b><i>/</i>월 <b class="miRent">' + esc(it.rentText) + '</b><i>/</i>관 <b class="miMg">' + esc(it.mgmt || '문의') + '</b></span>' +
-      '</button>';
+      '</span></button>';
   }
   // 정렬: 최신순 · 월세 높은순 · 면적 넓은순
   function sortList(a) {
@@ -3668,6 +3729,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     $('mapScope').textContent = M && list.length < VIEW.length ? '지도 범위 안 · 전체 ' + VIEW.length + '건' : '';
     list = sortList(list); fitListW();
     $('mapList').innerHTML = list.length ? list.slice(0, 200).map(miHtml).join('') : SEARCH.sale ? '<div style="padding: 40px 20px; text-align: center; color: #6B757D; font-size: 14px; line-height: 1.7"><b style="color: #294652">매매(빌딩) 매물은 비공개로 안내합니다.</b><br>원하시는 조건을 남겨주시면 맞는 매물을 브리핑해 드립니다.<br><a href="#consult" style="font-weight: 700">매매 상담 신청하기 →</a></div>' : '<div style="padding: 40px 20px; text-align: center; color: #6B757D; font-size: 14px">이 범위에 매물이 없습니다.<br>지도를 움직이거나 조건을 바꿔 보세요.<br><a href="#consult" style="font-weight: 700">비공개 매물 문의하기 →</a></div>';
+    mthWatch();
   }
 
   // 층 문자열 → 숫자 (지하 = -1, 알 수 없으면 null)
@@ -4317,15 +4379,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var chk = function () { var r = L.getBoundingClientRect(), vh = innerHeight; B.classList.toggle('on', L.offsetHeight > 0 && r.top < vh * 0.6 && r.bottom > vh * 0.4); };   /* 리스트가 화면 가운데에 걸쳐 있는 동안 계속 (길이와 상관없이) */
       window.addEventListener('scroll', chk, { passive: true }); window.addEventListener('resize', chk); chk();
     })();
-    var c = $('mapCount'), n = $('mapToListN'); if (!c || !n) return;
-    var put = function () { var v = String(c.textContent || '').trim(); n.textContent = v && v !== '0' ? '· ' + v + '건' : ''; };
-    put(); try { new MutationObserver(put).observe(c, { childList: true, characterData: true, subtree: true }); } catch (e) { }
   })();
   /* ---------- 매물 목록 열고 닫기 (목록 닫으면 지도를 가로로 넓게) ---------- */
   (function () {
     var b = $('mlTog'), sec = $('map'); if (!b || !sec) return;
     var set = function (off, save) {
-      sec.classList.toggle('listOff', off); b.setAttribute('aria-expanded', off ? 'false' : 'true'); b.title = off ? '매물 목록 열기' : '매물 목록 닫기';
+      sec.classList.toggle('listOff', off); b.setAttribute('aria-expanded', off ? 'false' : 'true'); b.title = off ? '매물 목록 열기' : '매물 목록 닫기'; var sp = b.querySelector('span'); if (sp) sp.textContent = off ? '목록 열기' : '목록 닫기';
       if (save) { try { localStorage.setItem('bdListOff', off ? '1' : ''); } catch (e) { } }
       mapRefit();
     };
