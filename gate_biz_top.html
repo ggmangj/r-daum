@@ -148,7 +148,7 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
  </section>
 <a class="downCue" href="#" data-go="map">아래로 내려 지도에서 매물 보기 ↓</a>
 </main>
-<div class="band"><span><b id="nAll">-</b>소개 중인 매물 (임대 · 매매)</span><span><b>강남·서초</b>상업용 전문</span><span><b>현장 확인</b>직접 보고 사진 촬영</span><span><b>02-555-1165</b>평일·주말 상담</span></div>
+<div class="band"><span><b id="nAll">-</b>소개 중인 임대 매물</span><span><b>강남·서초</b>상업용 전문</span><span><b>현장 확인</b>직접 보고 사진 촬영</span><span><b>02-555-1165</b>평일·주말 상담</span></div>
 <script>
 (function () {
   var URL0 = 'https://script.google.com/macros/s/AKfycbyevvh7GTqebd5C3a8A2e8dKpkh2ujZeQL0i0xBYo9MvdvMwZ9g67u2yC89kRqKkLoKJg/exec';
@@ -213,9 +213,9 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
   function paintCnt() {
     var ok = ITEMS.length || MAPC;
     K.concat([{ k: 'new' }, { k: 'int' }]).forEach(function (c) { var e = document.querySelector('[data-c="' + c.k + '"]'); if (!e) return; var r = cnt(c.k), m = scnt(c.k);
-      e.innerHTML = ok ? '임대 <em>' + (+r || 0).toLocaleString() + '</em>건' + (m ? ' · 매매 <em>' + m.toLocaleString() + '</em>건' : '') : '-'; });
+      e.innerHTML = ok ? '임대 <em>' + (+r || 0).toLocaleString() + '</em>건' + '' : '-'; });
     var rT = MAPC && MAPC.all != null ? MAPC.all : ITEMS.filter(function (it) { return !it.sale; }).length;
-    $('nAll').textContent = ok ? '임대 ' + rT.toLocaleString() + (SALE.length ? ' · 매매 ' + SALE.length.toLocaleString() : '') + '건' : '-';
+    $('nAll').textContent = ok ? '임대 ' + rT.toLocaleString() + '' + '건' : '-';
   }
   function paint() {
     paintCnt();
@@ -225,10 +225,6 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
   var old = ''; try { var o = JSON.parse(localStorage.getItem(CK) || 'null'); if (o && Date.now() - o.t < 7 * 864e5) old = o.s; } catch (e) { }
   if (!(old && use(old))) paint();
   fetch(URL0).then(function (r) { return r.text(); }).then(function (t) { if (use(t)) { try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), s: t })); } catch (e) { } } }).catch(function () { });
-  /* 다움 매매 매물 수 (매매 페이지와 같은 자료 · 저장본 먼저) */
-  function useSale(txt) { try { var d = JSON.parse(txt); if (d && d.rows) { SALE = d.rows; paintCnt(); return true; } } catch (e) { } return false; }
-  try { var so = JSON.parse(localStorage.getItem('daumSale.v1') || 'null'); if (so && Date.now() - so.t < 864e5) useSale(so.s); } catch (e) { }
-  fetch(URL0 + (URL0.indexOf('?') < 0 ? '?' : '&') + 'sale=1').then(function (r) { return r.text(); }).then(function (t) { if (useSale(t)) { try { localStorage.setItem('daumSale.v1', JSON.stringify({ t: Date.now(), s: t })); } catch (e) { } } }).catch(function () { });
   requestAnimationFrame(frame);
 })();
 </script>
