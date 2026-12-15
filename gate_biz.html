@@ -1417,6 +1417,9 @@ body.detailMode .listToMap,body.mapFull .listToMap{display:none!important}
 html body section#allList{scroll-margin-top:var(--hdH,112px)!important}@media (min-width:1101px){html body #map.heroMap{scroll-margin-top:var(--hdH,112px)!important}}@media (min-width:1101px){#allList{padding-top:22px!important}}   /* 「목록으로 보기」로 오면 메뉴 바로 아래에 「매물 리스트」 제목 */
 </style>
 <style id="mapBleedCss">
+/* 왼쪽 소개 영역: 자리 정할 때까지 모든 화면 폭에서 숨김 (태블릿·좁은 창에서 지도 아래 나오던 것) */
+body:not(.mapFull) #top .heroLeft{display:none!important}
+@media (max-width:1100px){body:not(.mapFull) #top .heroSplit{grid-template-columns:1fr!important}}
 /* ===== 지도 전체 화면 배치 (PC 1101px 이상): 메뉴 아래를 지도로 채우고 필터·목록·도구를 지도 위에 띄움 (네이버부동산식) =====
    왼쪽 소개 영역은 잠시 숨김 — 나중에 넣을 자리를 정하면 옮김 */
 @media (min-width:1101px){
