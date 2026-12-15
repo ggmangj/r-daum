@@ -2935,7 +2935,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   // 첫 화면(검색 조건 없을 때) 지도 범위: 압구정역·사무소 주변
   var HOME_VIEW = { lat: 37.52539, lng: 127.02709 };
   var HOME_VIEW_PC = { lat: 37.5239, lng: 127.0368 };   /* PC 지도 전체 화면: 신사·압구정~청담이 한눈에 */
-  function homeView() { if (!M) return; if (!filtersOn() && M.set) { if (innerWidth >= 1101) M.set(HOME_VIEW_PC, 16); else M.set(HOME_VIEW, innerWidth < 760 ? 16 : 17); } else if (VIEW.length) M.fit(VIEW); }
+  /* 주소에 위치가 있으면(실거래가 팝업 「이 주변 빌딩 매물 보기」) 처음 한 번은 그 위치로 */
+  var QV = (function () { try { var q = new URLSearchParams(location.search), a = +q.get('lat'), b = +q.get('lng'), z = +q.get('z'); if (a > 37 && a < 38 && b > 126 && b < 128) return { p: { lat: a, lng: b }, z: z >= 12 && z <= 19 ? z : 17 }; } catch (e) { } return null; })();
+  function homeView() { if (!M) return; if (QV && M.set) { var qv = QV; QV = null; M.set(qv.p, qv.z); return; } if (!filtersOn() && M.set) { if (innerWidth >= 1101) M.set(HOME_VIEW_PC, 16); else M.set(HOME_VIEW, innerWidth < 760 ? 16 : 17); } else if (VIEW.length) M.fit(VIEW); }
   var LIVE = false, ITEMS = [], featTab = 'all', mapTab = 'all', M = null, VIEW = [], focusId = null;
 
   var $ = function (id) { return document.getElementById(id); };
