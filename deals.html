@@ -137,6 +137,24 @@ h1{margin:6px 0 8px;font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacin
 .pop dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0}.pop dt{color:#6B757D}.pop dd{margin:0;font-weight:600}
 .pop .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#F6F2EA;color:#8A6A35;margin-left:4px;vertical-align:1px}
 .pop .ask{display:block;text-align:center;background:#294652;color:#fff;border-radius:8px;padding:9px;font-weight:700;margin-top:8px}.pop .ask:hover{background:#335664;color:#fff}.pop .ask.det{background:#B0452B}.pop .ask.det:hover{background:#C0583E}
+.ask.cs{width:100%;border:1.5px solid #294652;background:#fff;color:#294652;font:inherit;font-weight:700;cursor:pointer}
+.ask.cs:hover{background:#F3EFE6;color:#294652}
+#csDlg{width:min(380px,calc(100vw - 32px));padding:0;border:0;border-radius:16px;box-shadow:0 24px 60px rgba(41,70,82,.3);font-family:'Noto Sans KR',sans-serif;color:#14191F}
+#csDlg::backdrop{background:rgba(20,25,31,.45)}
+#csDlg .hd{padding:18px 20px 12px;border-bottom:1px solid #EFEAE0;position:relative}
+#csDlg h3{margin:0;font-size:17px;font-weight:800}#csDlg .csSb{font-size:12.5px;color:#6B757D;margin-top:3px}
+#csDlg .x{position:absolute;right:12px;top:12px;width:32px;height:32px;border:0;border-radius:50%;background:#F3EFE6;cursor:pointer;font-size:14px}
+#csDlg .bd{padding:14px 20px 20px}
+#csDlg .op{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid #E6E0D4;border-radius:12px;background:#fff;color:#14191F;text-decoration:none;font:inherit;text-align:left;cursor:pointer;margin-bottom:8px}
+#csDlg .op:hover{border-color:#294652}#csDlg .op i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#294652;color:#fff;font-style:normal;font-size:17px;flex:none}
+#csDlg .op.rq i{background:#B0452B}#csDlg .op b{display:block;font-size:15px}#csDlg .op small{color:#6B757D;font-size:12.5px}
+#csDlg form{margin-top:6px;display:grid;gap:8px}#csDlg form[hidden]{display:none}
+#csDlg input[type=text],#csDlg input[type=tel],#csDlg textarea{width:100%;box-sizing:border-box;border:1px solid #D9D2C4;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px}
+#csDlg textarea{height:64px;resize:vertical}#csDlg .ag{font-size:12.5px;color:#5B6670;display:flex;gap:6px;align-items:flex-start}
+#csDlg .go{height:44px;border:0;border-radius:10px;background:#B0452B;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}#csDlg .go:disabled{opacity:.6}
+#csDlg .ms{font-size:12.5px;color:#B0452B;min-height:1em}#csDlg .ok{text-align:center;padding:10px 0 4px}#csDlg .ok b{display:block;font-size:16px;margin-bottom:4px}
+#csDlg .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
 .pop .x{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;background:#F2F2F2;border-radius:50%;cursor:pointer;font-size:13px;line-height:24px;padding:0}
 .list{display:flex;flex-direction:column;min-height:0;max-height:600px}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #EFEAE0;font-size:13.5px}
@@ -1115,7 +1133,14 @@ body.dlFull .kindSw{display:none}
        o.lx === 'multi' ? '<div class="dt">※ 신고 대지면적이 이 지번의 토지대장 면적보다 커서, 옆 필지와 함께 거래된 것으로 보입니다. 평당가는 신고 면적 기준입니다.</div>' : '') +
       histHtml(o) +
       (IS_MGR && o.ok ? '<a class="ask det" target="_blank" rel="noopener" href="' + detUrl(o) + '">상세 보기 (직원 전용) ↗</a>' : '') +
-      '<a class="ask" href="/?ask=buy&dong=' + encodeURIComponent(o.dong) + '#consult">이 주변 빌딩 상담 받기</a></div>';
+      '<a class="ask" href="' + nearUrl(o) + '">이 주변 빌딩 매물 보기</a>' +
+      '<button type="button" class="ask cs" data-k="' + esc(o.key) + '">이 주변 빌딩 상담 받기</button></div>';
+  }
+  /* 매매(빌딩) 페이지를 이 거래 위치·지금 지도 확대 정도로 열기 */
+  window.__dealByKey = function (k) { for (var i = 0; i < ALL.length; i++) if (ALL[i].key === k) { ALL[i].jbShown = jbOf(ALL[i]); return ALL[i]; } return null; };
+  function nearUrl(o) {
+    var z = 17; try { z = Math.max(15, Math.min(18, Math.round(M.getZoom()))); } catch (e) { }
+    return 'buildings.html?lat=' + (+o.lat).toFixed(6) + '&lng=' + (+o.lng).toFixed(6) + '&z=' + z + '#map';
   }
   function select(key, fromList) {
     selKey = key; var o = ALL.filter(function (x) { return x.key === key; })[0]; if (!o) return;
@@ -1220,5 +1245,53 @@ body.dlFull .kindSw{display:none}
 </script>
 <script>/* 휴대폰: 현재 메뉴(빌딩 매매 실거래가)가 잘리지 않게 메뉴 줄을 옆으로 밀어 둠 */
 (function(){var n=document.querySelector('.mainNav'),a=n&&n.querySelector('a[aria-current]');if(!a||n.scrollWidth<=n.clientWidth)return;n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2);})();</script>
+<dialog id="csDlg" aria-labelledby="csT"><div class="hd"><h3 id="csT">이 주변 빌딩 상담</h3><div class="csSb" id="csSub"></div><button type="button" class="x" aria-label="닫기">✕</button></div>
+<div class="bd">
+ <a class="op" href="tel:0255511165"><i>☎</i><span><b>전화 연결</b><small>02-555-1165 · 바로 통화</small></span></a>
+ <button type="button" class="op rq" id="csOpen"><i>✎</i><span><b>상담 접수</b><small>연락처를 남기시면 전화드립니다</small></span></button>
+ <form id="csForm" hidden novalidate>
+  <input type="text" name="name" placeholder="이름" autocomplete="name" maxlength="30">
+  <input type="tel" name="phone" placeholder="연락처 (예: 010-1234-5678)" autocomplete="tel" maxlength="20">
+  <textarea name="memo" placeholder="문의 내용 (선택) — 예산, 원하시는 규모 등"></textarea>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="ag"><input type="checkbox" name="agree"> 상담을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.</label>
+  <div class="ms" id="csMsg" role="alert"></div>
+  <button type="submit" class="go">상담 접수하기</button>
+ </form>
+ <div class="ok" id="csOk" hidden><b>접수되었습니다</b>확인 후 빠르게 연락드리겠습니다.</div>
+</div></dialog>
+<script>
+/* 실거래 팝업 → 이 주변 빌딩 상담: 전화 연결 또는 상담 접수(홈페이지 상담 접수와 같은 곳으로 저장) */
+(function () {
+  var dl = document.getElementById('csDlg'), f = document.getElementById('csForm'), ms = document.getElementById('csMsg'), ok = document.getElementById('csOk'), cur = null, t0 = 0;
+  function eok(m) { m = +m || 0; return m >= 10000 ? (Math.round(m / 1000) / 10) + '억' : m.toLocaleString() + '만'; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ask.cs'); if (!b) return;
+    cur = (window.__dealByKey && window.__dealByKey(b.dataset.k)) || null;
+    document.getElementById('csSub').textContent = cur ? (cur.gu + ' ' + cur.dong + ' 일대 빌딩 매매') : '강남·서초 빌딩 매매';
+    f.hidden = true; ok.hidden = true; ms.textContent = ''; f.reset(); t0 = Date.now();
+    if (dl.showModal) dl.showModal(); else dl.setAttribute('open', '');
+    window.daumTrack && window.daumTrack('click_consult', { page: location.pathname, from: 'deal_popup' });
+  });
+  dl.querySelector('.x').addEventListener('click', function () { dl.close(); });
+  dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); });
+  document.getElementById('csOpen').addEventListener('click', function () { f.hidden = !f.hidden; if (!f.hidden) f.elements.name.focus(); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); ms.textContent = '';
+    var nm = f.elements.name.value.trim(), ph = f.elements.phone.value.replace(/\D/g, '');
+    if (!nm) { ms.textContent = '이름을 입력해 주세요.'; return f.elements.name.focus(); }
+    if (!/^(01[016789]\d{7,8}|0[2-6][0-9]?\d{6,8})$/.test(ph)) { ms.textContent = '연락처를 정확히 입력해 주세요.'; return f.elements.phone.focus(); }
+    if (!f.elements.agree.checked) { ms.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+    var o = cur, ref = o ? '[실거래가 팝업] ' + o.dong + ' ' + (o.jbShown || o.jb) + ' 주변 (' + String(o.date).replace(/-/g, '.') + ' ' + eok(o.amt) + ' 거래 참고)' : '[실거래가 팝업]';
+    var data = { name: nm, phone: f.elements.phone.value.trim(), type: '매수', use: '빌딩', region: o ? o.gu + ' ' + o.dong : '', area: '', budget: '', memo: ref + (f.elements.memo.value.trim() ? ' / ' + f.elements.memo.value.trim() : ''), listing: '', agree: true, website: f.elements.website.value, elapsed: Math.max(Date.now() - t0, 0) };
+    var go = f.querySelector('.go'); go.disabled = true; go.textContent = '접수 중…';
+    fetch('https://script.google.com/macros/s/AKfycbyevvh7GTqebd5C3a8A2e8dKpkh2ujZeQL0i0xBYo9MvdvMwZ9g67u2yC89kRqKkLoKJg/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r || !r.ok) { ms.textContent = (r && r.error) || '접수에 실패했습니다. 전화로 문의해 주세요.'; return; } f.hidden = true; ok.hidden = false; window.daumTrack && window.daumTrack('generate_lead', { form: '실거래 주변 상담' }); })
+      .catch(function () { ms.textContent = '네트워크 오류로 접수하지 못했습니다. 전화(02-555-1165)로 문의해 주세요.'; })
+      .then(function () { go.disabled = false; go.textContent = '상담 접수하기'; });
+  });
+})();
+</script>
 </body>
 </html>
