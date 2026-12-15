@@ -4227,7 +4227,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function load(items, live, updated, soft) {   // soft: 저장본을 먼저 보여준 뒤 최신 데이터로 바꿀 때 — 지도 위치·열린 화면은 그대로 둠
     if (window.MGR && MGR.on()) items = MGR.extend(items);   // 매니저 모드: 비공개 매물·지번을 더함
     items.forEach(function (it) { ['title', 'point', 'desc', 'options', 'station'].forEach(function (k) { if (it[k]) it[k] = scrubTxt(it[k]); }); if (it.premium === '권리금 협의') it.premium = '유선문의'; });
-    items.forEach(arFix); ITEMS = items; LIVE = !!live;
+    items.forEach(arFix); ITEMS = items; LIVE = !!live; gateCnt();
     if (!load.kq) { load.kq = 1; try { var kq = new URLSearchParams(location.search).get('kind'), mk = $('mapKind'); if (kq && mk && [].some.call(mk.options, function (o) { return o.value === kq; })) setTimeout(function () { mk.value = kq; mk.dispatchEvent(new Event('change', { bubbles: true })); }, 0); } catch (e) { } }   /* 대문(gate.html)에서 종류를 골라 들어오면 그 종류로 */
     refreshDongs();
     $('mapUpdated').textContent = live && updated ? '업데이트 ' + new Date(updated).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -4330,6 +4330,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           dep: r[8], rent: r[9], depText: r[10], rentText: r[11], mgmt: r[12], premium: r[13], parking: r[14], elev: r[15], totalFloor: r[16], approval: r[17], date: r[18],
           direction: '', moveIn: '', toilet: '', station: '', usage: '', structure: '', totArea: 0, parkTotal: '', bldElev: 0, bldSrc: 0, reg: null, photos: [], lat: r[19], lng: r[20], ho: r.length >= 24 ? r[23] || '' : r.length === 22 ? r[21] || '' : '', rcg: r.length >= 26 ? +r[25] || 0 : 0 };   /* rcg: 매니저 — 공클 층이 대장상 의원 용도 */
   }
+  /* 대문 종류별 개수 = 아래 지도 목록과 같은 기준 (임대 전체) → 대문에 보냄 */
+  function gateCnt() {
+    try { var C = {}; ['clinic', 'office', 'shop', 'building', 'new'].forEach(function (k) { C[k] = ITEMS.filter(function (it) { return !it.sale && kindOk(it, k); }).length; }); C.all = ITEMS.filter(function (it) { return !it.sale; }).length; window.__gateCnt = C;
+      var gf = document.querySelector('#gate iframe'); if (gf && gf.contentWindow) gf.contentWindow.postMessage({ gateCnt: C }, '*'); } catch (e) { }
+  }
   function mergeGs(d, soft) {
       if (window.MGR && MGR.on()) d = MGR.gs(d);   // 매니저 모드: 노출 안 한 공클까지 (지번 포함)
       if (!d || !d.rows || !d.rows.length) return;
@@ -4337,7 +4342,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var add = d.rows.filter(function (r) { return !have[r[0]]; }).map(gsRowItem);
       if (window.MGR && MGR.on()) MGR.decorate(add, d);
       if (!add.length) return;
-      add.forEach(arFix); ITEMS = ITEMS.concat(add);
+      add.forEach(arFix); ITEMS = ITEMS.concat(add); gateCnt();
       refreshDongs();
       applyFilters(false);
       if (!soft && /^#item\/G/i.test(location.hash)) route(false);
@@ -8093,7 +8098,7 @@ document.addEventListener('dragstart',function(e){if(isPh(e.target))e.preventDef
 <script>
 /* 대문에서 종류를 고르면 → 아래 지도로 내려가며 그 종류로 */
 window.addEventListener('message', function (e) {
-  var d = e.data || {}; if (d.gate !== 'map') return;
+  var d = e.data || {}; if (d.gate === 'cnt') { if (window.__gateCnt && e.source) e.source.postMessage({ gateCnt: window.__gateCnt }, '*'); return; } if (d.gate !== 'map') return;
   var mk = document.getElementById('mapKind');
   if (d.kind && mk && [].some.call(mk.options, function (o) { return o.value === d.kind; })) { mk.value = d.kind; mk.dispatchEvent(new Event('change', { bubbles: true })); }
   var t = document.getElementById('top'), hd = document.querySelector('.siteHead');
