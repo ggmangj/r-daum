@@ -1266,13 +1266,13 @@ body.dlFull .kindSw{display:none}
   var dl = document.getElementById('csDlg'), f = document.getElementById('csForm'), ms = document.getElementById('csMsg'), ok = document.getElementById('csOk'), cur = null, t0 = 0;
   function eok(m) { m = +m || 0; return m >= 10000 ? (Math.round(m / 1000) / 10) + '억' : m.toLocaleString() + '만'; }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.ask.cs'); if (!b) return;
+    var b = e.target.closest && e.target.closest('.ask.cs'); if (!b) return; e.preventDefault(); e.stopPropagation();
     cur = (window.__dealByKey && window.__dealByKey(b.dataset.k)) || null;
     document.getElementById('csSub').textContent = cur ? (cur.gu + ' ' + cur.dong + ' 일대 빌딩 매매') : '강남·서초 빌딩 매매';
     f.hidden = true; ok.hidden = true; ms.textContent = ''; f.reset(); t0 = Date.now();
     if (dl.showModal) dl.showModal(); else dl.setAttribute('open', '');
     window.daumTrack && window.daumTrack('click_consult', { page: location.pathname, from: 'deal_popup' });
-  });
+  }, true);   /* 지도 말풍선(네이버 지도) 안의 클릭은 지도가 막아서, 먼저 받도록 capture 로 */
   dl.querySelector('.x').addEventListener('click', function () { dl.close(); });
   dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); });
   document.getElementById('csOpen').addEventListener('click', function () { f.hidden = !f.hidden; if (!f.hidden) f.elements.name.focus(); });
