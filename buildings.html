@@ -6015,8 +6015,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var groups = {}, order = [];
     reg.fl.forEach(function (f) {
       var area = +f[3]; if (!(area > 0)) return;
-      var key = String(f[0]).replace(/\s+/g, '');
-      if (!groups[key]) { groups[key] = { name: f[0], segs: [] }; order.push(key); }
+      var key = String(f[0]).replace(/\s+/g, ''), nm = f[0], cm;   /* 지1·지하1·지하1층·B1 / 지2·지중2 처럼 같은 층의 다른 표기는 한 층으로 */
+      if (!/중층|메자닌/.test(key)) {
+        if (cm = /^(?:지하|지중|지|B)(\d+)(?:층|F)?$/i.exec(key)) { key = 'B' + cm[1]; nm = '지하' + cm[1] + '층'; }
+        else if (cm = /^(?:옥탑|PH|R)(\d*)(?:층|F)?$/i.exec(key)) { key = 'R' + (cm[1] || 1); nm = '옥탑' + (cm[1] || 1) + '층'; }
+        else if (cm = /^(?:지상)?(\d+)(?:층|F)?$/i.exec(key)) { key = 'G' + cm[1]; nm = cm[1] + '층'; }
+      }
+      if (!groups[key]) { groups[key] = { name: nm, segs: [] }; order.push(key); }
       var full = String(f[2] || ''), cat = useCat(full), sh = useShort(full) || FCAT[cat][0];
       var prev = groups[key].segs.filter(function (s) { return s.full === full; })[0];   // 대장 용도 문구가 같을 때만 합침
       if (prev) prev.area += area; else groups[key].segs.push({ cat: cat, label: sh, full: full, area: area });
