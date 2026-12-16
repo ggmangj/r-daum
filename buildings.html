@@ -1638,7 +1638,7 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
 .dtNoCp{border:0;background:#C7A774;color:#14191F;border-radius:999px;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer}
 /* 층별 현황: 표 + 입체도 */
 #bookView .flvR>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
-.flvMrg{background:#F4F6F7}.flvMrg span small{color:#5D6B75;font-size:12px;font-weight:700}.flvMrg em small{white-space:nowrap}
+.flvMrg{background:#F4F6F7}#bookView .flvGap>span,#bookView .flvMrg>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flvMrg span small{color:#5D6B75;font-size:12px;font-weight:700}.flvMrg em small{white-space:nowrap}
 .flvGap{background:repeating-linear-gradient(0deg,#FBEDE6 0 3px,#FFF8F4 3px 6px);border-top:1.5px dashed #C0582F!important;border-bottom:1.5px dashed #C0582F!important}.flvGap b{color:#B0452B!important}.flvGap span small{color:#B0452B;font-size:12px;font-weight:700}
 .flvH{margin:22px 0 8px;font-size:15.5px;color:#294652}
 .flv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:2px solid #294652;background:#FBFAF7}
@@ -6057,7 +6057,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var gAll = rows.filter(function (r) { return !r.under && !r.roof; });
     var BKM = document.body.classList.contains('bookMode');
     /* 브리핑에서 쪽이 넘칠 때만 (bookFit → bkFlShrink가 단계별로 정함): ① 줄 높이 ② 옥탑 한 줄로 ③ 지하 주차장·기계실 한 줄로 ④ 가운데 지상층 접기 */
-    var auxRe = /주차|기계|전기|발전|물탱크|저수|창고|설비|방재|정화조|펌프|계단|승강|복도|대피|피난/;
+    var auxRe = /주차|기계|전기|발전|변전|물탱크|저수|수조|창고|저장|설비|방재|정화조|오수|중수|펌프|계단|승강|복도|대피|피난|관리실|경비|공조|덕트|MDF|EPS|TPS|제연|화장실/;
     var useAll = function (r) { return r.segs.map(function (x) { return regUse(x.full); }).filter(Boolean); };
     var mergeRun = function (run, lbl) {
       var tots = run.map(function (r) { return r.tot; }), ua = {}, cats = {};
@@ -6071,25 +6071,29 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var rf = rows.filter(function (r) { return r.roof; });
       if (rf.length > 1 && !rf.some(function (r) { return r.here || r.add; })) { var at = rows.indexOf(rf[0]); rows = rows.filter(function (r) { return !r.roof; }); rows.splice(at, 0, mergeRun(rf, '옥탑 1~' + rf.length + '층')); }
     }
-    if (cmp & 2) {   // 지하가 모두 주차장·기계실 같은 부속 용도면 한 줄로
-      var ub = rows.filter(function (r) { return r.under; });
-      if (ub.length > 1 && !ub.some(function (r) { return r.here || r.add; }) && ub.every(function (r) { return useAll(r).every(function (u) { return String(u).split(/\s*[,·]\s*/).every(function (v) { return !v.trim() || auxRe.test(v); }); }); })) {
-        var ua0 = rows.indexOf(ub[0]); rows = rows.filter(function (r) { return !r.under; }); rows.splice(ua0, 0, mergeRun(ub, '지하 1~' + ub.length + '층'));
-      }
+    if (cmp & 2) {   // 지하 중 임대할 수 없는 층(주차장·기계실 등)만 이어진 것끼리 한 줄로 · 근생·업무·문화집회·운동시설 등 임대 가능한 지하는 그대로
+      var noRent = function (r) { return !r.here && !r.add && useAll(r).every(function (u) { return String(u).split(/\s*[,·]\s*/).every(function (v) { return !v.trim() || auxRe.test(v); }); }); };
+      var bNum = function (r) { var m2 = /(\d+)/.exec(r.name); return m2 ? +m2[1] : 0; }, out2 = [], br = [];
+      var fl2 = function () { if (br.length > 1) out2.push(mergeRun(br, '지하 ' + bNum(br[0]) + '~' + bNum(br[br.length - 1]) + '층')); else out2.push.apply(out2, br); br = []; };
+      rows.forEach(function (r) { if (r.under && noRent(r) && !/중층|메자닌/.test(r.name)) br.push(r); else { fl2(); out2.push(r); } }); fl2();
+      rows = out2;
     }
     n = rows.length; RH = n > 16 ? 40 : 46;
     if (BKM && it._flMax && rows.length > it._flMax) {   // 그래도 넘치면 가운데 지상층을 필요한 만큼만 접음
       var need = rows.length - it._flMax, must = {}, gIdx = [];
       rows.forEach(function (r, i) { if (r.roof || r.under || r.add || r.here || r.mrg || !flNo(r)) must[i] = 1; else gIdx.push(i); if (r.here) { must[i - 1] = 1; must[i + 1] = 1; } });
       if (gIdx.length) { must[gIdx[0]] = 1; must[gIdx[gIdx.length - 1]] = 1; }
-      var runs = [], cur = [];
-      rows.forEach(function (r, i) { if (!must[i] && flNo(r)) cur.push(i); else { if (cur.length) runs.push(cur); cur = []; } }); if (cur.length) runs.push(cur);
-      runs.sort(function (a, b) { return b.length - a.length; });
-      var fold = [];
-      runs.forEach(function (ru) { if (need <= 0 || ru.length < 2) return; var k = Math.min(ru.length, need + 1), st = Math.floor((ru.length - k) / 2); fold.push(ru.slice(st, st + k)); need -= k - 1; });
+      var aux = /기계|피난|계단|승강|전기|방재|공조|MDF|화장실|복도|홀|덕트|설비|창고|대피/, fstart = {}, fin = {}, fold = [];
+      var sig = function (r) { var u = r.segs.slice().sort(function (p, q) { return q.area - p.area; }).map(function (x) { return regUse(x.full); }).filter(function (v) { return v && !aux.test(v); }); return u[0] || r.cat; };
+      [true, false].forEach(function (same) {   /* 먼저 같은 용도가 반복되는 층끼리, 그래도 넘치면 용도가 달라도 */
+        if (need <= 0) return;
+        var runs = [], cur = [];
+        rows.forEach(function (r, i) { var ok = !must[i] && !fin[i] && flNo(r); if (ok && cur.length && same && sig(rows[cur[cur.length - 1]]) !== sig(r)) { runs.push(cur); cur = []; } if (ok) cur.push(i); else { if (cur.length) runs.push(cur); cur = []; } }); if (cur.length) runs.push(cur);
+        runs.sort(function (a, b) { return b.length - a.length; });
+        runs.forEach(function (ru) { if (need <= 0 || ru.length < 2) return; var k = Math.min(ru.length, need + 1), st = Math.floor((ru.length - k) / 2), f = ru.slice(st, st + k); fold.push(f); f.forEach(function (i) { fin[i] = 1; }); need -= k - 1; });
+      });
       if (fold.length) {
-        var aux = /기계|피난|계단|승강|전기|방재|공조|MDF|화장실|복도|홀|덕트|설비|창고|대피/, fstart = {}, fin = {};
-        fold.forEach(function (f) { fstart[f[0]] = f; f.forEach(function (i) { fin[i] = 1; }); });
+        fold.forEach(function (f) { fstart[f[0]] = f; });
         var out = [];
         rows.forEach(function (r, i) {
           if (fstart[i]) {
@@ -6244,8 +6248,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var money = x && x.st !== '공용' && x.st !== '자가 사용' ? (est ? '(' : '') + sum('dep') + ' / ' + sum('mon') + ' / ' + sum('mf') + (est ? ')' : '') : '-';
       return '<div class="flvR flvRr' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + (x ? '<i class="slRst" style="background:' + c[1] + ';color:' + c[2] + '">' + esc(x.st || '임대중') + '</i>' : '<i class="slRst" style="background:#F1EFE8;color:#8A939A">자료 없음</i>') + (who ? esc(who) : '') + '</span><em' + (est ? ' class="est"' : '') + '>' + money + (x && x.end ? '<small>만기 ' + esc(String(x.end).replace(/-/g, '.')) + '</small>' : '') + '</em></div>';
     }).join('') : rows.map(function (r, i) {
-      if (r.mrg) return '<div class="flvR flvMrg' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + esc(r.uses.join(' · ') || '-') + ' <small>(' + r.mrg + '개 층)</small></span><em>' + (r.sum / PY).toFixed(2) + '평<small>' + r.mrg + '개 층 합계</small></em></div>';
-      if (r.gap) return '<div class="flvR flvGap" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + esc(r.uses.join(' · ') || '-') + ' <small>(' + r.gap + '개 층)</small></span><em>' + (r.mn / PY).toFixed(0) + (Math.round(r.mx / PY) !== Math.round(r.mn / PY) ? '~' + (r.mx / PY).toFixed(0) : '') + '평<small>층마다</small></em></div>';
+      if (r.mrg) return '<div class="flvR flvMrg' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span><small>' + r.mrg + '개 층</small> ' + esc(r.uses.join(' · ') || '-') + '</span><em>' + (r.sum / PY).toFixed(2) + '평<small>' + r.mrg + '개 층 합계</small></em></div>';
+      if (r.gap) return '<div class="flvR flvGap" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span><small>' + r.gap + '개 층</small> ' + esc(r.uses.join(' · ') || '-') + '</span><em>' + (r.mn / PY).toFixed(0) + (Math.round(r.mx / PY) !== Math.round(r.mn / PY) ? '~' + (r.mx / PY).toFixed(0) : '') + '평<small>층마다</small></em></div>';
       var use = r.segs.slice().sort(function (p, q) { return q.area - p.area; }).map(function (x) { return regUse(x.full); }).filter(function (v, k, l) { return v && l.indexOf(v) === k; }).join(' · ') || '-', full = r.segs.map(function (x) { return x.full + ' ' + m2t(x.area) + '㎡'; }).join(' / ');
       return '<div class="flvR' + (r.here ? ' me' : '') + (r.add ? ' ad' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b>' + (BZ ? '<span class="flBzS"><u>' + esc(use) + '</u>' + ((BZ[rentFlKey(r.name)] || []).length ? '<small>' + esc(BZ[rentFlKey(r.name)].join(' · ')) + '</small>' : '') + '</span>' : '<span>' + esc(use) + '</span>') + '<em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
     }).join('');
