@@ -6100,10 +6100,19 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       n = rows.length; RH = n > 16 ? 40 : 46;
     }
     if (BKM && it._flRH) RH = Math.min(RH, it._flRH);
+    var miniOn = rows.length !== ALL.length && ALL.some(function (r) { return !r.under && !r.roof; }), miniGap = BKM ? 6 : 18;
+    if (BKM && it._flDW && !RT) {   /* 브리핑: 입체도를 칸 폭에 꽉 차게 (작은 빌딩 그림 자리만 남기고) */
+      var gm0 = Math.max.apply(null, ALL.filter(function (r) { return !r.under && !r.roof; }).map(function (r) { return r.tot; }).concat([1])), mw0 = Math.max(20, Math.min(40, Math.sqrt(gm0) * 0.95));
+      MAXW = Math.max(200, Math.min(460, Math.floor(it._flDW - X0 - DX - 90 - (miniOn ? mw0 + miniGap + 20 : 0) - 4)));
+    }
     var g = rows.filter(function (r) { return !r.under && !r.roof; }), b = rows.filter(function (r) { return r.under; });
     var gMax = Math.max.apply(null, g.map(function (r) { return r.tot; }).concat([1])), bMax = Math.max.apply(null, b.map(function (r) { return r.tot; }).concat([0]));
     var shrink = g.length && bMax > gMax * 1.3, CAP = gMax * 1.3, scale = MAXW / (shrink ? CAP : Math.max(gMax, bMax));
     var wOf = function (r) { return Math.max(26, (shrink && r.under ? Math.min(r.tot, CAP) : r.tot) * scale); };
+    if (BKM && it._flDW && !RT && g.length && !b.some(function (r) { return r.here || (r.adds && r.adds.length); })) {   /* 브리핑: 지상층 기준으로 크게 그리고, 넓은 지하는 오른쪽 빈 자리(알약 자리)까지 뻗게 */
+      var BW = MAXW + 78; scale = MAXW / gMax; shrink = bMax * scale > BW;
+      wOf = function (r) { return Math.max(26, r.under ? Math.min(r.tot * scale, BW) : r.tot * scale); };
+    }
     var gi = rows.findIndex(function (r) { return r.under; }); if (gi < 0) gi = n;
     var y = function (i) { return TOP + i * RH; }, gy = y(gi), H = TOP + n * RH + 30, W = X0 + MAXW + DX + (RT ? 24 : 90);
     var C = { med: ['#C7D6E2', '#A9BCCB', '#E3ECF2'], sale: ['#EDE0C8', '#D8C6A6', '#F6EEDF'], food: ['#EBD6CB', '#D3B7A8', '#F5EAE4'], office: ['#D6DEE4', '#B9C6CF', '#ECF0F3'], edu: ['#D6E0CF', '#BCCAB2', '#EBF0E7'],
@@ -6175,8 +6184,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var reg = it.reg || {}, ev = (+reg.elR || 0) + (+reg.elE || 0) > 0 || /^(O|Y|유|있)/i.test(it.elev || '');
     (function () {   /* 작은 빌딩 그림: 접기 전 전체 층 비율 그대로 (높은 건물은 길쭉하게) · 매물 층은 빨간 띠 */
       var G = ALL.filter(function (r) { return !r.under && !r.roof; }), Bm = ALL.filter(function (r) { return r.under; }), Rf = ALL.filter(function (r) { return r.roof; });
-      if (!G.length || rows.length === ALL.length) return;   /* 층을 접은 건물에만 */
-      var MX = W + 18, avail = gy - TOP - (Rf.length ? 46 : 34), mh = Math.max(1.6, Math.min(8, avail / (G.length + Rf.length * 0.6))), bh = Math.min(mh, (H - 30 - gy - 8) / Math.max(1, Bm.length));
+      if (!miniOn) return;   /* 층을 접은 건물에만 */
+      var MX = W + miniGap, avail = gy - TOP - (Rf.length ? 46 : 34), mh = Math.max(1.6, Math.min(8, avail / (G.length + Rf.length * 0.6))), bh = Math.min(mh, (H - 30 - gy - 8) / Math.max(1, Bm.length));
       var gm = Math.max.apply(null, G.map(function (r) { return r.tot; })), mw = Math.max(20, Math.min(40, Math.sqrt(gm) * 0.95)), top = gy - G.length * mh, m = '';
       if (gi < n) m += '<rect x="' + (W - 1) + '" y="' + gy + '" width="' + (mw + 36) + '" height="' + (H - gy) + '" fill="#F3ECDF"/>';   /* 땅을 작은 그림 밑까지 */
       m += '<rect x="' + MX + '" y="' + top.toFixed(1) + '" width="' + mw.toFixed(1) + '" height="' + (G.length * mh).toFixed(1) + '" fill="#E3E8EC" stroke="#7F8E99" stroke-width=".8"/>';
@@ -6193,7 +6202,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       m += '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - (Rf.length ? (ht ? 38 : 16) + 0 : 16)).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#294652">지상 ' + G.length + '층</text>' +
         (Rf.length ? '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - (ht ? 27 : 5)).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#294652">옥탑 ' + Rf.length + '층</text>' : '') +
         (ht ? '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B757D">' + ht + '</text>' : '');
-      s += '<g class="flvMini">' + m + '</g>'; W += mw + 34;
+      s += '<g class="flvMini">' + m + '</g>'; W += mw + miniGap + 20;
     })();
     if (ev) {   // 엘리베이터: 승강로 + 카(이 매물의 가장 윗층에서 멈춤) + 문 열린 엘리베이터 그림
       var EVX = X0 - 26, top = rows.findIndex(function (r) { return !r.roof; }), t0 = y(top) + 3, t1 = y(n - 1) + RH - 3;
@@ -6237,7 +6246,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (RT) tbl += '<div class="flvR flvRr flvRs"><b>합계</b><span>임대 ' + RT.cnt + '곳 · ' + RT.r1(RT.lpy) + '평</span><em>' + RT.man(RT.dep) + ' / ' + RT.man(RT.mon) + ' / ' + RT.man(RT.mf) + '</em></div>';
     return '<section class="dtSec dtFlv' + (RT ? ' flvRent' : '') + '"><h2>층별 현황' + (RT ? ' · 임대 현황' + RT.badge : '') + '</h2><div class="flv"><div class="flvT"><div class="flvHd">' + (RT ? '<b>층</b><span>임대 상태 · 임차인</span><em>보증금 / 월세 / 관리비</em>' : '<b>층</b><span>건축물대장상 용도' + (BZ ? ' · 등록 업체' : '') + '</span><em>층 합계 면적</em>') + '</div><div style="height:' + (TOP - 26) + 'px"></div>' + tbl + '</div><div class="flvD">' + svg + (RT ? '<div class="flvBar flvBarD" aria-hidden="true"><span><i></i>부동산다움</span><span>02-555-1165</span></div>' : '') + '</div>' + (RT ? '' : '<div class="flvBar" aria-hidden="true"><span><i></i>부동산다움 · r-daum.com</span><span>02-555-1165</span></div>') + '</div>' +
       (RT ? RT.tiles : '') + '<p class="dtNote">' + (RT ? RT.note + '<br>※ 입체도의 면적·용도는 건축물대장 기준입니다.' : '※ 건축물대장상 용도로, 실제 업종과 다를 수 있습니다. 입체도는 층별 면적 비율로 그린 개념도입니다.' + (BZ ? '<br>※ 등록 업체는 사업장 등록 주소 기준(고용보험·소상공인)으로, 실제 입주와 다를 수 있습니다.' : '')) +
-      (shrink ? '<br>※ 지하층은 지상층보다 훨씬 넓은 경우 지상층의 최대 1.3배까지로 표시됩니다. 실제 면적은 왼쪽 표를 확인하세요.' : '') + '</p></section>';
+      (shrink ? '<br>※ 지하층은 지상층보다 훨씬 넓어 실제보다 좁게 줄여 그렸습니다. 실제 면적은 왼쪽 표를 확인하세요.' : '') + '</p></section>';
   }
   // 층별 현황 입체도가 화면에 보이면 엘리베이터가 움직이기 시작
   var flvIO = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('go'); flvIO.unobserve(e.target); } }); }, { threshold: 0.35 }) : null;
@@ -6716,7 +6725,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function bkFlShrink(b, d, fits) {
     var sec = b.closest('.bkDt'), it = sec && BKIT[sec.getAttribute('data-k')]; if (!it || !it.reg || !d.querySelector('.dtFlv')) return;
     var paint = function () { var f = d.querySelector('.dtFlv'); if (!f) return false; var rt = f.classList.contains('flvRent'), keep = it.rentRoll; if (!rt) it.rentRoll = null; var h = flvHtml(it); it.rentRoll = keep; if (!h) return false; var t = document.createElement('div'); t.innerHTML = h; f.parentNode.replaceChild(t.firstElementChild, f); return true; };
-    if (it._flRH || it._flMax || it._flCmp) { it._flRH = 0; it._flMax = 0; it._flCmp = 0; if (!paint()) return; }   /* 다시 맞출 때는 항상 전체 층부터 */
+    var fd = d.querySelector('.dtFlv:not(.flvRent) .flvD'); it._flDW = fd ? fd.clientWidth : 0;   /* 입체도 칸 폭 (zoom 1 기준) */
+    it._flRH = 0; it._flMax = 0; it._flCmp = 0; if (!paint()) return;   /* 다시 맞출 때는 항상 전체 층부터 */
     if (fits()) return;
     var steps = [{ rh: 40 }, { rh: 34 }, { rh: 34, c: 1 }, { rh: 34, c: 3 }];
     for (var i = 0; i < steps.length; i++) { it._flRH = steps[i].rh; it._flCmp = steps[i].c || 0; if (!paint()) return; if (fits()) return; }
