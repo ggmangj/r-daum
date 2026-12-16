@@ -1636,7 +1636,7 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
 .dtNo small{font-size:11px;font-weight:600;color:#C7A774}.dtNo b{font-weight:800;letter-spacing:.5px}
 .dtNoCp{border:0;background:#C7A774;color:#14191F;border-radius:999px;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer}
 /* 층별 현황: 표 + 입체도 */
-.flvGap{background:repeating-linear-gradient(0deg,#F4F1EA 0 3px,#FBFAF7 3px 6px)}.flvGap span small{color:#8A939A;font-size:12px}
+.flvGap{background:repeating-linear-gradient(0deg,#FBEDE6 0 3px,#FFF8F4 3px 6px);border-top:1.5px dashed #C0582F!important;border-bottom:1.5px dashed #C0582F!important}.flvGap b{color:#B0452B!important}.flvGap span small{color:#B0452B;font-size:12px;font-weight:700}
 .flvH{margin:22px 0 8px;font-size:15.5px;color:#294652}
 .flv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:2px solid #294652;background:#FBFAF7}
 .flvT{border-right:1px solid #EFEAE0;min-width:0}
@@ -6045,14 +6045,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var keep = {}, gi0 = gAll.map(function (r) { return rows.indexOf(r); });
       rows.forEach(function (r, i) { if (r.roof || r.under || r.add || !flNo(r)) keep[i] = 1; var f = flNo(r); if (f && f <= 3) keep[i] = 1; });
       gi0.slice(0, 2).forEach(function (i) { keep[i] = 1; });   // 최상층 2개
-      var pu = function (r) { return r ? regUse(r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].full) : ''; };
-      rows.forEach(function (r, i) { var u = pu(r); if (u !== pu(rows[i - 1]) && u !== pu(rows[i + 1])) keep[i] = 1; });   // 용도가 바뀌는 층(피난안전구역 등)은 따로
       rows.forEach(function (r, i) { if (r.here) for (var k = i - 2; k <= i + 2; k++) if (k >= 0 && k < rows.length) keep[k] = 1; });
       var out = [], run = [];
       var flush = function () {
         if (run.length < 3) { out.push.apply(out, run); run = []; return; }
         var tots = run.map(function (r) { return r.tot; }), cats = {}, uses = [];
-        run.forEach(function (r) { cats[r.cat] = (cats[r.cat] || 0) + 1; r.segs.forEach(function (x) { var u = regUse(x.full); if (u && uses.indexOf(u) < 0) uses.push(u); }); });
+        var aux = /기계|피난|계단|승강|전기|방재|공조|MDF|화장실|복도|홀|덕트|설비|창고|대피/, ua = {};
+        run.forEach(function (r) { cats[r.cat] = (cats[r.cat] || 0) + 1; r.segs.forEach(function (x) { var u = regUse(x.full); if (!u) return; String(u).split(/\s*[,·]\s*/).forEach(function (v) { v = v.trim(); if (v) ua[v] = (ua[v] || 0) + x.area; }); }); });
+        uses = Object.keys(ua).filter(function (v) { return !aux.test(v); }).sort(function (a, b) { return ua[b] - ua[a]; }).slice(0, 2); if (!uses.length) uses = Object.keys(ua).slice(0, 1);   /* 기계실·피난안전구역 같은 부수 용도는 빼고 주 용도만 */
         var top = run[0], bot = run[run.length - 1];
         out.push({ gap: run.length, name: '', label: flNo(bot) + '층 ~ ' + flNo(top) + '층', tot: Math.max.apply(null, tots), mn: Math.min.apply(null, tots), mx: Math.max.apply(null, tots),
           cat: Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0], uses: uses, segs: [{ cat: top.cat, full: uses.join(' · '), area: top.tot }], adds: [] });
@@ -6086,10 +6086,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (r.gap) {   /* 접힌 층들: 실제 층 수만큼 촘촘한 줄 + 위아래 물결 끊김 */
         var ln = '', k2 = Math.min(r.gap, 26);
         for (var q = 1; q < k2; q++) { var ly = yy + h * q / k2; ln += '<line x1="' + x + '" x2="' + (x + w) + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#9AA6AF" stroke-width=".5"/>'; }
-        var wav = function (yv) { var d = 'M' + (x - 4) + ' ' + yv; for (var xx = x - 4; xx < x + w + DX; xx += 12) d += ' q3 -4 6 0 t6 0'; return '<path d="' + d + '" fill="none" stroke="#5E6B74" stroke-width="1.3"/>'; };
+        var wav = function (yv) { var d = 'M' + (x - 4) + ' ' + yv; for (var xx = x - 4; xx < x + w + DX; xx += 12) d += ' q3 -4 6 0 t6 0'; return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4"/><path d="' + d + '" fill="none" stroke="#C0582F" stroke-width="1.8"/>'; };
         s += '<polygon points="' + (x + w) + ',' + yy + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy + h - DY) + ' ' + (x + w) + ',' + (yy + h) + '" fill="' + c[1] + '"' + ST + '/>' +
           '<rect x="' + x + '" y="' + yy + '" width="' + w + '" height="' + h + '" fill="' + c[0] + '"' + ST + '/>' + ln + wav(yy + 2) + wav(yy + h - 2) +
-          '<text x="' + (x + w + DX + 10) + '" y="' + (yy + h / 2 + 4) + '" font-size="11.5" font-weight="800" fill="#46515B">≈ ' + r.gap + '개 층 생략</text>';
+          '<rect x="' + (x + w + DX + 8) + '" y="' + (yy + h / 2 - 10) + '" width="' + (r.gap >= 10 ? 92 : 84) + '" height="20" rx="10" fill="#FBE9E1" stroke="#C0582F" stroke-width="1"/>' +
+          '<text x="' + (x + w + DX + 8 + (r.gap >= 10 ? 46 : 42)) + '" y="' + (yy + h / 2 + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#B0452B">≈ ' + r.gap + '개 층 생략</text>';
         continue;
       }
       s += '<polygon points="' + x + ',' + yy + ' ' + (x + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w) + ',' + yy + '" fill="' + c[2] + '"' + ST + '/>' +
@@ -6134,7 +6135,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var reg = it.reg || {}, ev = (+reg.elR || 0) + (+reg.elE || 0) > 0 || /^(O|Y|유|있)/i.test(it.elev || '');
     (function () {   /* 작은 빌딩 그림: 접기 전 전체 층 비율 그대로 (높은 건물은 길쭉하게) · 매물 층은 빨간 띠 */
       var G = ALL.filter(function (r) { return !r.under && !r.roof; }), Bm = ALL.filter(function (r) { return r.under; }), Rf = ALL.filter(function (r) { return r.roof; });
-      if (!G.length) return;
+      if (!G.length || rows.length === ALL.length) return;   /* 층을 접은 건물에만 */
       var MX = W + 18, avail = gy - TOP - 34, mh = Math.max(1.6, Math.min(8, avail / (G.length + Rf.length * 0.6))), bh = Math.min(mh, (H - 30 - gy - 8) / Math.max(1, Bm.length));
       var gm = Math.max.apply(null, G.map(function (r) { return r.tot; })), mw = Math.max(20, Math.min(40, Math.sqrt(gm) * 0.95)), top = gy - G.length * mh, m = '';
       if (gi < n) m += '<rect x="' + (W - 1) + '" y="' + gy + '" width="' + (mw + 36) + '" height="' + (H - gy) + '" fill="#F3ECDF"/>';   /* 땅을 작은 그림 밑까지 */
