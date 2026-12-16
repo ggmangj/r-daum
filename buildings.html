@@ -1637,6 +1637,8 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
 .dtNo small{font-size:11px;font-weight:600;color:#C7A774}.dtNo b{font-weight:800;letter-spacing:.5px}
 .dtNoCp{border:0;background:#C7A774;color:#14191F;border-radius:999px;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer}
 /* 층별 현황: 표 + 입체도 */
+#bookView .flvR>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
+.flvMrg{background:#F4F6F7}.flvMrg span small{color:#5D6B75;font-size:12px;font-weight:700}.flvMrg em small{white-space:nowrap}
 .flvGap{background:repeating-linear-gradient(0deg,#FBEDE6 0 3px,#FFF8F4 3px 6px);border-top:1.5px dashed #C0582F!important;border-bottom:1.5px dashed #C0582F!important}.flvGap b{color:#B0452B!important}.flvGap span small{color:#B0452B;font-size:12px;font-weight:700}
 .flvH{margin:22px 0 8px;font-size:15.5px;color:#294652}
 .flv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:2px solid #294652;background:#FBFAF7}
@@ -6049,25 +6051,54 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var flNo = function (r) { var m = /^(\d+)층$/.exec(String(r.label || '').replace(/\s+/g, '')); return m ? +m[1] : 0; };
     var gAll = rows.filter(function (r) { return !r.under && !r.roof; });
     var BKM = document.body.classList.contains('bookMode');
-    if (BKM && (gAll.length > 20 || (it._flMax && rows.length > it._flMax))) {
-      var keep = {}, gi0 = gAll.map(function (r) { return rows.indexOf(r); });
-      rows.forEach(function (r, i) { if (r.roof || r.under || r.add || !flNo(r)) keep[i] = 1; var f = flNo(r); if (f && f <= 3) keep[i] = 1; });
-      gi0.slice(0, 2).forEach(function (i) { keep[i] = 1; });   // 최상층 2개
-      rows.forEach(function (r, i) { if (r.here) for (var k = i - 2; k <= i + 2; k++) if (k >= 0 && k < rows.length) keep[k] = 1; });
-      var out = [], run = [];
-      var flush = function () {
-        if (run.length < 3) { out.push.apply(out, run); run = []; return; }
-        var tots = run.map(function (r) { return r.tot; }), cats = {}, uses = [];
-        var aux = /기계|피난|계단|승강|전기|방재|공조|MDF|화장실|복도|홀|덕트|설비|창고|대피/, ua = {};
-        run.forEach(function (r) { cats[r.cat] = (cats[r.cat] || 0) + 1; r.segs.forEach(function (x) { var u = regUse(x.full); if (!u) return; String(u).split(/\s*[,·]\s*/).forEach(function (v) { v = v.trim(); if (v) ua[v] = (ua[v] || 0) + x.area; }); }); });
-        uses = Object.keys(ua).filter(function (v) { return !aux.test(v); }).sort(function (a, b) { return ua[b] - ua[a]; }).slice(0, 2); if (!uses.length) uses = Object.keys(ua).slice(0, 1);   /* 기계실·피난안전구역 같은 부수 용도는 빼고 주 용도만 */
-        var top = run[0], bot = run[run.length - 1];
-        out.push({ gap: run.length, name: '', label: flNo(bot) + '층 ~ ' + flNo(top) + '층', tot: Math.max.apply(null, tots), mn: Math.min.apply(null, tots), mx: Math.max.apply(null, tots),
-          cat: Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0], uses: uses, segs: [{ cat: top.cat, full: uses.join(' · '), area: top.tot }], adds: [] });
-        run = [];
-      };
-      rows.forEach(function (r, i) { if (keep[i]) { flush(); out.push(r); } else run.push(r); }); flush();
-      rows = out; n = rows.length; RH = n > 16 ? 40 : 46;
+    /* 브리핑에서 쪽이 넘칠 때만 (bookFit → bkFlShrink가 단계별로 정함): ① 줄 높이 ② 옥탑 한 줄로 ③ 지하 주차장·기계실 한 줄로 ④ 가운데 지상층 접기 */
+    var auxRe = /주차|기계|전기|발전|물탱크|저수|창고|설비|방재|정화조|펌프|계단|승강|복도|대피|피난/;
+    var useAll = function (r) { return r.segs.map(function (x) { return regUse(x.full); }).filter(Boolean); };
+    var mergeRun = function (run, lbl) {
+      var tots = run.map(function (r) { return r.tot; }), ua = {}, cats = {};
+      run.forEach(function (r) { cats[r.cat] = (cats[r.cat] || 0) + 1; useAll(r).forEach(function (u) { String(u).split(/\s*[,·]\s*/).forEach(function (v) { v = v.trim(); if (v) ua[v] = (ua[v] || 0) + 1; }); }); });
+      var uses = Object.keys(ua).sort(function (a, b) { return ua[b] - ua[a]; }).slice(0, 3), c = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0];
+      return { mrg: run.length, name: run[0].name, label: lbl, tot: Math.max.apply(null, tots), mn: Math.min.apply(null, tots), mx: Math.max.apply(null, tots), sum: tots.reduce(function (a, b) { return a + b; }, 0),
+        cat: c, uses: uses, segs: [{ cat: c, full: uses.join(' · '), area: Math.max.apply(null, tots) }], roof: run[0].roof, under: run[0].under, adds: [] };
+    };
+    var cmp = BKM ? (it._flCmp || 0) : 0;
+    if (cmp & 1) {   // 옥탑이 여러 층이면 한 줄로
+      var rf = rows.filter(function (r) { return r.roof; });
+      if (rf.length > 1 && !rf.some(function (r) { return r.here || r.add; })) { var at = rows.indexOf(rf[0]); rows = rows.filter(function (r) { return !r.roof; }); rows.splice(at, 0, mergeRun(rf, '옥탑 1~' + rf.length + '층')); }
+    }
+    if (cmp & 2) {   // 지하가 모두 주차장·기계실 같은 부속 용도면 한 줄로
+      var ub = rows.filter(function (r) { return r.under; });
+      if (ub.length > 1 && !ub.some(function (r) { return r.here || r.add; }) && ub.every(function (r) { return useAll(r).every(function (u) { return String(u).split(/\s*[,·]\s*/).every(function (v) { return !v.trim() || auxRe.test(v); }); }); })) {
+        var ua0 = rows.indexOf(ub[0]); rows = rows.filter(function (r) { return !r.under; }); rows.splice(ua0, 0, mergeRun(ub, '지하 1~' + ub.length + '층'));
+      }
+    }
+    n = rows.length; RH = n > 16 ? 40 : 46;
+    if (BKM && it._flMax && rows.length > it._flMax) {   // 그래도 넘치면 가운데 지상층을 필요한 만큼만 접음
+      var need = rows.length - it._flMax, must = {}, gIdx = [];
+      rows.forEach(function (r, i) { if (r.roof || r.under || r.add || r.here || r.mrg || !flNo(r)) must[i] = 1; else gIdx.push(i); if (r.here) { must[i - 1] = 1; must[i + 1] = 1; } });
+      if (gIdx.length) { must[gIdx[0]] = 1; must[gIdx[gIdx.length - 1]] = 1; }
+      var runs = [], cur = [];
+      rows.forEach(function (r, i) { if (!must[i] && flNo(r)) cur.push(i); else { if (cur.length) runs.push(cur); cur = []; } }); if (cur.length) runs.push(cur);
+      runs.sort(function (a, b) { return b.length - a.length; });
+      var fold = [];
+      runs.forEach(function (ru) { if (need <= 0 || ru.length < 2) return; var k = Math.min(ru.length, need + 1), st = Math.floor((ru.length - k) / 2); fold.push(ru.slice(st, st + k)); need -= k - 1; });
+      if (fold.length) {
+        var aux = /기계|피난|계단|승강|전기|방재|공조|MDF|화장실|복도|홀|덕트|설비|창고|대피/, fstart = {}, fin = {};
+        fold.forEach(function (f) { fstart[f[0]] = f; f.forEach(function (i) { fin[i] = 1; }); });
+        var out = [];
+        rows.forEach(function (r, i) {
+          if (fstart[i]) {
+            var run = fstart[i].map(function (j) { return rows[j]; }), tots = run.map(function (q) { return q.tot; }), cats = {}, ua = {};
+            run.forEach(function (q) { cats[q.cat] = (cats[q.cat] || 0) + 1; q.segs.forEach(function (x) { var u = regUse(x.full); if (!u) return; String(u).split(/\s*[,·]\s*/).forEach(function (v) { v = v.trim(); if (v) ua[v] = (ua[v] || 0) + x.area; }); }); });
+            var uses = Object.keys(ua).filter(function (v) { return !aux.test(v); }).sort(function (a, b) { return ua[b] - ua[a]; }).slice(0, 2); if (!uses.length) uses = Object.keys(ua).slice(0, 1);
+            var top = run[0], bot = run[run.length - 1];
+            out.push({ gap: run.length, name: '', label: flNo(bot) + '층 ~ ' + flNo(top) + '층', tot: Math.max.apply(null, tots), mn: Math.min.apply(null, tots), mx: Math.max.apply(null, tots),
+              cat: Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0], uses: uses, segs: [{ cat: top.cat, full: uses.join(' · '), area: top.tot }], adds: [] });
+          } else if (!fin[i]) out.push(r);
+        });
+        rows = out;
+      }
+      n = rows.length; RH = n > 16 ? 40 : 46;
     }
     if (BKM && it._flRH) RH = Math.min(RH, it._flRH);
     var g = rows.filter(function (r) { return !r.under && !r.roof; }), b = rows.filter(function (r) { return r.under; });
@@ -6105,6 +6136,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       s += '<polygon points="' + x + ',' + yy + ' ' + (x + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w) + ',' + yy + '" fill="' + c[2] + '"' + ST + '/>' +
         '<polygon points="' + (x + w) + ',' + yy + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy + h - DY) + ' ' + (x + w) + ',' + (yy + h) + '" fill="' + c[1] + '"' + ST + '/>' +
         '<rect x="' + x + '" y="' + yy + '" width="' + w + '" height="' + h + '" fill="' + c[0] + '"' + ST + '/>';
+      if (r.mrg) { s += '<text x="' + (x + 8) + '" y="' + (yy + h / 2 + 4) + '" font-size="11" font-weight="800" fill="#33414B">' + r.mrg + '개 층' + (w >= 96 && !r.roof ? '<tspan font-weight="600" fill="#4A5862"> · 층마다 ' + Math.round(r.mx / PY) + '평</tspan>' : '') + '</text>'; continue; }
       if (!r.roof && w >= 52) s += '<text x="' + (x + 8) + '" y="' + (yy + h / 2 + 4) + '" font-size="11.5" font-weight="700" fill="#33414B">' + (r.tot / PY).toFixed(1) + '평' + (RT && w >= 96 ? '<tspan font-weight="500" fill="#4A5862"> · ' + esc(shortUse(r)) + '</tspan>' : '') + '</text>';
     }
     // 층 일부만 임대할 때: 전용면적 ÷ 그 층(들) 합계 면적 비율만큼만 점선 표시 (왼쪽부터)
@@ -6145,7 +6177,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     (function () {   /* 작은 빌딩 그림: 접기 전 전체 층 비율 그대로 (높은 건물은 길쭉하게) · 매물 층은 빨간 띠 */
       var G = ALL.filter(function (r) { return !r.under && !r.roof; }), Bm = ALL.filter(function (r) { return r.under; }), Rf = ALL.filter(function (r) { return r.roof; });
       if (!G.length || rows.length === ALL.length) return;   /* 층을 접은 건물에만 */
-      var MX = W + 18, avail = gy - TOP - 34, mh = Math.max(1.6, Math.min(8, avail / (G.length + Rf.length * 0.6))), bh = Math.min(mh, (H - 30 - gy - 8) / Math.max(1, Bm.length));
+      var MX = W + 18, avail = gy - TOP - (Rf.length ? 46 : 34), mh = Math.max(1.6, Math.min(8, avail / (G.length + Rf.length * 0.6))), bh = Math.min(mh, (H - 30 - gy - 8) / Math.max(1, Bm.length));
       var gm = Math.max.apply(null, G.map(function (r) { return r.tot; })), mw = Math.max(20, Math.min(40, Math.sqrt(gm) * 0.95)), top = gy - G.length * mh, m = '';
       if (gi < n) m += '<rect x="' + (W - 1) + '" y="' + gy + '" width="' + (mw + 36) + '" height="' + (H - gy) + '" fill="#F3ECDF"/>';   /* 땅을 작은 그림 밑까지 */
       m += '<rect x="' + MX + '" y="' + top.toFixed(1) + '" width="' + mw.toFixed(1) + '" height="' + (G.length * mh).toFixed(1) + '" fill="#E3E8EC" stroke="#7F8E99" stroke-width=".8"/>';
@@ -6158,7 +6190,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       Bm.forEach(function (r, k) { if (r.here) m += '<rect x="' + (MX - 3) + '" y="' + (gy + k * bh).toFixed(1) + '" width="' + (mw + 6) + '" height="' + Math.max(2.5, bh).toFixed(1) + '" fill="#C0392B"/>'; });
       m += '<line x1="' + (MX - 8) + '" x2="' + (MX + mw + 14) + '" y1="' + gy + '" y2="' + gy + '" stroke="#8A6A35" stroke-width="1.2"/>';
       var ht = +reg.heit > 0 ? '약 ' + Math.round(+reg.heit) + 'm' : '';
-      m += '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - 16).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#294652">지상 ' + G.length + '층</text>' +
+      if (Bm.length) m += '<text x="' + (MX + mw / 2) + '" y="' + Math.min(gy + Bm.length * bh + 12, H - 33).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8A6A35">지하 ' + Bm.length + '층</text>';
+      m += '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - (Rf.length ? (ht ? 38 : 16) + 0 : 16)).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#294652">지상 ' + G.length + '층</text>' +
+        (Rf.length ? '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - (ht ? 27 : 5)).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#294652">옥탑 ' + Rf.length + '층</text>' : '') +
         (ht ? '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B757D">' + ht + '</text>' : '');
       s += '<g class="flvMini">' + m + '</g>'; W += mw + 34;
     })();
@@ -6188,6 +6222,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var m2t = function (v) { return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     var rmap = {}; if (RT) RT.rows.forEach(function (x) { var k = rentFlKey(x.f); (rmap[k] = rmap[k] || []).push(x); });
     var tbl = RT ? rows.map(function (r, i) {
+      if (r.mrg) return '<div class="flvR flvRr flvMrg' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + esc(r.uses.join(' · ') || '-') + '</span><em>-</em></div>';
       if (r.gap) return '<div class="flvR flvRr flvGap" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + r.gap + '개 층 생략</span><em>-</em></div>';
       var xs = rmap[rentFlKey(r.name)] || [], x = xs[0], c = x ? (RST[x.st] || RST['임대중']) : null, est = x && x.st === '공실';
       var who = xs.map(function (q) { return q.st === '공용' ? q.up || '' : q.co || q.up || ''; }).filter(Boolean).join(' / ') || (x ? '—' : '');
@@ -6195,6 +6230,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var money = x && x.st !== '공용' && x.st !== '자가 사용' ? (est ? '(' : '') + sum('dep') + ' / ' + sum('mon') + ' / ' + sum('mf') + (est ? ')' : '') : '-';
       return '<div class="flvR flvRr' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + (x ? '<i class="slRst" style="background:' + c[1] + ';color:' + c[2] + '">' + esc(x.st || '임대중') + '</i>' : '<i class="slRst" style="background:#F1EFE8;color:#8A939A">자료 없음</i>') + (who ? esc(who) : '') + '</span><em' + (est ? ' class="est"' : '') + '>' + money + (x && x.end ? '<small>만기 ' + esc(String(x.end).replace(/-/g, '.')) + '</small>' : '') + '</em></div>';
     }).join('') : rows.map(function (r, i) {
+      if (r.mrg) return '<div class="flvR flvMrg' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + esc(r.uses.join(' · ') || '-') + ' <small>(' + r.mrg + '개 층)</small></span><em>' + (r.sum / PY).toFixed(2) + '평<small>' + r.mrg + '개 층 합계</small></em></div>';
       if (r.gap) return '<div class="flvR flvGap" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + esc(r.uses.join(' · ') || '-') + ' <small>(' + r.gap + '개 층)</small></span><em>' + (r.mn / PY).toFixed(0) + (Math.round(r.mx / PY) !== Math.round(r.mn / PY) ? '~' + (r.mx / PY).toFixed(0) : '') + '평<small>층마다</small></em></div>';
       var use = r.segs.slice().sort(function (p, q) { return q.area - p.area; }).map(function (x) { return regUse(x.full); }).filter(function (v, k, l) { return v && l.indexOf(v) === k; }).join(' · ') || '-', full = r.segs.map(function (x) { return x.full + ' ' + m2t(x.area) + '㎡'; }).join(' / ');
       return '<div class="flvR' + (r.here ? ' me' : '') + (r.add ? ' ad' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b>' + (BZ ? '<span class="flBzS"><u>' + esc(use) + '</u>' + ((BZ[rentFlKey(r.name)] || []).length ? '<small>' + esc(BZ[rentFlKey(r.name)].join(' · ')) + '</small>' : '') + '</span>' : '<span>' + esc(use) + '</span>') + '<em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
@@ -6679,11 +6715,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   /* 매물 1쪽·2쪽: 쪽 안에 딱 맞게 줄임 (층이 많아 넘치는 건물도 2쪽 안에) */
   var BKIT = {};
   function bkFlShrink(b, d, fits) {
-    var sec = b.closest('.bkDt'), it = sec && BKIT[sec.getAttribute('data-k')]; if (!it || !it.reg) return;
+    var sec = b.closest('.bkDt'), it = sec && BKIT[sec.getAttribute('data-k')]; if (!it || !it.reg || !d.querySelector('.dtFlv')) return;
     var paint = function () { var f = d.querySelector('.dtFlv'); if (!f) return false; var rt = f.classList.contains('flvRent'), keep = it.rentRoll; if (!rt) it.rentRoll = null; var h = flvHtml(it); it.rentRoll = keep; if (!h) return false; var t = document.createElement('div'); t.innerHTML = h; f.parentNode.replaceChild(t.firstElementChild, f); return true; };
-    var steps = [{ rh: 40 }, { rh: 34 }], cnt = (floorRows(it.reg) || []).length;
-    for (var m = cnt - 3; m >= 10; m -= 3) steps.push({ rh: 34, max: m });
-    for (var i = 0; i < steps.length && !fits(); i++) { it._flRH = steps[i].rh; it._flMax = steps[i].max || 0; if (!paint()) return; }
+    if (it._flRH || it._flMax || it._flCmp) { it._flRH = 0; it._flMax = 0; it._flCmp = 0; if (!paint()) return; }   /* 다시 맞출 때는 항상 전체 층부터 */
+    if (fits()) return;
+    var steps = [{ rh: 40 }, { rh: 34 }, { rh: 34, c: 1 }, { rh: 34, c: 3 }];
+    for (var i = 0; i < steps.length; i++) { it._flRH = steps[i].rh; it._flCmp = steps[i].c || 0; if (!paint()) return; if (fits()) return; }
+    var cnt = d.querySelectorAll('.dtFlv .flvT .flvR:not(.flvRs)').length;
+    for (var m = cnt - 1; m >= 8 && !fits(); m--) { it._flMax = m; if (!paint()) return; }
   }
   function bookFit() {   /* 줄이기는 zoom으로 (transform으로 줄이면 인쇄 때 원래 높이로 쪽이 나뉘어 위치 지도·건축물 대장이 빠짐) */
     var mm = 3.7795, W = 180 * mm, H = 267 * mm, base = 229 * mm;
@@ -6692,7 +6731,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       b.style.transform = 'none'; b.style.paddingLeft = '0'; d.style.zoom = '1'; d.style.width = base + 'px';
       b.querySelectorAll('.dtMapSnap').forEach(function (m) { m.style.width = '100%'; m.style.height = 'auto'; m.style.maxWidth = '100%'; });
       var s0 = (W / base) * 0.985, padL = Math.max(0, (W - base * s0) / 2), fits = function () { return (d.scrollHeight || 1) * s0 <= H; };
-      if (!fits()) bkFlShrink(b, d, fits);   /* 같은 배율을 지키려고 층별 현황(줄 높이 → 가운데 층 접기)부터 줄임 */
+      bkFlShrink(b, d, fits);   /* 같은 배율을 지키려고 층별 현황(줄 높이 → 가운데 층 접기)부터 줄임 */
       var h = d.scrollHeight || 1, s = Math.min(s0, H / h * 0.985);   /* 그래도 넘칠 때만 조금 더 줄이되 왼쪽 여백은 그대로 */
       d.style.zoom = s.toFixed(4); b.style.paddingLeft = padL.toFixed(1) + 'px';
     });
