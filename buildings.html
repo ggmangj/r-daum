@@ -6029,7 +6029,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   /* ===== 층별 현황: 왼쪽 표(층·대장 용도·층 합계 면적) + 오른쪽 입체도 =====
    * - 엘리베이터: 대장에 승강기가 있을 때만 건물 왼쪽에 승강로를 그리고, 카가 움직이다 이 매물의 가장 윗층에 멈춤
    * - 지반선(G.L) 아래는 흙색, 이 매물은 빨간 점선 · 같은 건물 추가임대는 노란 점선(누르면 그 매물로)
-   * - 지하가 지상 단일층의 2배를 넘으면 지상 기준으로 그리고 지하는 지상층의 최대 1.3배까지만 */
+   * - 지하가 지상 단일층의 1.3배를 넘으면 지상 기준으로 그리고 지하는 지상층의 최대 1.3배까지만 */
   // 용도지역: 지역·지구 목록에서 「○○지역」만 (도시지역 제외)  예) 제2종일반주거지역 · 일반상업지역
   function zoneTxt(z) {
     var a = String(z || '').split(/\s*,\s*/).filter(function (v, i, l) { return /지역$/.test(v) && v !== '도시지역' && l.indexOf(v) === i; });
@@ -6103,7 +6103,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (BKM && it._flRH) RH = Math.min(RH, it._flRH);
     var g = rows.filter(function (r) { return !r.under && !r.roof; }), b = rows.filter(function (r) { return r.under; });
     var gMax = Math.max.apply(null, g.map(function (r) { return r.tot; }).concat([1])), bMax = Math.max.apply(null, b.map(function (r) { return r.tot; }).concat([0]));
-    var shrink = g.length && bMax > gMax * 2, CAP = gMax * 1.3, scale = MAXW / (shrink ? CAP : Math.max(gMax, bMax));
+    var shrink = g.length && bMax > gMax * 1.3, CAP = gMax * 1.3, scale = MAXW / (shrink ? CAP : Math.max(gMax, bMax));
     var wOf = function (r) { return Math.max(26, (shrink && r.under ? Math.min(r.tot, CAP) : r.tot) * scale); };
     var gi = rows.findIndex(function (r) { return r.under; }); if (gi < 0) gi = n;
     var y = function (i) { return TOP + i * RH; }, gy = y(gi), H = TOP + n * RH + 30, W = X0 + MAXW + DX + (RT ? 24 : 90);
