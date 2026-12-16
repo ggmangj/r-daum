@@ -1636,6 +1636,7 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
 .dtNo small{font-size:11px;font-weight:600;color:#C7A774}.dtNo b{font-weight:800;letter-spacing:.5px}
 .dtNoCp{border:0;background:#C7A774;color:#14191F;border-radius:999px;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer}
 /* 층별 현황: 표 + 입체도 */
+.flvGap{background:repeating-linear-gradient(0deg,#F4F1EA 0 3px,#FBFAF7 3px 6px)}.flvGap span small{color:#8A939A;font-size:12px}
 .flvH{margin:22px 0 8px;font-size:15.5px;color:#294652}
 .flv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:2px solid #294652;background:#FBFAF7}
 .flvT{border-right:1px solid #EFEAE0;min-width:0}
@@ -6059,6 +6060,30 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     rows.forEach(function (r) { r.roof = isRoof(r); r.under = isUnder(r); r.here = isHereFloor(r.name, it.rf || it.floor); r.cat = r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].cat; });
     var xs = sameBldg(it);
     rows.forEach(function (r) { r.adds = xs.filter(function (x) { return isHereFloor(r.name, x.rf || x.floor); }); if (r.adds.length) r.add = r.adds[0]; });   // 같은 층 다른 호실도 (이 매물 층 포함)
+    var ALL = rows.slice();   /* 작은 빌딩 그림용: 접기 전 전체 층 */
+    /* 브리핑(책자)에서 지상 20층 넘는 건물: 위층·매물 층 근처·아래층·지하만 남기고 가운데 같은 층들은 한 줄로 접음 */
+    var flNo = function (r) { var m = /^(\d+)층$/.exec(String(r.label || '').replace(/\s+/g, '')); return m ? +m[1] : 0; };
+    var gAll = rows.filter(function (r) { return !r.under && !r.roof; });
+    if (document.body.classList.contains('bookMode') && gAll.length > 20) {
+      var keep = {}, gi0 = gAll.map(function (r) { return rows.indexOf(r); });
+      rows.forEach(function (r, i) { if (r.roof || r.under || r.add || !flNo(r)) keep[i] = 1; var f = flNo(r); if (f && f <= 3) keep[i] = 1; });
+      gi0.slice(0, 2).forEach(function (i) { keep[i] = 1; });   // 최상층 2개
+      var pu = function (r) { return r ? regUse(r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].full) : ''; };
+      rows.forEach(function (r, i) { var u = pu(r); if (u !== pu(rows[i - 1]) && u !== pu(rows[i + 1])) keep[i] = 1; });   // 용도가 바뀌는 층(피난안전구역 등)은 따로
+      rows.forEach(function (r, i) { if (r.here) for (var k = i - 2; k <= i + 2; k++) if (k >= 0 && k < rows.length) keep[k] = 1; });
+      var out = [], run = [];
+      var flush = function () {
+        if (run.length < 3) { out.push.apply(out, run); run = []; return; }
+        var tots = run.map(function (r) { return r.tot; }), cats = {}, uses = [];
+        run.forEach(function (r) { cats[r.cat] = (cats[r.cat] || 0) + 1; r.segs.forEach(function (x) { var u = regUse(x.full); if (u && uses.indexOf(u) < 0) uses.push(u); }); });
+        var top = run[0], bot = run[run.length - 1];
+        out.push({ gap: run.length, name: '', label: flNo(bot) + '층 ~ ' + flNo(top) + '층', tot: Math.max.apply(null, tots), mn: Math.min.apply(null, tots), mx: Math.max.apply(null, tots),
+          cat: Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0], uses: uses, segs: [{ cat: top.cat, full: uses.join(' · '), area: top.tot }], adds: [] });
+        run = [];
+      };
+      rows.forEach(function (r, i) { if (keep[i]) { flush(); out.push(r); } else run.push(r); }); flush();
+      rows = out; n = rows.length; RH = n > 16 ? 40 : 46;
+    }
     var g = rows.filter(function (r) { return !r.under && !r.roof; }), b = rows.filter(function (r) { return r.under; });
     var gMax = Math.max.apply(null, g.map(function (r) { return r.tot; }).concat([1])), bMax = Math.max.apply(null, b.map(function (r) { return r.tot; }).concat([0]));
     var shrink = g.length && bMax > gMax * 2, CAP = gMax * 1.3, scale = MAXW / (shrink ? CAP : Math.max(gMax, bMax));
@@ -6081,6 +6106,15 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<text x="4" y="' + (gy + 13) + '" font-size="10" fill="#8A6A35" font-weight="700">▲ 지반선 (G.L)</text>';
     for (var i = n - 1; i >= 0; i--) {   // 아래층부터 그려서 위층이 덮도록
       var r = rows[i], w = wOf(r), x = X0, yy = y(i) + 3, h = RH - 6, c = C[r.cat] || C.etc;
+      if (r.gap) {   /* 접힌 층들: 실제 층 수만큼 촘촘한 줄 + 위아래 물결 끊김 */
+        var ln = '', k2 = Math.min(r.gap, 26);
+        for (var q = 1; q < k2; q++) { var ly = yy + h * q / k2; ln += '<line x1="' + x + '" x2="' + (x + w) + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#9AA6AF" stroke-width=".5"/>'; }
+        var wav = function (yv) { var d = 'M' + (x - 4) + ' ' + yv; for (var xx = x - 4; xx < x + w + DX; xx += 12) d += ' q3 -4 6 0 t6 0'; return '<path d="' + d + '" fill="none" stroke="#5E6B74" stroke-width="1.3"/>'; };
+        s += '<polygon points="' + (x + w) + ',' + yy + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy + h - DY) + ' ' + (x + w) + ',' + (yy + h) + '" fill="' + c[1] + '"' + ST + '/>' +
+          '<rect x="' + x + '" y="' + yy + '" width="' + w + '" height="' + h + '" fill="' + c[0] + '"' + ST + '/>' + ln + wav(yy + 2) + wav(yy + h - 2) +
+          '<text x="' + (x + w + DX + 10) + '" y="' + (yy + h / 2 + 4) + '" font-size="11.5" font-weight="800" fill="#46515B">≈ ' + r.gap + '개 층 생략</text>';
+        continue;
+      }
       s += '<polygon points="' + x + ',' + yy + ' ' + (x + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w) + ',' + yy + '" fill="' + c[2] + '"' + ST + '/>' +
         '<polygon points="' + (x + w) + ',' + yy + ' ' + (x + w + DX) + ',' + (yy - DY) + ' ' + (x + w + DX) + ',' + (yy + h - DY) + ' ' + (x + w) + ',' + (yy + h) + '" fill="' + c[1] + '"' + ST + '/>' +
         '<rect x="' + x + '" y="' + yy + '" width="' + w + '" height="' + h + '" fill="' + c[0] + '"' + ST + '/>';
@@ -6121,6 +6155,26 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         '<rect x="' + lx + '" y="' + (my - 10) + '" width="56" height="20" rx="10" fill="#B0452B"/><text x="' + (lx + 28) + '" y="' + (my + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">이 매물</text>';
     }
     var reg = it.reg || {}, ev = (+reg.elR || 0) + (+reg.elE || 0) > 0 || /^(O|Y|유|있)/i.test(it.elev || '');
+    (function () {   /* 작은 빌딩 그림: 접기 전 전체 층 비율 그대로 (높은 건물은 길쭉하게) · 매물 층은 빨간 띠 */
+      var G = ALL.filter(function (r) { return !r.under && !r.roof; }), Bm = ALL.filter(function (r) { return r.under; }), Rf = ALL.filter(function (r) { return r.roof; });
+      if (!G.length) return;
+      var MX = W + 18, avail = gy - TOP - 34, mh = Math.max(1.6, Math.min(8, avail / (G.length + Rf.length * 0.6))), bh = Math.min(mh, (H - 30 - gy - 8) / Math.max(1, Bm.length));
+      var gm = Math.max.apply(null, G.map(function (r) { return r.tot; })), mw = Math.max(20, Math.min(40, Math.sqrt(gm) * 0.95)), top = gy - G.length * mh, m = '';
+      if (gi < n) m += '<rect x="' + (W - 1) + '" y="' + gy + '" width="' + (mw + 36) + '" height="' + (H - gy) + '" fill="#F3ECDF"/>';   /* 땅을 작은 그림 밑까지 */
+      m += '<rect x="' + MX + '" y="' + top.toFixed(1) + '" width="' + mw.toFixed(1) + '" height="' + (G.length * mh).toFixed(1) + '" fill="#E3E8EC" stroke="#7F8E99" stroke-width=".8"/>';
+      m += '<rect x="' + (MX + mw) + '" y="' + (top - 4).toFixed(1) + '" width="7" height="' + (G.length * mh + 4).toFixed(1) + '" fill="#C2CDD5" stroke="#7F8E99" stroke-width=".6" transform="skewY(-30)" transform-origin="' + (MX + mw) + ' ' + top.toFixed(1) + '"/>';
+      if (mh >= 2.4) G.forEach(function (r, k) { if (k) m += '<line x1="' + MX + '" x2="' + (MX + mw) + '" y1="' + (top + k * mh).toFixed(1) + '" y2="' + (top + k * mh).toFixed(1) + '" stroke="#AEBAC3" stroke-width=".4"/>'; });
+      m += '<line x1="' + (MX + mw / 3) + '" x2="' + (MX + mw / 3) + '" y1="' + top.toFixed(1) + '" y2="' + gy + '" stroke="#C9D2D8" stroke-width=".5"/><line x1="' + (MX + mw * 2 / 3) + '" x2="' + (MX + mw * 2 / 3) + '" y1="' + top.toFixed(1) + '" y2="' + gy + '" stroke="#C9D2D8" stroke-width=".5"/>';
+      if (Rf.length) m += '<rect x="' + (MX + mw * 0.3) + '" y="' + (top - Math.max(3, mh * 0.8 * Rf.length)).toFixed(1) + '" width="' + (mw * 0.4).toFixed(1) + '" height="' + Math.max(3, mh * 0.8 * Rf.length).toFixed(1) + '" fill="#D5DCE1" stroke="#7F8E99" stroke-width=".6"/>';
+      if (Bm.length) m += '<rect x="' + MX + '" y="' + gy + '" width="' + mw.toFixed(1) + '" height="' + (Bm.length * bh).toFixed(1) + '" fill="#D9D0BF" fill-opacity=".7" stroke="#A8957A" stroke-width=".6" stroke-dasharray="2 2"/>';
+      G.forEach(function (r, k) { if (r.here) m += '<rect x="' + (MX - 3) + '" y="' + (top + k * mh - 0.5).toFixed(1) + '" width="' + (mw + 6) + '" height="' + Math.max(2.5, mh + 1).toFixed(1) + '" fill="#C0392B"/>'; });
+      Bm.forEach(function (r, k) { if (r.here) m += '<rect x="' + (MX - 3) + '" y="' + (gy + k * bh).toFixed(1) + '" width="' + (mw + 6) + '" height="' + Math.max(2.5, bh).toFixed(1) + '" fill="#C0392B"/>'; });
+      m += '<line x1="' + (MX - 8) + '" x2="' + (MX + mw + 14) + '" y1="' + gy + '" y2="' + gy + '" stroke="#8A6A35" stroke-width="1.2"/>';
+      var ht = +reg.heit > 0 ? '약 ' + Math.round(+reg.heit) + 'm' : '';
+      m += '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - 16).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#294652">지상 ' + G.length + '층</text>' +
+        (ht ? '<text x="' + (MX + mw / 2) + '" y="' + (top - (Rf.length ? Math.max(3, mh * 0.8 * Rf.length) : 0) - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B757D">' + ht + '</text>' : '');
+      s += '<g class="flvMini">' + m + '</g>'; W += mw + 34;
+    })();
     if (ev) {   // 엘리베이터: 승강로 + 카(이 매물의 가장 윗층에서 멈춤) + 문 열린 엘리베이터 그림
       var EVX = X0 - 26, top = rows.findIndex(function (r) { return !r.roof; }), t0 = y(top) + 3, t1 = y(n - 1) + RH - 3;
       var stop = here.length ? here[0] : top, CH = RH - 10, cy = y(stop) + 5, from = (gi > 0 && gi - 1 > stop) ? gi - 1 : (stop === top ? n - 1 : top), d = y(from) - y(stop);
@@ -6147,12 +6201,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var m2t = function (v) { return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     var rmap = {}; if (RT) RT.rows.forEach(function (x) { var k = rentFlKey(x.f); (rmap[k] = rmap[k] || []).push(x); });
     var tbl = RT ? rows.map(function (r, i) {
+      if (r.gap) return '<div class="flvR flvRr flvGap" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + r.gap + '개 층 생략</span><em>-</em></div>';
       var xs = rmap[rentFlKey(r.name)] || [], x = xs[0], c = x ? (RST[x.st] || RST['임대중']) : null, est = x && x.st === '공실';
       var who = xs.map(function (q) { return q.st === '공용' ? q.up || '' : q.co || q.up || ''; }).filter(Boolean).join(' / ') || (x ? '—' : '');
       var sum = function (k) { var t = 0, has = false; xs.forEach(function (q) { if (q[k] != null) { t += q[k]; has = true; } }); return has ? RT.man(t) : '-'; };
       var money = x && x.st !== '공용' && x.st !== '자가 사용' ? (est ? '(' : '') + sum('dep') + ' / ' + sum('mon') + ' / ' + sum('mf') + (est ? ')' : '') : '-';
       return '<div class="flvR flvRr' + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + (x ? '<i class="slRst" style="background:' + c[1] + ';color:' + c[2] + '">' + esc(x.st || '임대중') + '</i>' : '<i class="slRst" style="background:#F1EFE8;color:#8A939A">자료 없음</i>') + (who ? esc(who) : '') + '</span><em' + (est ? ' class="est"' : '') + '>' + money + (x && x.end ? '<small>만기 ' + esc(String(x.end).replace(/-/g, '.')) + '</small>' : '') + '</em></div>';
     }).join('') : rows.map(function (r, i) {
+      if (r.gap) return '<div class="flvR flvGap" style="height:' + RH + 'px;--rh:' + RH + 'px"><b>' + esc(r.label) + '</b><span>' + esc(r.uses.join(' · ') || '-') + ' <small>(' + r.gap + '개 층)</small></span><em>' + (r.mn / PY).toFixed(0) + (Math.round(r.mx / PY) !== Math.round(r.mn / PY) ? '~' + (r.mx / PY).toFixed(0) : '') + '평<small>층마다</small></em></div>';
       var use = r.segs.slice().sort(function (p, q) { return q.area - p.area; }).map(function (x) { return regUse(x.full); }).filter(function (v, k, l) { return v && l.indexOf(v) === k; }).join(' · ') || '-', full = r.segs.map(function (x) { return x.full + ' ' + m2t(x.area) + '㎡'; }).join(' / ');
       return '<div class="flvR' + (r.here ? ' me' : '') + (r.add ? ' ad' : '') + (i === gi ? ' gl' : '') + '" style="height:' + RH + 'px;--rh:' + RH + 'px" title="' + esc(full) + '"><b>' + esc(r.label) + (slope && i === ri ? '<small class="flNow">현황 ' + esc(sp.floor) + '</small>' : '') + '</b>' + (BZ ? '<span class="flBzS"><u>' + esc(use) + '</u>' + ((BZ[rentFlKey(r.name)] || []).length ? '<small>' + esc(BZ[rentFlKey(r.name)].join(' · ')) + '</small>' : '') + '</span>' : '<span>' + esc(use) + '</span>') + '<em>' + (r.tot / PY).toFixed(2) + '평<small>' + m2t(r.tot) + '㎡</small></em></div>';
     }).join('');
