@@ -3142,7 +3142,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function alMore() {
     var g = $('alGrid'), L = AL.L || [], from = AL.page * AL.per; if (!g || from >= L.length || $('allList').style.display === 'none' || !g.offsetParent) return;
-    AL.page++; g.insertAdjacentHTML('beforeend', L.slice(from, AL.page * AL.per).map(card).join('')); setTimeout(function () { fitPr(g); }, 0); alMoreUi();
+    AL.page++; g.insertAdjacentHTML('beforeend', L.slice(from, AL.page * AL.per).map(card).join('')); setTimeout(function () { fitPr(g); mtbWatch(); }, 0); alMoreUi();   /* 더 보기로 붙인 카드도 거리뷰 그림 */
     setTimeout(function () { var P = $('alPager'); if (P && P.getBoundingClientRect().top < window.innerHeight + 600) alMore(); }, 120);   // 화면이 커서 아직 바닥이 보이면 한 묶음 더
   }
   (function () {   /* 매물 리스트 검색창: 치는 대로 걸러 보기 */
@@ -3272,7 +3272,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     // 분류 탭은 항상 모두 표시 (해당 분류 추천 매물이 없으면 '준비 중' 안내)
     document.querySelectorAll('.tabBtn').forEach(function (b) { b.style.display = ''; });
     var list = pool.filter(function (it) { return has(it, featTab); });
-    $('listingGrid').innerHTML = list.map(card).join(''); fitPr($('listingGrid'));
+    $('listingGrid').innerHTML = list.map(card).join(''); fitPr($('listingGrid')); setTimeout(mtbWatch, 0);
     CC.cards = [].slice.call($('listingGrid').querySelectorAll('.listing'));
     CC.n = CC.cards.length; CC.i = 0;
     $('ccDots').innerHTML = CC.cards.map(function (_, k) { return '<button type="button" data-k="' + k + '" aria-label="' + (k + 1) + '번째 매물"></button>'; }).join('');
@@ -4957,7 +4957,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var list = ITEMS.filter(function (x) { return x.id !== it.id && (x.cats || []).some(function (c) { return (it.cats || []).indexOf(c) >= 0; }); })
       .map(function (x) { return [x, isFinite(x.lat) && isFinite(it.lat) ? distM(it.lat, it.lng, x.lat, x.lng) : 1e9]; })
       .sort(function (a, b) { return a[1] - b[1]; }).slice(0, 4).map(function (p) { return p[0]; });
-    box.innerHTML = list.length ? '<div class="dtSec" style="margin-top:0"><h2>주변 비슷한 매물</h2></div><div class="dtSimGrid">' + list.map(card).join('') + '</div>' : ''; fitPr(box);
+    box.innerHTML = list.length ? '<div class="dtSec" style="margin-top:0"><h2>주변 비슷한 매물</h2></div><div class="dtSimGrid">' + list.map(card).join('') + '</div>' : ''; fitPr(box); setTimeout(mtbWatch, 0);
   }
 
   // ── 지하철역까지 도보 동선: 매물에서 가장 가까운 "출구"까지 실제 걷는 길 (OpenStreetMap 도보 길찾기 · 분당 67m 기준) ──
