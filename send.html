@@ -17,16 +17,22 @@ main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:max(16px,env(safe-a
 .send:disabled{opacity:.45}
 .th{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.th:empty{display:none}
 .th img.lb{object-fit:contain;background:#fff;border:2px solid #BC975E}.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#ddd}
+.how{background:#fff;border:1px dashed #BC975E;border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.6;color:#33414B;text-align:center}.how small{color:#8A939A;font-size:13px}
+.alt{border-top:1px solid #DDE2E5;padding-top:12px}.alt summary{font-size:14.5px;color:#5A6872;cursor:pointer;padding:6px 0;text-align:center;list-style:none}.alt summary::-webkit-details-marker{display:none}.alt[open] summary{margin-bottom:12px}.alt>*+*{margin-top:12px}
 .m{font-size:13.5px;color:#5A6872;line-height:1.5;text-align:center}.m:empty{display:none}
 .m.err{color:#B42318;font-weight:700}
 </style></head>
 <body><main>
 <div class="t" id="t"></div>
+<button type="button" class="send" id="info">① 매물정보 카톡으로 보내기</button>
+<div class="how">② 열린 카톡 대화방에서 <b>＋ → 앨범</b>으로 사진을 고르세요<br><small>사진 30장까지 · 원본 화질 그대로 · 정보 그림 바로 아래에 붙어요</small></div>
+<details class="alt"><summary>사진 10장 이하면 여기서 같이 보내기</summary>
 <label class="pick">📷 사진 고르기 <small style="font-weight:600;font-size:14px;opacity:.8">카메라 · 앨범</small><input type="file" id="f" accept="image/*" multiple></label>
 <div class="th" id="th"></div>
 <button type="button" class="send" id="send" hidden>카카오톡으로 보내기</button>
+</details>
 <p class="m" id="m"></p>
-<p class="m" style="font-size:11px;color:#aab">v7</p></main>
+<p class="m" style="font-size:11px;color:#aab">v8</p></main>
 <script>
 var T='';try{T=decodeURIComponent(location.hash.slice(1))}catch(e){T=location.hash.slice(1)}
 var $=function(i){return document.getElementById(i)},FILES=[];
@@ -47,7 +53,7 @@ var LABEL=null,LBLURL='';
   LBLURL=c.toDataURL('image/jpeg',.92);c.toBlob(function(bl){if(bl)LABEL=new File([bl],'0_매물정보_'+Date.now()+'.jpg',{type:'image/jpeg'})},'image/jpeg',.92);
 }catch(e){}})();
 function copy(){try{if(navigator.clipboard)navigator.clipboard.writeText(T).catch(function(){})}catch(e){}}
-var POS=0,BATCH=29,TRIED=0,MAXB=45*1024*1024;   /* 먼저 한 번에(카톡 최대 30장 = 정보 그림 1 + 사진 29) · 휴대폰이 거절하면 9장씩, 그래도 안 되면 3장씩 · 용량도 45MB 넘지 않게 나눔 */
+var POS=0,BATCH=9,TRIED=0,MAXB=45*1024*1024;   /* 먼저 한 번에(카톡 최대 30장 = 정보 그림 1 + 사진 29) · 휴대폰이 거절하면 9장씩, 그래도 안 되면 3장씩 · 용량도 45MB 넘지 않게 나눔 */
 function take(){var n=0,sz=LABEL?LABEL.size:0;while(POS+n<FILES.length&&n<BATCH&&(n===0||sz+FILES[POS+n].size<=MAXB)){sz+=FILES[POS+n].size;n++}return n}
 var UA=navigator.userAgent||'',INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA);
 function chromeLink(){return 'intent://'+location.host+location.pathname+location.search+location.hash+'#Intent;scheme=https;package=com.android.chrome;end'}
@@ -70,9 +76,9 @@ $('f').addEventListener('change',function(){
   FILES=[].slice.call(this.files||[]);this.value='';$('th').innerHTML='';
   if(LBLURL){var l=new Image();l.src=LBLURL;l.className='lb';l.title='매물 정보 그림 (맨 앞에 같이 감)';$('th').appendChild(l)}
   FILES.forEach(function(f){var i=new Image();i.src=URL.createObjectURL(f);$('th').appendChild(i)});
-  POS=0;TRIED=0;BATCH=29;if(!FILES.length)return;
+  POS=0;TRIED=0;BATCH=9;if(!FILES.length)return;
   var tot=FILES.reduce(function(a,f){return a+f.size},0);
-  if(tot<=MAXB&&FILES.length<=9){setBtn();share();return}   /* 적은 장수 · 작은 용량: 바로 공유창 */
+  if(tot<=MAXB){setBtn();share();return}   /* 적은 장수 · 작은 용량: 바로 공유창 */
   shrinkAll().then(function(){setBtn();msg('준비됐습니다. 노란 버튼을 눌러 보내세요')});
 });
 /* 장수가 많거나 용량이 크면 휴대폰 공유창이 거절함 → 긴 변 2560px로 줄여 한 번에 보내기 (카톡도 보낼 때 이보다 작게 줄임 · 매물 사진으로 충분) */
@@ -91,5 +97,12 @@ function shrinkAll(){
   return step();
 }
 $('send').addEventListener('click',function(){if(FILES.length)share()});
+/* ① 정보 그림만 카톡으로 (1장 · 바로 열림) → 사진은 카톡 앱 앨범에서 30장까지 */
+$('info').addEventListener('click',function(){
+  if(!navigator.share||INAPP){noShare();return}
+  copy();var d=LABEL?{files:[LABEL],text:T}:{text:T};
+  if(LABEL&&navigator.canShare&&!navigator.canShare({files:[LABEL]}))d={text:T};
+  navigator.share(d).then(function(){msg('카톡 대화방에서 ＋ → 앨범으로 사진을 보내세요')},function(e){if(e&&e.name==='AbortError')return;msg('공유창을 못 열었습니다 ('+(e&&e.name||'오류')+')',1)});
+});
 </script>
 </body></html>
