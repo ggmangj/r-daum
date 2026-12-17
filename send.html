@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#294652">
+<title>현장 사진 보내기 · 부동산다움</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#F4F5F2;color:#1E2A31;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column;gap:14px}
+.t{background:#fff;border:1px solid #DDE2E5;border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:keep-all}
+.t b{display:block;font-size:18px;margin-bottom:2px}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;height:74px;border-radius:14px;background:#294652;color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.pick input{display:none}
+.send{height:74px;border:0;border-radius:14px;background:#FEE500;color:#3A1D1D;font-size:21px;font-weight:900;cursor:pointer;width:100%}
+.send:disabled{opacity:.45}
+.th{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.th:empty{display:none}
+.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#ddd}
+.m{font-size:13.5px;color:#5A6872;line-height:1.5;text-align:center}.m:empty{display:none}
+.m.err{color:#B42318;font-weight:700}
+</style></head>
+<body><main>
+<div class="t" id="t"></div>
+<label class="pick">📷 사진 고르기 <small style="font-weight:600;font-size:14px;opacity:.8">카메라 · 앨범</small><input type="file" id="f" accept="image/*" multiple></label>
+<div class="th" id="th"></div>
+<button type="button" class="send" id="send" hidden>카카오톡으로 보내기</button>
+<p class="m" id="m"></p>
+</main>
+<script>
+var T='';try{T=decodeURIComponent(location.hash.slice(1))}catch(e){T=location.hash.slice(1)}
+var $=function(i){return document.getElementById(i)},FILES=[];
+(function(){var L=T.split('\n'),h=document.createElement('b');h.textContent=L[0]||'';$('t').appendChild(h);$('t').appendChild(document.createTextNode(L.slice(1).join('\n')))})();
+if(!T)$('t').textContent='매물 박스의 「📷 보내기」로 열어 주세요';
+function copy(){try{if(navigator.clipboard)navigator.clipboard.writeText(T).catch(function(){})}catch(e){}}
+function share(){
+  var d={text:T,files:FILES};
+  if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:FILES}))){$('m').className='m err';$('m').textContent='이 브라우저는 사진 공유를 못 합니다. 크롬에서 열어 주세요';return Promise.resolve()}
+  copy();
+  return navigator.share(d).then(function(){$('m').className='m';$('m').textContent='보냈습니다. 같은 매물 사진을 더 보내려면 다시 고르세요'},function(e){
+    if(e&&e.name==='AbortError')return;$('send').hidden=false;$('m').className='m';$('m').textContent='아래 노란 버튼을 눌러 보내세요'});
+}
+$('f').addEventListener('change',function(){
+  FILES=[].slice.call(this.files||[]);this.value='';$('th').innerHTML='';
+  FILES.forEach(function(f){var i=new Image();i.src=URL.createObjectURL(f);$('th').appendChild(i)});
+  if(!FILES.length)return;$('send').hidden=false;$('send').textContent='카카오톡으로 보내기 ('+FILES.length+'장)';
+  share();   /* 바로 공유창 시도 · 휴대폰이 막으면 노란 버튼 한 번 */
+});
+$('send').addEventListener('click',function(){if(FILES.length)share()});
+</script>
+</body></html>
