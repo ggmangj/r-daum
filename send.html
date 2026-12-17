@@ -14,7 +14,7 @@ main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-a
 .send{height:74px;border:0;border-radius:14px;background:#FEE500;color:#3A1D1D;font-size:21px;font-weight:900;cursor:pointer;width:100%}
 .send:disabled{opacity:.45}
 .th{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.th:empty{display:none}
-.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#ddd}
+.th img.lb{object-fit:contain;background:#fff;border:2px solid #BC975E}.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#ddd}
 .m{font-size:13.5px;color:#5A6872;line-height:1.5;text-align:center}.m:empty{display:none}
 .m.err{color:#B42318;font-weight:700}
 </style></head>
@@ -24,25 +24,25 @@ main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:max(16px,env(safe-a
 <div class="th" id="th"></div>
 <button type="button" class="send" id="send" hidden>카카오톡으로 보내기</button>
 <p class="m" id="m"></p>
-</main>
+<p class="m" style="font-size:11px;color:#aab">v3</p></main>
 <script>
 var T='';try{T=decodeURIComponent(location.hash.slice(1))}catch(e){T=location.hash.slice(1)}
 var $=function(i){return document.getElementById(i)},FILES=[];
 (function(){var L=T.split('\n'),h=document.createElement('b');h.textContent=L[0]||'';$('t').appendChild(h);$('t').appendChild(document.createTextNode(L.slice(1).join('\n')))})();
 if(!T)$('t').textContent='매물 박스의 「📷 보내기」로 열어 주세요';
 /* 카톡은 사진과 글을 같이 받으면 글을 버림 → 매물 글을 「안내 그림」으로 만들어 사진 묶음 맨 앞에 넣음 (사진 원본은 그대로) */
-var LABEL=null;
+var LABEL=null,LBLURL='';
 (function(){try{
   var W=1080,c=document.createElement('canvas'),x=c.getContext('2d'),L=T.split('\n'),F="'Noto Sans KR','Malgun Gothic',sans-serif";
   var wrap=function(t,font,max){x.font=font;var out=[],cur='';t.split(' ').forEach(function(w){var n=cur?cur+' '+w:w;if(x.measureText(n).width>max&&cur){out.push(cur);cur=w}else cur=n});if(cur)out.push(cur);return out};
-  var a=wrap(L[0]||'',"800 64px "+F,W-120),b=[];L.slice(1).forEach(function(l){b=b.concat(wrap(l,"600 46px "+F,W-120))});
-  var H=110+a.length*80+24+b.length*64+120;c.width=W;c.height=H;
+  var a=wrap(L[0]||'',"800 92px "+F,W-140),b=[];L.slice(1).forEach(function(l){b=b.concat(wrap(l.replace(/\s*·\s*/g,' · '),"700 64px "+F,W-140))});
+  var H=W;c.width=W;c.height=H;   /* 정사각형: 카톡 묶음 칸에서 잘리지 않게 */
   x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#294652';x.fillRect(0,0,W,16);x.fillStyle='#BC975E';x.fillRect(0,16,W,6);
-  var y=110;x.fillStyle='#1E2A31';x.font="800 64px "+F;a.forEach(function(t){x.fillText(t,60,y);y+=80});y+=24;
-  x.fillStyle='#33414B';x.font="600 46px "+F;b.forEach(function(t){x.fillText(t,60,y);y+=64});
+  var blk=a.length*112+36+b.length*88,y=Math.max(150,(H-blk)/2+80);x.fillStyle='#1E2A31';x.font="800 92px "+F;a.forEach(function(t){x.fillText(t,70,y);y+=112});y+=36;
+  x.fillStyle='#33414B';x.font="700 64px "+F;b.forEach(function(t){x.fillText(t,70,y);y+=88});
   var d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
-  x.fillStyle='#8A939A';x.font="500 34px "+F;x.fillText('현장 사진 · '+ds,60,H-50);
-  c.toBlob(function(bl){if(bl)LABEL=new File([bl],'0_매물정보.png',{type:'image/png'})},'image/png');
+  x.fillStyle='#8A939A';x.font="500 42px "+F;x.fillText('현장 사진 · '+ds,70,H-70);
+  LBLURL=c.toDataURL('image/jpeg',.92);c.toBlob(function(bl){if(bl)LABEL=new File([bl],'0_매물정보_'+Date.now()+'.jpg',{type:'image/jpeg'})},'image/jpeg',.92);
 }catch(e){}})();
 function copy(){try{if(navigator.clipboard)navigator.clipboard.writeText(T).catch(function(){})}catch(e){}}
 function share(){
@@ -54,8 +54,9 @@ function share(){
 }
 $('f').addEventListener('change',function(){
   FILES=[].slice.call(this.files||[]);this.value='';$('th').innerHTML='';
+  if(LBLURL){var l=new Image();l.src=LBLURL;l.className='lb';l.title='매물 정보 그림 (맨 앞에 같이 감)';$('th').appendChild(l)}
   FILES.forEach(function(f){var i=new Image();i.src=URL.createObjectURL(f);$('th').appendChild(i)});
-  if(!FILES.length)return;$('send').hidden=false;$('send').textContent='카카오톡으로 보내기 ('+FILES.length+'장)';
+  if(!FILES.length)return;$('send').hidden=false;$('send').textContent='카카오톡으로 보내기 ('+(FILES.length+(LABEL?1:0))+'장)';
   share();   /* 바로 공유창 시도 · 휴대폰이 막으면 노란 버튼 한 번 */
 });
 $('send').addEventListener('click',function(){if(FILES.length)share()});
