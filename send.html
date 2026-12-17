@@ -30,10 +30,24 @@ var T='';try{T=decodeURIComponent(location.hash.slice(1))}catch(e){T=location.ha
 var $=function(i){return document.getElementById(i)},FILES=[];
 (function(){var L=T.split('\n'),h=document.createElement('b');h.textContent=L[0]||'';$('t').appendChild(h);$('t').appendChild(document.createTextNode(L.slice(1).join('\n')))})();
 if(!T)$('t').textContent='매물 박스의 「📷 보내기」로 열어 주세요';
+/* 카톡은 사진과 글을 같이 받으면 글을 버림 → 매물 글을 「안내 그림」으로 만들어 사진 묶음 맨 앞에 넣음 (사진 원본은 그대로) */
+var LABEL=null;
+(function(){try{
+  var W=1080,c=document.createElement('canvas'),x=c.getContext('2d'),L=T.split('\n'),F="'Noto Sans KR','Malgun Gothic',sans-serif";
+  var wrap=function(t,font,max){x.font=font;var out=[],cur='';t.split(' ').forEach(function(w){var n=cur?cur+' '+w:w;if(x.measureText(n).width>max&&cur){out.push(cur);cur=w}else cur=n});if(cur)out.push(cur);return out};
+  var a=wrap(L[0]||'',"800 64px "+F,W-120),b=[];L.slice(1).forEach(function(l){b=b.concat(wrap(l,"600 46px "+F,W-120))});
+  var H=110+a.length*80+24+b.length*64+120;c.width=W;c.height=H;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#294652';x.fillRect(0,0,W,16);x.fillStyle='#BC975E';x.fillRect(0,16,W,6);
+  var y=110;x.fillStyle='#1E2A31';x.font="800 64px "+F;a.forEach(function(t){x.fillText(t,60,y);y+=80});y+=24;
+  x.fillStyle='#33414B';x.font="600 46px "+F;b.forEach(function(t){x.fillText(t,60,y);y+=64});
+  var d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  x.fillStyle='#8A939A';x.font="500 34px "+F;x.fillText('현장 사진 · '+ds,60,H-50);
+  c.toBlob(function(bl){if(bl)LABEL=new File([bl],'0_매물정보.png',{type:'image/png'})},'image/png');
+}catch(e){}})();
 function copy(){try{if(navigator.clipboard)navigator.clipboard.writeText(T).catch(function(){})}catch(e){}}
 function share(){
-  var d={text:T,files:FILES};
-  if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:FILES}))){$('m').className='m err';$('m').textContent='이 브라우저는 사진 공유를 못 합니다. 크롬에서 열어 주세요';return Promise.resolve()}
+  var fs=LABEL&&T?[LABEL].concat(FILES):FILES,d={text:T,files:fs};
+  if(!navigator.share||(navigator.canShare&&!navigator.canShare({files:fs}))){$('m').className='m err';$('m').textContent='이 브라우저는 사진 공유를 못 합니다. 크롬에서 열어 주세요';return Promise.resolve()}
   copy();
   return navigator.share(d).then(function(){$('m').className='m';$('m').textContent='보냈습니다. 같은 매물 사진을 더 보내려면 다시 고르세요'},function(e){
     if(e&&e.name==='AbortError')return;$('send').hidden=false;$('m').className='m';$('m').textContent='아래 노란 버튼을 눌러 보내세요'});
