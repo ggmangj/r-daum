@@ -5972,7 +5972,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var g = {}, out = [];
     H.forEach(function (x) { if (x.cx) { out.push(x); return; } (g[x.dt] = g[x.dt] || []).push(x); });
     Object.keys(g).forEach(function (d) {
-      var v = g[d], ok = v.length >= 3 || (v.length === 2 && v[0].la > 0 && v[1].la > 0 && Math.abs(v[0].amt / v[0].la - v[1].amt / v[1].la) <= Math.max(v[0].amt / v[0].la, v[1].amt / v[1].la) * 0.015);
+      var v = g[d];
+      if (v.length === 2 && Math.abs(v[0].la - v[1].la) < 0.5 && Math.abs(v[0].ba - v[1].ba) < 0.5 && Math.abs(v[0].amt - v[1].amt) <= Math.max(v[0].amt, v[1].amt) * 0.01) { out.push(v[0].amt % 1000 ? v[0] : v[1]); return; }   /* 정정신고 전 줄이 남은 것 → 한 건 */
+      var ok = v.length >= 3 || (v.length === 2 && v[0].la > 0 && v[1].la > 0 && Math.abs(v[0].amt / v[0].la - v[1].amt / v[1].la) <= Math.max(v[0].amt / v[0].la, v[1].amt / v[1].la) * 0.015);
       if (!ok) { out.push.apply(out, v); return; }
       var m = {}; for (var k in v[0]) m[k] = v[0][k];
       m.amt = 0; m.la = 0; m.ba = 0; m.sh = 0; v.forEach(function (x) { m.amt += +x.amt || 0; m.la += +x.la || 0; m.ba += +x.ba || 0; }); m.parts = v.length;

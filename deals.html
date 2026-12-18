@@ -596,6 +596,10 @@ body.dlFull .kindSw{display:none}
     Object.keys(g).forEach(function (k) {
       var v = g[k];
       if (v.length >= 3) { mid.push(mergeDeals(v, 'unit')); return; }
+      if (v.length === 2 && near(v[0].land, v[1].land) && Math.abs(v[0].land - v[1].land) < 0.5 && Math.abs(v[0].bld - v[1].bld) < 0.5 && Math.abs(v[0].amt - v[1].amt) <= Math.max(v[0].amt, v[1].amt) * 0.01) {
+        /* 대지·연면적이 똑같고 금액만 1% 안으로 다름 → 나눠 신고가 아니라 정정신고 전 줄이 남은 것: 한 건만 (끝자리가 있는 고친 금액 쪽) */
+        DROP.dup++; mid.push(v[0].amt % 1000 ? v[0] : v[1]); return;
+      }
       if (v.length === 2 && v[0].land > 0 && v[1].land > 0) {
         var r0 = v[0].amt / v[0].land, r1 = v[1].amt / v[1].land;
         if (Math.abs(r0 - r1) <= Math.max(r0, r1) * 0.015) { mid.push(mergeDeals(v, 'unit')); return; }
