@@ -5708,7 +5708,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     [/^중개사무소/, 'M5 3h14v18H5zM9 3v3h6V3M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 18c.8-2 2.2-3 4-3s3.2 1 4 3', '「공인중개사법」에 따른 중개사무소 표시사항'],
     [/^이 건물 지금 매물/, 'M4 21V5l8-3 8 3v16M4 21h16M9 9h6M9 13h6M9 17h6', '직원 전용 · 같은 지번의 다움·추가 매물 임대·매매'],
     [/^등기 확인 메모/, 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', '직원 전용 · 등기부로 확인한 소유자·근저당 등 (지번별 저장)'],
-    [/^이 지번 거래 이력/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', function (it) { var hh = it.hist || [], nc = hh.filter(function (x) { return x.cx; }).length; return '국토교통부 실거래가 · ' + (hh.length - nc) + '건' + (nc ? ' (해제 ' + nc + '건 별도)' : '') + ' · 직전 거래 대비 변동'; }],
+    [/^이 지번 거래 이력/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', function (it) { var hh = histMerge(it.hist || []), nc = hh.filter(function (x) { return x.cx; }).length; return '국토교통부 실거래가 · ' + (hh.length - nc) + '건' + (nc ? ' (해제 ' + nc + '건 별도)' : '') + ' · 직전 거래 대비 변동'; }],
     [/^임대 현황/, 'M4 21V7l8-4 8 4v14M4 21h16M9 11h6M9 15h6', function (it) { var R = it.sinfo && it.sinfo.rent; return R && R.d ? R.d.replace(/-/g, '.') + ' 확인 · 매도인 제공 자료' : '매도인 제공 자료 · 층별 임대 조건'; }],
     [/^가격 판단|^이달의/, 'M4 20V10M10 20V4M16 20v-8M3 20h18', '주변 실거래·시세와 비교'],
     [/^토지/, 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', '토지특성 · 용도지역 · 공시지가'],
@@ -5905,7 +5905,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function rtWord(h) { return String(h || '').replace(/이 매물/g, '이 거래'); }
   function dealSide(it) {
-    var gb = it.dealGb || '', H = it.hist || [];
+    var gb = it.dealGb || '', H = histMerge(it.hist || []);
     var rows = [['계약일', it.date.replace(/-/g, '.')], ['거래가', it.depText], ['대지 평당가', it.rentText], ['연면적 평당가', it.bldPart ? '-' : eok2(it.bldPy ? it.priceMan / it.bldPy : 0)], ['거래 구분', gb || '-'],
       ['이 지번 거래', (function () { var v = H.filter(function (x) { return !x.cx; }).length, c = H.length - v; return v ? v + '건' + (c ? ' (해제 ' + c + '건)' : '') : '-'; })()]].concat(it.dealShare || /지분|일부/.test(it.dealCf) ? [['비고', '지분·일부 거래']] : []);
     return '<aside class="dtSide"><div class="dtCard rtSide"><h3>실거래 정보</h3><dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
@@ -5965,16 +5965,31 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       }).catch(function (e) { b.disabled = false; b.textContent = '메모 저장'; alert('메모를 저장하지 못했습니다: ' + (e && e.message || e)); });
     });
   }
+  /* 같은 날 한 지번 거래가 여러 줄로 신고된 것(지분을 나눠 산 경우 등) → 실거래가 지도와 같은 기준으로 한 거래로 합침
+     똑같은 줄이 두 번 → 하나만 · 대지 평당가가 1.5% 안으로 같은 2건 또는 3건 이상 → 금액·면적을 더해 한 줄 */
+  function histMerge(H0) {
+    var seen = {}, H = H0.filter(function (x) { if (x.cx) return true; var k = [x.dt, x.amt, x.la, x.ba].join('|'); if (seen[k]) return false; seen[k] = 1; return true; });
+    var g = {}, out = [];
+    H.forEach(function (x) { if (x.cx) { out.push(x); return; } (g[x.dt] = g[x.dt] || []).push(x); });
+    Object.keys(g).forEach(function (d) {
+      var v = g[d], ok = v.length >= 3 || (v.length === 2 && v[0].la > 0 && v[1].la > 0 && Math.abs(v[0].amt / v[0].la - v[1].amt / v[1].la) <= Math.max(v[0].amt / v[0].la, v[1].amt / v[1].la) * 0.015);
+      if (!ok) { out.push.apply(out, v); return; }
+      var m = {}; for (var k in v[0]) m[k] = v[0][k];
+      m.amt = 0; m.la = 0; m.ba = 0; m.sh = 0; v.forEach(function (x) { m.amt += +x.amt || 0; m.la += +x.la || 0; m.ba += +x.ba || 0; }); m.parts = v.length;
+      out.push(m);
+    });
+    return out.sort(function (a, b) { return a.dt < b.dt ? 1 : a.dt > b.dt ? -1 : (a.cx ? 1 : -1); });
+  }
   /* 이 지번 거래 이력 (실거래 상세) */
   function dealHistHtml(it) {
-    var H = it.hist || []; if (!H.length) return '';
+    var H = histMerge(it.hist || []); if (!H.length) return '';
     var py1 = function (v) { return v ? (Math.round(v / PYC * 10) / 10).toLocaleString('ko-KR') + '평' : '-'; };
     var HV = H.filter(function (x) { return !x.cx; });   /* 해제된 거래는 줄 그어 보여주고 비교·건수에서 뺌 */
     var rows = H.map(function (x, i) {
       if (x.cx) return '<tr class="cxRow"><td><s>' + esc(x.dt.replace(/-/g, '.')) + '</s></td><td><s>' + eokT(x.amt) + '</s></td><td>' + (x.la ? '<s>' + eok2(x.amt / (x.la / PYC)) + '</s>' : '-') + '</td><td>-</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td colspan="2"><b class="cxB">해제' + (/\d{4}-/.test(x.cx) ? ' ' + x.cx.slice(2).replace(/-/g, '.') : '') + '</b> <small>계약 후 해제 신고</small></td></tr>';
       var p = H.slice(i + 1).filter(function (q) { return !q.cx; })[0], ch = p && p.amt && !x.sh && !p.sh ? (x.amt / p.amt - 1) * 100 : null, cur = x.dt === it.date && Math.abs(x.amt - it.priceMan) < 1;
       var yrs = p ? (new Date(x.dt) - new Date(p.dt)) / 31557600000 : 0, cg = ch != null && yrs >= 1 ? (Math.pow(x.amt / p.amt, 1 / yrs) - 1) * 100 : null;
-      return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + esc(x.dt.replace(/-/g, '.')) + (cur && H.length > 1 ? ' <small>이 거래</small>' : '') + '</td><td>' + eokT(x.amt) + (x.sh || /지분|일부/.test(x.cf) ? ' <small>지분·일부</small>' : '') + '</td><td>' + (x.la ? eok2(x.amt / (x.la / PYC)) : '-') + '</td><td>' + (function () { var r = jigaX(it, x.amt, x.la, x.dt); return r ? r.toFixed(1) + '배 <small>' + x.dt.slice(0, 4) + '</small>' : '-'; })() + '</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td>' + esc(x.gbn || '-') + '</td><td>' +
+      return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + esc(x.dt.replace(/-/g, '.')) + (cur && H.length > 1 ? ' <small>이 거래</small>' : '') + '</td><td>' + eokT(x.amt) + (x.parts ? ' <small>' + x.parts + '건 나눠 신고 · 합계</small>' : '') + (x.sh || /지분|일부/.test(x.cf) ? ' <small>지분·일부</small>' : '') + '</td><td>' + (x.la ? eok2(x.amt / (x.la / PYC)) : '-') + '</td><td>' + (function () { var r = jigaX(it, x.amt, x.la, x.dt); return r ? r.toFixed(1) + '배 <small>' + x.dt.slice(0, 4) + '</small>' : '-'; })() + '</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td>' + esc(x.gbn || '-') + '</td><td>' +
         (ch == null ? '-' : '<b class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(0) + '%</b>' + (cg != null ? '<small> 연 ' + (cg >= 0 ? '+' : '') + cg.toFixed(1) + '%</small>' : '')) + '</td></tr>';
     }).join('');
     return '<section class="dtSec slHist"><h2>이 지번 거래 이력</h2><div class="slTbW"><table class="slPjTb"><thead><tr><th>계약일</th><th>거래가</th><th>대지 평당가</th><th>당시 공시지가 배수</th><th>대지 / 연면적</th><th>거래 구분</th><th>직전 대비</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
