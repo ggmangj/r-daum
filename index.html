@@ -3743,7 +3743,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function regClinic(it) {
     if (it && it.rcg) return true;
     var fl = it && it.reg && it.reg.fl; if (!fl || !fl.length || !it.floor) return false;
-    try { return fl.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], it.rf || it.floor); }); } catch (e) { return false; }
+    try { return fl.some(function (f) { return /의원|병원|치과|의료|요양|조산원|산후조리/.test(String(f[2] || '')) && isHereFloor(f[0], hereFl(it)); }); } catch (e) { return false; }
   }
   // 신축급: 사용승인일이 오늘부터 5년 이내 (매물 사용승인일 → 없으면 건축물대장 사용승인일)
   function newApr(it) {
@@ -5481,7 +5481,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (!it) return false;
     if (it.reg) {   // 건축물대장이 있으면 대장으로 판단: 집합건물이거나, 이 층 용도가 계단실·승강기처럼 상가가 아닌 경우(다른 동 대장)만 단지 상가
       if (/집합/.test(String(it.reg.kind || ''))) return true;
-      var here = floorRows(it.reg).filter(function (r) { return isHereFloor(r.name, it.rf || it.floor); });
+      var here = floorRows(it.reg).filter(function (r) { return isHereFloor(r.name, hereFl(it)); });
       return here.length > 0 && here.every(function (r) { return r.segs.every(function (g) { return /계단|승강기|엘리베이터|기계실|전기실|주차|공용/.test(g.full) && !/근린|판매|업무|의료|교육|숙박|위락|운동/.test(g.full); }); });
     }
     var xs = sameBldg(it), hs = xs.filter(function (o) { return o.ho; }).length + (it.ho ? 1 : 0);   // 대장이 없을 때: 같은 건물 매물 4건 이상 + 호수 있는 매물 2건 이상
@@ -5991,6 +5991,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     return k(a) && k(a) === k(b);
   }
   // 매물장 「층」 값으로 해당 층인지 판단: 3층 / B1 / 지하1층 / 1~2층 / 1,2층 / 지하1~지상2층 / 통임대·전층·건물 전체
+  /* 이 매물이 쓰는 층: 「통임대」처럼 층에 숫자가 없으면 제목의 「통임대(지하1층, 2층~6층)」 괄호 안 층을 씀 (1층 빼고 통임대 등) */
+  function hereFl(it) {
+    if (!it) return ''; if (it.rf) return it.rf;
+    var f = String(it.floor || ''); if (/\d/.test(f)) return f;
+    var m = /(?:통임대|통건물|통사옥|전층)\s*\(([^)]*\d[^)]*)\)/.exec(String(it.title || '') + ' ' + String(it.memo || ''));
+    return m ? '통임대(' + m[1] + ')' : f;
+  }
   function isHereFloor(name, fl) {
     fl = String(fl || '').replace(/\s+/g, ''); if (!fl) return false;
     // '연층(지하1층~1층)', '복층(1~2층)' 처럼 괄호 안에 층 범위가 있으면 그 범위만 사용
@@ -6047,9 +6054,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var RT = it.rentRoll && it.rentRoll.rows ? it.rentRoll : null, BZ = !RT && it.bz ? it.bz : null, shortUse = function (r) { var u = regUse(r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].full) || ''; var m = /\(([^)]+)\)/.exec(u); u = m ? m[1] : u.replace(/^제\d종/, '').replace(/근린생활시설/, '근생'); return u.length > 9 ? u.slice(0, 8) + '…' : u; };
     var PY = 3.3058, n = rows.length, RH = n > 16 ? 40 : 46, TOP = 30, X0 = 96, MAXW = 200, DX = 22, DY = 12;
     var isRoof = function (r) { return /옥탑|탑층/.test(r.name); }, isUnder = function (r) { return /^(지하|지\d|B\d)/i.test(String(r.name).replace(/\s+/g, '')); };
-    rows.forEach(function (r) { r.roof = isRoof(r); r.under = isUnder(r); r.here = isHereFloor(r.name, it.rf || it.floor); r.cat = r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].cat; });
+    rows.forEach(function (r) { r.roof = isRoof(r); r.under = isUnder(r); r.here = isHereFloor(r.name, hereFl(it)); r.cat = r.segs.slice().sort(function (a, b) { return b.area - a.area; })[0].cat; });
     var xs = sameBldg(it);
-    rows.forEach(function (r) { r.adds = xs.filter(function (x) { return isHereFloor(r.name, x.rf || x.floor); }); if (r.adds.length) r.add = r.adds[0]; });   // 같은 층 다른 호실도 (이 매물 층 포함)
+    rows.forEach(function (r) { r.adds = xs.filter(function (x) { return isHereFloor(r.name, hereFl(x)); }); if (r.adds.length) r.add = r.adds[0]; });   // 같은 층 다른 호실도 (이 매물 층 포함)
     var ALL = rows.slice();   /* 작은 빌딩 그림용: 접기 전 전체 층 */
     /* 브리핑(책자)에서 지상 20층 넘는 건물: 위층·매물 층 근처·아래층·지하만 남기고 가운데 같은 층들은 한 줄로 접음 */
     var flNo = function (r) { var m = /^(\d+)층$/.exec(String(r.label || '').replace(/\s+/g, '')); return m ? +m[1] : 0; };
@@ -6187,7 +6194,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (here.length) {
       var a = here[0], z = here[here.length - 1], ww = Math.max.apply(null, here.map(function (i) { return wOf(rows[i]); })), my = (y(a) + y(z) + RH) / 2;
       if (here.length === 1 && rows[a].adds && rows[a].adds.length) my -= 11;   // 같은 층에 추가임대가 있으면 「이 매물」을 위로
-      s += (rh < 0.95 ? here.map(function (i) { return partBox(i, rh, '#C0392B', here.length === 1 ? it.area : 0); }).join('') : '<rect x="' + (X0 - 3) + '" y="' + (y(a) + 3 - DY - 3) + '" width="' + (ww + DX + 6) + '" height="' + ((z - a + 1) * RH - 6 + DY + 6) + '" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6 4" rx="3"/>') +
+      s += (rh < 0.95 ? here.map(function (i) { return partBox(i, rh, '#C0392B', here.length === 1 ? it.area : 0); }).join('') : (function () {   /* 이어진 층끼리 점선 네모 (통임대에서 1층 등 빠진 층은 나눠서) */
+        var gs = [], c = [];
+        here.forEach(function (i) { if (c.length && i !== c[c.length - 1] + 1) { gs.push(c); c = []; } c.push(i); }); if (c.length) gs.push(c);
+        return gs.map(function (g) { var ga = g[0], gz = g[g.length - 1], gw = Math.max.apply(null, g.map(function (i) { return wOf(rows[i]); }));
+          return '<rect x="' + (X0 - 3) + '" y="' + (y(ga) + 3 - DY - 3) + '" width="' + (gw + DX + 6) + '" height="' + ((gz - ga + 1) * RH - 6 + DY + 6) + '" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6 4" rx="3"/>'; }).join('');
+      })()) +
         '<rect x="' + lx + '" y="' + (my - 10) + '" width="56" height="20" rx="10" fill="#B0452B"/><text x="' + (lx + 28) + '" y="' + (my + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">이 매물</text>';
     }
     var reg = it.reg || {}, ev = (+reg.elR || 0) + (+reg.elE || 0) > 0 || /^(O|Y|유|있)/i.test(it.elev || '');
@@ -6263,7 +6275,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function floorSvg(it, targetH) {
     var rows = floorRows(it.reg); if (!rows.length) return '';
     var PY = 3.3058, whole = /통|전층|전체|건물/.test(String(it.floor || ''));
-    rows.forEach(function (r) { r.here = isHereFloor(r.name, it.rf || it.floor); });
+    rows.forEach(function (r) { r.here = isHereFloor(r.name, hereFl(it)); });
     var max = Math.max.apply(null, rows.map(function (r) { return r.tot; }));
     var gi = -1; rows.forEach(function (r, i) { if (gi < 0 && floorKey(r.name) < 0) gi = i; });
     var FSZ = 13.5, FS = '500 ' + FSZ + 'px Noto Sans KR, sans-serif';
@@ -6354,7 +6366,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (tagRow && here.length === 1) { occ[tagRow.name] = [[bx - E, bx + bw + E]]; }
     var xs = sameBldg(it), ytag = '';
     xs.forEach(function (o) {
-      var rs = rows.filter(function (r) { return isHereFloor(r.name, o.rf || o.floor); }); if (!rs.length || rs.length > 3) return;
+      var rs = rows.filter(function (r) { return isHereFloor(r.name, hereFl(o)); }); if (!rs.length || rs.length > 3) return;
       rs.forEach(function (r, ri) {
         var m2o = (+o.area || 0) * PY, ox = X0, ow = r.w, hit = null;
         if (m2o > 0 && rs.length === 1) {
