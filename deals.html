@@ -642,6 +642,8 @@ body.dlFull .kindSw{display:none}
         if (!(o.lat && o.lng)) { var rr = bigRing(o.gu + '|' + o.dong); if (rr) { var cc = center(rr); o.lat = cc[1]; o.lng = cc[0]; } o.ap = true; }
         return o;
       });
+      /* 해제된 거래: 손님 화면에는 없고, 직원(매니저 모드)이 볼 때만 거래 이력에 줄 그어 표시 */
+      CX = (d.cx || []).map(function (r) { return { date: r[0], gu: r[1], dong: r[2], jb: r[3], ok: !!r[4], amt: +r[5] || 0, land: +r[6] || 0, bld: +r[7] || 0, cday: r[8] || '' }; });
       LR = (d.lr || []).filter(function (x) { return x && x[1] > 0; });
       if (d.bok && d.bok.length > 2) BOKR = d.bok.filter(function (x) { return x && x[1] > 0; });   /* 기준금리: 서버(ECOS)에 있으면 그것 (없으면 아래 고정 목록) */
       ALL = applyBundles(cleanDeals(ALL), d.bun || []).filter(function (o) { return !((o.land > 0 && o.land < 33) || (o.bld > 0 && o.bld < 33)); });   // 합친 뒤에도 대지·연면적 10평 미만(호실 단위 거래)은 빌딩이 아니라서 제외
@@ -1105,11 +1107,16 @@ body.dlFull .kindSw{display:none}
     var x = el.querySelector('.x'); if (x) x.onclick = function () { iw.close(); };
     el.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { iw.close(); var o = ALL.filter(function (q) { return q.key === b.getAttribute('data-k'); })[0]; if (o && M.getZoom() < 18) M.morph(new NM.LatLng(o.lat, o.lng), 18); setTimeout(function () { select(b.getAttribute('data-k'), false); }, 450); }; });
   }
+  var CX = [];
   function histHtml(o) {
     if (!o.ok) return '';
     var H = ALL.filter(function (x) { return x.ok && x.gu === o.gu && x.dong === o.dong && x.jb === o.jb; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    if (H.length < 2) return '';
-    return '<div class="hist"><h5>이 건물 거래 이력 ' + H.length + '건</h5><table>' + H.map(function (x, i) { var p = H[i + 1], ch = p && p.amt ? (x.amt / p.amt - 1) * 100 : null;
+    var C = IS_MGR ? CX.filter(function (x) { return x.ok && x.gu === o.gu && x.dong === o.dong && x.jb === o.jb; }) : [];
+    if (H.length < 2 && !C.length) return '';
+    var A = H.concat(C.map(function (x) { return { cx: 1, date: x.date, amt: x.amt, land: x.land, cday: x.cday }; })).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.cx ? 1 : -1); });
+    return '<div class="hist"><h5>이 건물 거래 이력 ' + H.length + '건' + (C.length ? ' <small style="font-weight:600;color:#B4552F">· 해제 ' + C.length + '건 (직원만 보임)</small>' : '') + '</h5><table>' + A.map(function (x, i) {
+      if (x.cx) return '<tr style="color:#9AA3AA"><td><s>' + dotDate(x.date) + '</s></td><td class="n"><s>' + eok(x.amt) + '</s></td><td class="n" colspan="2" style="font-weight:700;color:#B4552F">해제' + (x.cday ? ' (' + dotDate(x.cday).replace(/^20/, '') + ')' : '') + '</td></tr>';
+      var p = A.slice(i + 1).filter(function (q) { return !q.cx; })[0], ch = p && p.amt ? (x.amt / p.amt - 1) * 100 : null;
       return '<tr' + (x.key === o.key ? ' class="cur"' : '') + '><td>' + dotDate(x.date) + '</td><td class="n">' + eok(x.amt) + '</td><td class="n" style="font-weight:400;color:#6B757D">' + (x.lx === 'small' ? x.lxT : '평당 ' + eok(x.pp)) + '</td><td class="n ' + (ch == null ? '' : ch >= 0 ? 'up' : 'dn') + '">' + (ch == null ? '' : (ch > 0 ? '+' : '') + ch.toFixed(0) + '%') + '</td></tr>'; }).join('') + '</table></div>';
   }
   /* 매니저 모드(직원 로그인)면 지번 확인된 거래에 「상세 보기」 — 빌딩 매매 상세와 같은 화면 (일반 손님에게는 보이지 않음) */

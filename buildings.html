@@ -1638,7 +1638,7 @@ body.mapFull:not(.detailMode) .ccNav{visibility:hidden}   /* 추천 매물 화�
 .dtNoCp{border:0;background:#C7A774;color:#14191F;border-radius:999px;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer}
 /* 층별 현황: 표 + 입체도 */
 #bookView .flvR>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
-.flvMrg{background:#F4F6F7}#bookView .flvGap>span,#bookView .flvMrg>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flvMrg span small{color:#5D6B75;font-size:12px;font-weight:700}.flvMrg em small{white-space:nowrap}
+.flvMrg{background:#F4F6F7}.slPjTb tr.cxRow td{color:#9AA3AA}.slPjTb .cxB{color:#B4552F}#bookView .flvGap>span,#bookView .flvMrg>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flvMrg span small{color:#5D6B75;font-size:12px;font-weight:700}.flvMrg em small{white-space:nowrap}
 .flvGap{background:repeating-linear-gradient(0deg,#FBEDE6 0 3px,#FFF8F4 3px 6px);border-top:1.5px dashed #C0582F!important;border-bottom:1.5px dashed #C0582F!important}.flvGap b{color:#B0452B!important}.flvGap span small{color:#B0452B;font-size:12px;font-weight:700}
 .flvH{margin:22px 0 8px;font-size:15.5px;color:#294652}
 .flv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:2px solid #294652;background:#FBFAF7}
@@ -5651,7 +5651,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     }
     if (it.rt) document.querySelectorAll('.mainNav a').forEach(function (a) { var on = /deals\.html/.test(a.getAttribute('href') || ''); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });   /* 실거래 상세: 위 메뉴도 「실거래가」 */
     document.title = it.title + ' | 부동산다움';
-    paintDetail(it);
+    try { paintDetail(it); } catch (e) { try { console.error('paintDetail', e); } catch (x) { } DT.el.innerHTML = '<div class="dtWrap"><div class="dtMissing"><b>상세 화면을 그리는 중 오류가 났습니다</b><p>' + esc(String(e && e.message || e)) + '</p><a href="' + (it.rt ? 'deals.html' : '#map') + '">돌아가기</a></div></div>'; window.scrollTo(0, 0); return; }
     window.scrollTo(0, 0);
     if (it.rt) { if (!it.bldDone) loadDeal(it); }
     else if ((it.unv || it.sale) && !it.bldDone) loadGsBld(it);   // 업종현황은 표시하지 않음
@@ -5686,7 +5686,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     [/^중개사무소/, 'M5 3h14v18H5zM9 3v3h6V3M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 18c.8-2 2.2-3 4-3s3.2 1 4 3', '「공인중개사법」에 따른 중개사무소 표시사항'],
     [/^이 건물 지금 매물/, 'M4 21V5l8-3 8 3v16M4 21h16M9 9h6M9 13h6M9 17h6', '직원 전용 · 같은 지번의 다움·추가 매물 임대·매매'],
     [/^등기 확인 메모/, 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', '직원 전용 · 등기부로 확인한 소유자·근저당 등 (지번별 저장)'],
-    [/^이 지번 거래 이력/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', function (it) { return '국토교통부 실거래가 · ' + ((it.hist || []).length) + '건 · 직전 거래 대비 변동'; }],
+    [/^이 지번 거래 이력/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', function (it) { var hh = it.hist || [], nc = hh.filter(function (x) { return x.cx; }).length; return '국토교통부 실거래가 · ' + (hh.length - nc) + '건' + (nc ? ' (해제 ' + nc + '건 별도)' : '') + ' · 직전 거래 대비 변동'; }],
     [/^임대 현황/, 'M4 21V7l8-4 8 4v14M4 21h16M9 11h6M9 15h6', function (it) { var R = it.sinfo && it.sinfo.rent; return R && R.d ? R.d.replace(/-/g, '.') + ' 확인 · 매도인 제공 자료' : '매도인 제공 자료 · 층별 임대 조건'; }],
     [/^가격 판단|^이달의/, 'M4 20V10M10 20V4M16 20v-8M3 20h18', '주변 실거래·시세와 비교'],
     [/^토지/, 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', '토지특성 · 용도지역 · 공시지가'],
@@ -5885,7 +5885,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function dealSide(it) {
     var gb = it.dealGb || '', H = it.hist || [];
     var rows = [['계약일', it.date.replace(/-/g, '.')], ['거래가', it.depText], ['대지 평당가', it.rentText], ['연면적 평당가', it.bldPart ? '-' : eok2(it.bldPy ? it.priceMan / it.bldPy : 0)], ['거래 구분', gb || '-'],
-      ['이 지번 거래', H.length ? H.length + '건' : '-']].concat(it.dealShare || /지분|일부/.test(it.dealCf) ? [['비고', '지분·일부 거래']] : []);
+      ['이 지번 거래', (function () { var v = H.filter(function (x) { return !x.cx; }).length, c = H.length - v; return v ? v + '건' + (c ? ' (해제 ' + c + '건)' : '') : '-'; })()]].concat(it.dealShare || /지분|일부/.test(it.dealCf) ? [['비고', '지분·일부 거래']] : []);
     return '<aside class="dtSide"><div class="dtCard rtSide"><h3>실거래 정보</h3><dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       '<a class="mpopBtn" href="deals.html">실거래가 지도로 돌아가기</a></div>' + dealLstCard(it) + '<div class="dtCard rtSide rtNote"><p class="dtSmall">※ 직원 전용 화면입니다. 지번은 부동산다움이 건축물대장·토지대장으로 찾은 지번이며, 거래 내용은 국토교통부 실거래가 공개자료 기준입니다.</p></div></aside>';
   }
@@ -5947,14 +5947,17 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function dealHistHtml(it) {
     var H = it.hist || []; if (!H.length) return '';
     var py1 = function (v) { return v ? (Math.round(v / PYC * 10) / 10).toLocaleString('ko-KR') + '평' : '-'; };
+    var HV = H.filter(function (x) { return !x.cx; });   /* 해제된 거래는 줄 그어 보여주고 비교·건수에서 뺌 */
     var rows = H.map(function (x, i) {
-      var p = H[i + 1], ch = p && p.amt && !x.sh && !p.sh ? (x.amt / p.amt - 1) * 100 : null, cur = x.dt === it.date && Math.abs(x.amt - it.priceMan) < 1;
+      if (x.cx) return '<tr class="cxRow"><td><s>' + esc(x.dt.replace(/-/g, '.')) + '</s></td><td><s>' + eokT(x.amt) + '</s></td><td>' + (x.la ? '<s>' + eok2(x.amt / (x.la / PYC)) + '</s>' : '-') + '</td><td>-</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td colspan="2"><b class="cxB">해제' + (/\d{4}-/.test(x.cx) ? ' ' + x.cx.slice(2).replace(/-/g, '.') : '') + '</b> <small>계약 후 해제 신고</small></td></tr>';
+      var p = H.slice(i + 1).filter(function (q) { return !q.cx; })[0], ch = p && p.amt && !x.sh && !p.sh ? (x.amt / p.amt - 1) * 100 : null, cur = x.dt === it.date && Math.abs(x.amt - it.priceMan) < 1;
       var yrs = p ? (new Date(x.dt) - new Date(p.dt)) / 31557600000 : 0, cg = ch != null && yrs >= 1 ? (Math.pow(x.amt / p.amt, 1 / yrs) - 1) * 100 : null;
       return '<tr' + (cur ? ' class="cur"' : '') + '><td>' + esc(x.dt.replace(/-/g, '.')) + (cur && H.length > 1 ? ' <small>이 거래</small>' : '') + '</td><td>' + eokT(x.amt) + (x.sh || /지분|일부/.test(x.cf) ? ' <small>지분·일부</small>' : '') + '</td><td>' + (x.la ? eok2(x.amt / (x.la / PYC)) : '-') + '</td><td>' + (function () { var r = jigaX(it, x.amt, x.la, x.dt); return r ? r.toFixed(1) + '배 <small>' + x.dt.slice(0, 4) + '</small>' : '-'; })() + '</td><td>' + py1(x.la) + ' / ' + py1(x.ba) + '</td><td>' + esc(x.gbn || '-') + '</td><td>' +
         (ch == null ? '-' : '<b class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(0) + '%</b>' + (cg != null ? '<small> 연 ' + (cg >= 0 ? '+' : '') + cg.toFixed(1) + '%</small>' : '')) + '</td></tr>';
     }).join('');
     return '<section class="dtSec slHist"><h2>이 지번 거래 이력</h2><div class="slTbW"><table class="slPjTb"><thead><tr><th>계약일</th><th>거래가</th><th>대지 평당가</th><th>당시 공시지가 배수</th><th>대지 / 연면적</th><th>거래 구분</th><th>직전 대비</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      (H.length < 2 ? '<p class="dtNote">※ 2006년 이후 공개된 실거래 중 이 지번 거래는 이 한 건입니다.</p>' : '<p class="dtNote">※ 연 상승률은 직전 거래부터 이 거래까지 기간으로 나눈 연평균(복리)입니다. 지분·일부 거래는 비교하지 않습니다. 당시 공시지가 배수 = 거래 대지 평당가 ÷ 계약한 해 1월 1일 개별공시지가(평당).</p>') + '</section>';
+      (HV.length < H.length ? '<p class="dtNote">※ 줄 그은 거래는 계약 후 해제 신고된 거래입니다 (국토교통부 공개시스템 붉은 바탕). 가격 비교에서 뺐습니다.</p>' : '') +
+      (HV.length < 2 ? '<p class="dtNote">※ 2006년 이후 공개된 실거래 중 이 지번 거래는 이 한 건입니다.</p>' : '<p class="dtNote">※ 연 상승률은 직전 거래부터 이 거래까지 기간으로 나눈 연평균(복리)입니다. 지분·일부 거래는 비교하지 않습니다. 당시 공시지가 배수 = 거래 대지 평당가 ÷ 계약한 해 1월 1일 개별공시지가(평당).</p>') + '</section>';
   }
   /* ===== 층별 현황 그림 (건축물대장 층별개요 → 층별 면적으로 그린 건물 단면) ===== */
   var FCAT = {   // 홈페이지 네이비·골드·아이보리 톤에 맞춘 차분한 색
@@ -6792,6 +6795,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     }
   }
   window.addEventListener('hashchange', function (e) { route(true, e); });
+  /* 실거래 상세(#deal?…)가 다른 처리(직원 매물 불러오기 등)에 밀려 지도 화면으로 남으면 다시 엶 — 처음 20초 동안 */
+  (function () { var n = 0, t = setInterval(function () { if (++n > 40) { clearInterval(t); return; } if (/^#deal\?/.test(location.hash) && !document.body.classList.contains('detailMode')) { try { route(false); } catch (e) { try { console.error('deal route', e); } catch (x) { } } } }, 500); })();
   // 상세로 들어간 곳 기억 (지도 / 추천 매물). 상세 안에서 다른 매물로 갈 때는 기록을 쌓지 않음
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#item/"]'); if (!a || e.defaultPrevented) return;
