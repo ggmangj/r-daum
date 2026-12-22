@@ -59,6 +59,19 @@
     return { name: nm, aoa: [T.c.map(function (x) { return x[0]; })].concat(rows.map(function (r) { return T.c.map(function (x) { return val(r[x[1]], x[2]); }); })) };
   }
 
+  // 작은 탭(전면 유리문 광고 중 · [임대]주거 · 임차 희망 · 임대/매도 희망): sheet_tabs에 「행 번호 + 칸 값」으로 보관 → 시트 모양 그대로
+  async function genAoa(nm) {
+    var tries = [String(nm), String(nm).trim()].filter(function (x, i, a) { return a.indexOf(x) === i; }), rows = [];
+    for (var i = 0; i < tries.length && !rows.length; i++) {
+      var r = await sb.from('v_tabs').select('row_no,cells').eq('tab', tries[i]).order('row_no').range(0, 4999);
+      if (r.error) throw new Error(r.error.message); rows = r.data || [];
+    }
+    if (!rows.length) return null;   // 데이터베이스에 없는 탭 → 매니저 서버(GAS)에서
+    var w = rows.reduce(function (a, x) { return Math.max(a, (x.cells || []).length); }, 0), out = [], last = 0;
+    rows.forEach(function (x) { while (last + 1 < x.row_no && out.length) { out.push(new Array(w).fill('')); last++; } var c = (x.cells || []).slice(); while (c.length < w) c.push(''); out.push(c); last = x.row_no; });
+    return { name: nm, aoa: out };
+  }
+
   /* ── 데이터베이스가 직접 하는 일 ── */
   var DB = {
     login: async function (id, pw, dev, info) {
@@ -98,10 +111,12 @@
     },
     getData: async function (tok, names, light) {
       names = names || [];
-      var db = names.filter(function (n) { return TABS[String(n).trim()]; }), rest = names.filter(function (n) { return !TABS[String(n).trim()]; });
+      var db = names.filter(function (n) { return TABS[String(n).trim()]; }), small = names.filter(function (n) { return !TABS[String(n).trim()]; });
       try {
-        var res = await Promise.all([sb.rpc('staff_names'), rest.length ? gas('getData', [tok, rest, light]) : Promise.resolve(null)].concat(db.map(tabAoa)));
-        var own = res[0], g = res[1], out = { sheets: res.slice(2).concat((g && g.sheets) || []) };
+        var res = await Promise.all([sb.rpc('staff_names')].concat(db.map(tabAoa), small.map(genAoa)));
+        var own = res[0], got = res.slice(1, 1 + db.length), sm = res.slice(1 + db.length), rest = small.filter(function (n, i) { return !sm[i]; });
+        var g = rest.length ? await gas('getData', [tok, rest, light]) : null;   // 데이터베이스에 없는 탭만
+        var out = { sheets: got.concat(sm.filter(Boolean), (g && g.sheets) || []) };
         if (own && own.data) out.owners = own.data;
         if (g && g.ver) out.ver = g.ver; if (g && g.others) out.others = g.others;
         return out;
