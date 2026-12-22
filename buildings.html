@@ -6624,6 +6624,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     (function () {
       var q = ids.map(byId).filter(Boolean), run = function () { var it = q.shift(); if (!it) return; if ((it.unv || it.sale) && !it.bldDone && !it.bldBusy) loadGsBld(it); bkWait(function () { return !it.bldBusy; }, 15000).then(run); };
       for (var c = 0; c < 4; c++) run();
+      /* 버스 정류장도 처음에 4건씩 한꺼번에 미리 받아 둠 (예전엔 매물마다 차례로 받아 1건당 약 1초) */
+      var bq = ids.map(byId).filter(function (it) { return it && !it.sale && !it.rt && !it.bus && !it._busP; }), go = function () { var it = bq.shift(); if (!it) return; it.busTry = 0; Promise.resolve(rentBus(it)).then(go, go); };
+      for (var c2 = 0; c2 < 4; c2++) go();
       ids.map(byId).filter(Boolean).forEach(function (it) { try { if (isFinite(it.lat) && it.lat) (new Image()).src = staticMapUrl(it); (it.photos || []).slice(0, 4).forEach(function (ph) { (new Image()).src = photoUrl(ph, 900); }); } catch (e) { } });
     })();
     for (var k = 0; k < ids.length; k++) {
@@ -6647,9 +6650,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       await bkWait(function () { return !it.bldBusy && gal.every(function (im) { return im.complete || !im.getClientRects().length; }); }, 12000);
       bkT('건축물대장·사진');
       await bkWait(function () { var h = $('dtMap'); return !h || h.querySelector('.walkTag') || h.querySelector('img'); }, 6000);
-      await bkSleep(700);
+      await bkSleep(400);
       await bkWait(function () { var h = $('dtMap'); return !h || [].every.call(h.querySelectorAll('img'), function (im) { return im.complete; }); }, 8000);   // 지도 조각 그림이 다 받아질 때까지 (덜 받으면 지도 한쪽이 빔)
-      await bkSleep(300);
+      await bkSleep(150);
       bkT('위치 지도');
       if (!it.sale && !it.rt) { if (!it.bus && !it._busP) { it.busTry = 0; try { rentBus(it); } catch (e) { } } await Promise.race([it._busP || Promise.resolve(), bkSleep(7000)]); await bkSleep(150); }   /* 버스 정류장이 늦게 와서 빠지지 않게 */
       bkT('버스 정류장');
