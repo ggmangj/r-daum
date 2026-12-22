@@ -228,7 +228,8 @@
     return phxP;
   }
   /* ── 추천 매물·병의원 지도 분리: 데이터베이스에서 읽음. 방금 바꾼 건 자동 복사 전까지 화면에 기억 ── */
-  var META_NEW = { feats: null, seps: null, at: 0 };
+  var META_NEW = { feats: null, seps: null, at: 0 }, LASTMETA = { feats: {}, seps: {} };
+  function metaNow(k) { return Object.assign({}, (Date.now() - META_NEW.at < 6 * 60e3 && META_NEW[k]) || LASTMETA[k] || {}); }
   async function featSeps() {
     var r = await sb.from('v_tabs').select('tab,is_header,cells').in('tab', ['홈페이지 추천', '빌딩 추천', '병의원 지도 분리']).range(0, 4999);
     if (r.error) throw new Error(r.error.message);
@@ -321,6 +322,44 @@
       return res;
     },
     myFavs: async function () { return favList(); },
+    /* 저장한 브리핑 (데이터베이스 briefs — 본인 것, 관리자는 전체) */
+    briefList: async function (tok, all) {
+      if (!CFG.live) return gas('briefList', [tok, all]);
+      var q = sb.from('briefs').select('id,user_id,title,saved_text,tab,keys,summary,pinned').order('saved_at', { ascending: false }).range(0, 999);
+      if (!all) q = q.eq('user_id', MYID);
+      var r = await q; if (r.error) throw new Error(r.error.message);
+      return (r.data || []).map(function (x) { return { id: x.id, who: x.user_id, title: x.title, date: String(x.saved_text || '').slice(0, 16), tab: x.tab || '', keys: x.keys || [], sum: x.summary || '', pin: !!x.pinned }; });
+    },
+    briefSave: async function (tok, o) {
+      if (!CFG.live) return gas('briefSave', [tok, o]);
+      o = o || {}; var title = String(o.title || '').trim().slice(0, 60); if (!title) throw new Error('제목을 입력해 주세요');
+      var keys = (o.keys || []).map(function (k) { return String(k).replace(/[^\w]/g, ''); }).filter(Boolean).slice(0, 40); if (!keys.length) throw new Error('저장할 매물이 없습니다');
+      var data = o.data || {}; if (JSON.stringify(data).length > 2e6) throw new Error('저장할 자료가 너무 큽니다 (직접 올린 사진은 빼고 저장해 주세요)');
+      var t = kstFmt(), row = { user_id: MYID, title: title, saved_at: new Date().toISOString(), saved_text: t, tab: String(o.tab || ''), keys: keys, summary: String(o.sum || '').slice(0, 1500), data: data };
+      var h = await sb.from('briefs').select('id,pinned').eq('user_id', MYID).eq('title', title).range(0, 0); if (h.error) throw new Error(h.error.message);
+      var at = h.data && h.data[0];
+      if (at && !o.mode) return { dup: true };
+      if (at && o.mode === 'over') { row.pinned = o.pin == null ? at.pinned : !!o.pin; var u = await sb.from('briefs').update(row).eq('id', at.id); if (u.error) throw new Error(u.error.message); return { ok: true, id: at.id }; }
+      row.id = 'B' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); row.pinned = !!o.pin;
+      var i = await sb.from('briefs').insert(row); if (i.error) throw new Error(i.error.message); return { ok: true, id: row.id };
+    },
+    briefPin: async function (tok, id, on) {
+      if (!CFG.live) return gas('briefPin', [tok, id, on]);
+      var r = await sb.from('briefs').update({ pinned: !!on }).eq('id', String(id)).select('id'); if (r.error) throw new Error(r.error.message); if (!r.data || !r.data.length) throw new Error('찾지 못했습니다'); return { ok: true };
+    },
+    briefDel: async function (tok, id) {
+      if (!CFG.live) return gas('briefDel', [tok, id]);
+      var r = await sb.from('briefs').delete().eq('id', String(id)).select('id'); if (r.error) throw new Error(r.error.message); if (!r.data || !r.data.length) throw new Error('찾지 못했습니다'); return { ok: true };
+    },
+    briefLoad: async function (tok, id) {   // 내 즐겨찾기를 비우고 저장한 매물로 채움 → 자료와 함께
+      if (!CFG.live) return gas('briefLoad', [tok, id]);
+      var r = await sb.from('briefs').select('title,tab,keys,data').eq('id', String(id)).range(0, 0); if (r.error) throw new Error(r.error.message);
+      var b = r.data && r.data[0]; if (!b) throw new Error('저장한 브리핑을 찾지 못했습니다');
+      var keys = b.keys || [], d = await sb.from('favorites').delete().eq('user_id', MYID); if (d.error) throw new Error(d.error.message);
+      if (keys.length) { var t = kst(), at = new Date().toISOString(), ins = await sb.from('favorites').insert(keys.map(function (k) { return { user_id: MYID, listing_key: k, added_at: at, added_text: t }; })); if (ins.error) throw new Error(ins.error.message); }
+      mirrorSoon(tok, ['fav']);
+      return { favs: await favList(), title: b.title, tab: b.tab || '', keys: keys, data: b.data || {} };
+    },
     geoAll: async function () {   // 저장된 좌표 전부 {주소: [위도, 경도] | null} — 처음 열 때 주소를 다시 찾지 않게
       var out = {}, from = 0;
       for (;;) { var r = await sb.from('geo_coords').select('addr,lat,lng').order('addr').range(from, from + 999); if (r.error) throw new Error(r.error.message);
@@ -340,10 +379,22 @@
     getMeta: async function (tok) {
       var r = await Promise.all([phxIndex(tok), featSeps()]), photos = {};
       Object.keys(r[0] || {}).forEach(function (k) { var L = r[0][k]; if (L && L.length) photos[k] = L.length; });
+      LASTMETA = { feats: r[1].feats, seps: r[1].seps };
       return { photos: photos, feats: r[1].feats, seps: r[1].seps };
     },
-    setFeatured: async function (tok, id, on, sale) { var x = await gas('setFeatured', [tok, id, on, sale]); if (x && x.feats) { META_NEW.feats = x.feats; META_NEW.at = Date.now(); } return x; },
-    setSep: async function (tok, id, on, gs) { var x = await gas('setSep', [tok, id, on, gs]); if (x && x.seps) { META_NEW.seps = x.seps; META_NEW.at = Date.now(); } return x; },
+    /* 추천·병의원 지도 분리: 화면엔 바로 반영, 시트(홈페이지가 읽는 원본) 저장은 뒤에서 차례대로 — 실패하면 안내 */
+    setFeatured: async function (tok, id, on, sale) {
+      var k = String(id || '').trim().toUpperCase(), f = metaNow('feats'); if (on) f[k] = 1; else delete f[k];
+      META_NEW.feats = f; META_NEW.at = Date.now();
+      sheetLaterDo('추천', async function () { var x; try { x = await gas('setFeatured', [tok, id, on, sale]); } catch (e) { META_NEW.at = 0; throw e; } if (x && x.feats) { META_NEW.feats = x.feats; META_NEW.at = Date.now(); } }, k + ' 추천 저장을 못 했습니다. 다시 눌러 주세요');
+      return { ok: true, feats: f };
+    },
+    setSep: async function (tok, id, on, gs) {
+      var lb = gs ? '공클 ' + String(id || '').trim() : String(id || '').trim().toUpperCase(), m = metaNow('seps'); if (on) m[lb] = 1; else delete m[lb];
+      META_NEW.seps = m; META_NEW.at = Date.now();
+      sheetLaterDo('병의원 지도 분리', async function () { var x; try { x = await gas('setSep', [tok, id, on, gs]); } catch (e) { META_NEW.at = 0; throw e; } if (x && x.seps) { META_NEW.seps = x.seps; META_NEW.at = Date.now(); } }, lb + ' 병의원 지도 분리 저장을 못 했습니다. 다시 눌러 주세요');
+      return { ok: true, seps: m };
+    },
     listDevices: async function () { return devList(); },
     setDevice: async function (tok, row, act, memo) {
       var d = DEVMAP[(+row) - 1]; if (!d) throw new Error('기기를 찾지 못했습니다. 목록을 새로 열어 주세요');
