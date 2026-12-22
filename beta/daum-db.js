@@ -36,6 +36,7 @@
   async function jwt() { var r = await sb.auth.getSession(); if (!r.data || !r.data.session) throw new Error('LOGIN_REQUIRED'); return r.data.session.access_token; }
   async function gas(fn, args) {
     var t = await jwt();
+    if (/photo/i.test(fn) && fn !== 'photoIndex' && fn !== 'photoData') phxP = null;   // 사진을 바꾸면 사진 목록 다시 받기
     var res = await fetch(CFG.gas, { method: 'POST', body: JSON.stringify({ a: 'run', fn: fn, args: ['sb:' + t].concat((args || []).slice(1)) }) });
     var j; try { j = await res.json(); } catch (e) { throw new Error('매니저 서버 응답을 읽지 못했습니다 (' + res.status + ')'); }
     if (!j || !j.ok) throw new Error((j && j.error) || '매니저 서버 오류');
@@ -150,6 +151,41 @@
     });
   }
   function favSheet(fn, args) { sheetLater('즐겨찾기', fn, args); }
+  function sheetLaterDo(label, job, failMsg) {
+    bgQ = bgQ.then(function () { return tl('  └ 시트에도 ' + label + ' 저장', job()); }).catch(function (e) {
+      console.warn(label + ' 시트 저장 실패 (데이터베이스엔 저장됨)', e);
+      if (failMsg) try { if (typeof msg === 'function') msg(failMsg + ' (' + (e && e.message || e) + ')', 1); } catch (x) { }
+    });
+  }
+
+  /* ── 사진 목록은 아직 드라이브(GAS) — 사진 개수도 같은 한 번의 호출로 (예전엔 두 번 물어봄) ── */
+  var phxP = null, phxAt = 0;
+  function phxIndex(tok) {
+    if (!phxP || Date.now() - phxAt > 20000) { phxAt = Date.now(); phxP = gas('photoIndex', [tok]).catch(function (e) { phxP = null; throw e; }); }
+    return phxP;
+  }
+  /* ── 추천 매물·병의원 지도 분리: 데이터베이스에서 읽음. 방금 바꾼 건 자동 복사 전까지 화면에 기억 ── */
+  var META_NEW = { feats: null, seps: null, at: 0 };
+  async function featSeps() {
+    var r = await sb.from('v_tabs').select('tab,is_header,cells').in('tab', ['홈페이지 추천', '빌딩 추천', '병의원 지도 분리']).range(0, 4999);
+    if (r.error) throw new Error(r.error.message);
+    var feats = {}, seps = {}, on = /^(TRUE|O|Y|V|1)$/i;
+    (r.data || []).forEach(function (x) { if (x.is_header) return; var c = x.cells || [];
+      if (x.tab === '병의원 지도 분리') { var id = String(c[0] || '').trim().toUpperCase(), lb = String(c[1] || '').trim(); if (id) seps[id] = 1; if (lb) seps[lb] = 1; }
+      else { var k = String(c[2] || '').trim().toUpperCase(); if (k && on.test(String(c[0] || '').trim())) feats[k] = 1; } });
+    var fresh = Date.now() - META_NEW.at < 6 * 60e3;
+    return { feats: fresh && META_NEW.feats || feats, seps: fresh && META_NEW.seps || seps };
+  }
+
+  /* ── 등록 PC: 데이터베이스 목록 (시험판에서 새로 로그인한 PC도 보임). 승인·차단은 시트에도 따라 저장 ── */
+  var DEVMAP = [];
+  async function devList() {
+    var r = await Promise.all([sb.rpc('dev_list'), sb.rpc('staff_names')]);
+    if (r[0].error) throw new Error(r[0].error.message);
+    var N = {}; ((r[1] && r[1].data) || []).forEach(function (x) { if (x && typeof x === 'object') N[String(x.id || x.user_id || '').toLowerCase()] = x.name; });
+    DEVMAP = r[0].data || [];
+    return DEVMAP.map(function (d, i) { return { row: i + 1, id: d.user_id, name: N[d.user_id] || d.user_id, code: String(d.dev || '').slice(0, 6).toUpperCase(), info: d.info || '', at: d.requested || '', st: d.status || '대기', done: d.decided || '', memo: d.memo || '' }; });
+  }
   async function favList() { var r = await sb.from('favorites').select('listing_key').order('row_id'); if (r.error) throw new Error(r.error.message); var seen = {}; return (r.data || []).map(function (x) { return String(x.listing_key || '').trim(); }).filter(function (k) { if (!k || seen[k]) return false; seen[k] = 1; return true; }); }
   function kst() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 19).replace('T', ' '); }
 
@@ -221,6 +257,27 @@
       return res;
     },
     myFavs: async function () { return favList(); },
+    photoIndex: function (tok) { return phxIndex(tok); },
+    getMeta: async function (tok) {
+      var r = await Promise.all([phxIndex(tok), featSeps()]), photos = {};
+      Object.keys(r[0] || {}).forEach(function (k) { var L = r[0][k]; if (L && L.length) photos[k] = L.length; });
+      return { photos: photos, feats: r[1].feats, seps: r[1].seps };
+    },
+    setFeatured: async function (tok, id, on, sale) { var x = await gas('setFeatured', [tok, id, on, sale]); if (x && x.feats) { META_NEW.feats = x.feats; META_NEW.at = Date.now(); } return x; },
+    setSep: async function (tok, id, on, gs) { var x = await gas('setSep', [tok, id, on, gs]); if (x && x.seps) { META_NEW.seps = x.seps; META_NEW.at = Date.now(); } return x; },
+    listDevices: async function () { return devList(); },
+    setDevice: async function (tok, row, act, memo) {
+      var d = DEVMAP[(+row) - 1]; if (!d) throw new Error('기기를 찾지 못했습니다. 목록을 새로 열어 주세요');
+      var st = act === 'del' ? '삭제' : act === 'memo' ? d.status : act;
+      var r = await sb.rpc('dev_set', { p_user: d.user_id, p_dev: d.dev, p_status: st, p_memo: act === 'memo' ? String(memo || '').slice(0, 60) : null });
+      if (r.error) throw new Error(r.error.message);
+      sheetLaterDo('PC 승인', async function () {   // 시트(예전 매니저가 보는 등록 PC 탭)에 같은 PC가 있으면 같이 바꿈
+        var L = await gas('listDevices', [tok]), code = String(d.dev).slice(0, 6).toUpperCase();
+        var hit = (L || []).filter(function (x) { return x.id === d.user_id && x.code === code && String(x.info || '') === String(d.info || ''); })[0];
+        if (hit) await gas('setDevice', [tok, hit.row, act, memo]);
+      }, '시트의 등록 PC에 반영하지 못했습니다. 예전 매물 리스트에서 한 번 더 바꿔 주세요');
+      return devList();
+    },
     getSchedule: async function (tok) { var d = await schRead(); return d || gas('getSchedule', [tok]); },
     saveContract: schSave('계약 관리'), deleteContract: schSave('계약 관리', true),
     saveEvent: schSave('일정'), deleteEvent: schSave('일정', true),
