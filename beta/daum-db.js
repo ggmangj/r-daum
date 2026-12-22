@@ -44,7 +44,8 @@
     return j.r;
   }
   var MYID = '';
-  function prof(p) { MYID = String(p.id || '').trim().toLowerCase(); return { id: p.id, name: p.name || p.id, owner: !!p.owner, admin: !!p.admin, del: !!p.del, sch: !!p.sch, memo: !!p.memo, all: true, dw: !!p.dw, gc: !!p.gc, must: !!p.must, tel: p.tel || '' }; }
+  var MYNAME = '';
+  function prof(p) { MYID = String(p.id || '').trim().toLowerCase(); MYNAME = p.name || p.id || ''; return { id: p.id, name: p.name || p.id, owner: !!p.owner, admin: !!p.admin, del: !!p.del, sch: !!p.sch, memo: !!p.memo, all: true, dw: !!p.dw, gc: !!p.gc, must: !!p.must, tel: p.tel || '' }; }
   function devNow() { try { return { d: typeof devId === 'function' ? devId() : '', i: typeof devInfo === 'function' ? devInfo() : '' }; } catch (e) { return { d: '', i: '' }; } }
   async function bind(dev, info) {
     var r = await sb.rpc('bind_device', { p_dev: dev, p_info: info || '' });
@@ -228,7 +229,7 @@
     return phxP;
   }
   /* ── 추천 매물·병의원 지도 분리: 데이터베이스에서 읽음. 방금 바꾼 건 자동 복사 전까지 화면에 기억 ── */
-  var META_NEW = { feats: null, seps: null, at: 0 }, LASTMETA = { feats: {}, seps: {} };
+  var META_NEW = { feats: null, seps: null, at: 0 }, LASTMETA = { feats: {}, seps: {} }, FCMEM = {};
   function metaNow(k) { return Object.assign({}, (Date.now() - META_NEW.at < 6 * 60e3 && META_NEW[k]) || LASTMETA[k] || {}); }
   async function featSeps() {
     var r = await sb.from('v_tabs').select('tab,is_header,cells').in('tab', ['홈페이지 추천', '빌딩 추천', '병의원 지도 분리']).range(0, 4999);
@@ -388,6 +389,27 @@
       META_NEW.feats = f; META_NEW.at = Date.now();
       sheetLaterDo('추천', async function () { var x; try { x = await gas('setFeatured', [tok, id, on, sale]); } catch (e) { META_NEW.at = 0; throw e; } if (x && x.feats) { META_NEW.feats = x.feats; META_NEW.at = Date.now(); } }, k + ' 추천 저장을 못 했습니다. 다시 눌러 주세요');
       return { ok: true, feats: f };
+    },
+    /* 추천 코멘트: 데이터베이스(추천 탭 복사본)에서 바로 읽고, 저장은 화면에 바로 반영 + 시트(홈페이지 원본)에 뒤에서 */
+    getFeatComment: async function (tok, id, sale) {
+      var k = String(id || '').trim().toUpperCase(), mk = (sale ? 's|' : 'r|') + k, m = FCMEM[mk]; if (!k) return { text: '', by: '' };
+      if (m && Date.now() - m.at < 6 * 60e3) return { text: m.text, by: m.by };
+      try {
+        var r = await sb.from('v_tabs').select('is_header,cells').eq('tab', sale ? '빌딩 추천' : '홈페이지 추천').range(0, 4999); if (r.error) throw r.error;
+        var H = ((r.data || []).filter(function (x) { return x.is_header; })[0] || {}).cells || [], c1 = H.indexOf('추천 코멘트'), c2 = H.indexOf('추천 코멘트 작성');
+        if (c1 < 0) return { text: '', by: '' };
+        var row = (r.data || []).filter(function (x) { return !x.is_header && String((x.cells || [])[2] || '').trim().toUpperCase() === k; })[0];
+        return row ? { text: String(row.cells[c1] || ''), by: c2 >= 0 ? String(row.cells[c2] || '') : '' } : { text: '', by: '' };
+      } catch (e) { return gas('getFeatComment', [tok, id, sale]); }
+    },
+    setFeatComment: async function (tok, id, text, sale, feat) {
+      var k = String(id || '').trim().toUpperCase(); if (!k) throw new Error('매물번호가 없습니다');
+      text = String(text || '').replace(/\r/g, '').trim().slice(0, 500);
+      var by = text ? MYNAME : '', out = { ok: true, text: text, by: by };
+      FCMEM[(sale ? 's|' : 'r|') + k] = { text: text, by: by, at: Date.now() };
+      if (feat === true || feat === false) { var f = metaNow('feats'); if (feat) f[k] = 1; else delete f[k]; META_NEW.feats = f; META_NEW.at = Date.now(); out.feats = f; }
+      sheetLaterDo('추천 코멘트', async function () { var x; try { x = await gas('setFeatComment', [tok, id, text, sale, feat]); } catch (e) { delete FCMEM[(sale ? 's|' : 'r|') + k]; META_NEW.at = 0; throw e; } if (x && x.feats) { META_NEW.feats = x.feats; META_NEW.at = Date.now(); } }, k + ' 추천 코멘트 저장을 못 했습니다. 다시 저장해 주세요');
+      return out;
     },
     setSep: async function (tok, id, on, gs) {
       var lb = gs ? '공클 ' + String(id || '').trim() : String(id || '').trim().toUpperCase(), m = metaNow('seps'); if (on) m[lb] = 1; else delete m[lb];
