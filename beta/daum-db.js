@@ -12,6 +12,27 @@
   // 브리핑 새 창 (?brief=…)
   try { var qb = new URLSearchParams(location.search).get('brief'); if (qb && /^[0-9a-z]{4,16}$/.test(qb)) window.__BR = qb; } catch (e) { }
 
+  /* ⏱ 시험판 시간 기록: 페이지를 연 순간부터 몇 초에 시작해서 몇 초 걸렸는지 (화면 오른쪽 아래 「⏱」) */
+  var TL = []; window.__TL = TL;
+  function tl(label, p) { var a = performance.now(), o = { k: label, a: a, b: 0 }; TL.push(o); var done = function () { o.b = performance.now(); tlPaint(); }; p.then(done, function () { o.err = 1; done(); }); return p; }
+  function tlPaint() {
+    var el = document.getElementById('tlBox'); if (!el || el.dataset.open !== '1') return;
+    var f = function (x) { return (x / 1000).toFixed(1); };
+    el.querySelector('pre').textContent = TL.slice().sort(function (x, y) { return x.a - y.a; }).map(function (o) {
+      return (f(o.a) + '초').padStart(6) + ' 시작 · ' + (o.b ? (f(o.b - o.a) + '초').padStart(5) : ' 진행중') + (o.err ? ' ✗' : '  ') + ' ' + o.k; }).join('\n') +
+      '\n\n화면 첫 표시(목록 그리기 끝): ' + (window.__TL_LIST ? f(window.__TL_LIST) + '초' : '아직');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div'); b.id = 'tlBox'; b.dataset.open = '0';
+    b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:100000;font:12px/1.45 monospace;background:#1d2a30;color:#e8eef0;border-radius:10px;max-height:60vh;overflow:auto;box-shadow:0 4px 18px #0005';
+    b.innerHTML = '<div style="padding:5px 10px;cursor:pointer;font-family:sans-serif">⏱ 시간 기록</div><pre style="margin:0;padding:0 10px 10px;display:none;white-space:pre"></pre>';
+    b.firstChild.onclick = function () { var o = b.dataset.open === '1'; b.dataset.open = o ? '0' : '1'; b.querySelector('pre').style.display = o ? 'none' : 'block'; tlPaint(); };
+    document.body.appendChild(b);
+    // 목록 표가 처음 그려지는 순간 기록
+    var mo = new MutationObserver(function () { var t = document.querySelector('#t tbody tr td:not(.empty)'); if (t && !window.__TL_LIST) { window.__TL_LIST = performance.now(); tlPaint(); mo.disconnect(); } });
+    mo.observe(document.body, { subtree: true, childList: true });
+  });
+
   async function jwt() { var r = await sb.auth.getSession(); if (!r.data || !r.data.session) throw new Error('LOGIN_REQUIRED'); return r.data.session.access_token; }
   async function gas(fn, args) {
     var t = await jwt();
@@ -55,7 +76,7 @@
   }
   async function tabAoa(nm) {
     var T = TABS[String(nm).trim()], cols = T.c.map(function (x) { return x[1]; }).concat(['sheet_row']);
-    var rows = await allRows(T.v, cols);
+    var rows = await tl('  └ 표 ' + String(nm).trim(), allRows(T.v, cols));
     return { name: nm, aoa: [T.c.map(function (x) { return x[0]; })].concat(rows.map(function (r) { return T.c.map(function (x) { return val(r[x[1]], x[2]); }); })) };
   }
 
@@ -115,7 +136,7 @@
       try {
         var res = await Promise.all([sb.rpc('staff_names')].concat(db.map(tabAoa), small.map(genAoa)));
         var own = res[0], got = res.slice(1, 1 + db.length), sm = res.slice(1 + db.length), rest = small.filter(function (n, i) { return !sm[i]; });
-        var g = rest.length ? await gas('getData', [tok, rest, light]) : null;   // 데이터베이스에 없는 탭만
+        var g = rest.length ? await tl('  └ GAS getData ' + rest.join(','), gas('getData', [tok, rest, light])) : null;   // 데이터베이스에 없는 탭만
         var out = { sheets: got.concat(sm.filter(Boolean), (g && g.sheets) || []) };
         if (own && own.data) out.owners = own.data;
         if (g && g.ver) out.ver = g.ver; if (g && g.others) out.others = g.others;
@@ -137,7 +158,7 @@
       if (k === 'withUserObject') return function () { return runner(ok, fail); };
       return function () {
         var a = [].slice.call(arguments);
-        Promise.resolve().then(function () { return DB[k] ? DB[k].apply(null, a) : gas(k, a); })
+        tl((DB[k] ? '데이터베이스 ' : 'GAS ') + k, Promise.resolve().then(function () { return DB[k] ? DB[k].apply(null, a) : gas(k, a); }))
           .then(function (r) { if (ok) ok(r); }, function (e) { var er = e instanceof Error ? e : new Error(String(e && e.message || e)); if (fail) fail(er); else console.error(er); });
       };
     } });
