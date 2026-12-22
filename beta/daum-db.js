@@ -62,10 +62,16 @@
   /* ── 데이터베이스가 직접 하는 일 ── */
   var DB = {
     login: async function (id, pw, dev, info) {
-      id = String(id || '').trim().toLowerCase(); pw = String(pw || '');
+      id = String(id || '').trim().toLowerCase(); pw = String(pw || '').trim();   // 복사할 때 딸려 온 앞뒤 빈칸 제거
       if (!id || !pw) throw new Error('아이디와 비밀번호를 입력해 주세요');
-      var r = await sb.auth.signInWithPassword({ email: id + MAIL, password: pw });
-      if (r.error) throw new Error('아이디 또는 비밀번호가 맞지 않습니다');
+      var r;
+      try { r = await sb.auth.signInWithPassword({ email: id + MAIL, password: pw }); }
+      catch (e) { throw new Error('로그인 서버에 연결하지 못했습니다 (config.js의 url·key 확인): ' + (e && e.message || e)); }
+      if (r.error) {
+        var m = String(r.error.message || r.error.code || '');
+        if (/invalid login credentials|invalid_credentials/i.test(m + ' ' + (r.error.code || ''))) throw new Error('아이디 또는 비밀번호가 맞지 않습니다');
+        throw new Error('로그인 오류: ' + m + (r.error.status ? ' (' + r.error.status + ')' : ''));
+      }
       try { var p = await bind(dev, info); } catch (e) { await sb.auth.signOut(); throw e; }
       return { tok: 'sb', me: prof(p) };
     },
