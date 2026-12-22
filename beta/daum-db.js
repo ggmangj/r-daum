@@ -1,0 +1,127 @@
+/* 다움 매물 리스트 (새 주소 r-daum.com/m) — 데이터베이스 연결 층
+ * 기존 매물 리스트 화면(google.script.run 방식)을 그대로 쓰면서,
+ *  - 로그인·목록 읽기 등은 데이터베이스(Supabase)에 직접
+ *  - 사진·드라이브·바깥 자료 등은 GAS(「다움 매물 리스트」 웹앱)에 Supabase 로그인표를 붙여 맡김 */
+(function () {
+  'use strict';
+  var CFG = window.DAUM_CFG || {};
+  if (!CFG.url || !CFG.key || !CFG.gas || !window.supabase) { document.addEventListener('DOMContentLoaded', function () { document.body.insertAdjacentHTML('afterbegin', '<div style="padding:14px;background:#fde;color:#900;font:15px sans-serif">설정(config.js)이 비어 있거나 데이터베이스 도구를 불러오지 못했습니다.</div>'); }); return; }
+  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'daum-m-auth' } });
+  window.__sb = sb;
+  var MAIL = '@staff.r-daum.com';
+  // 브리핑 새 창 (?brief=…)
+  try { var qb = new URLSearchParams(location.search).get('brief'); if (qb && /^[0-9a-z]{4,16}$/.test(qb)) window.__BR = qb; } catch (e) { }
+
+  async function jwt() { var r = await sb.auth.getSession(); if (!r.data || !r.data.session) throw new Error('LOGIN_REQUIRED'); return r.data.session.access_token; }
+  async function gas(fn, args) {
+    var t = await jwt();
+    var res = await fetch(CFG.gas, { method: 'POST', body: JSON.stringify({ a: 'run', fn: fn, args: ['sb:' + t].concat((args || []).slice(1)) }) });
+    var j; try { j = await res.json(); } catch (e) { throw new Error('매니저 서버 응답을 읽지 못했습니다 (' + res.status + ')'); }
+    if (!j || !j.ok) throw new Error((j && j.error) || '매니저 서버 오류');
+    return j.r;
+  }
+  function prof(p) { return { id: p.id, name: p.name || p.id, owner: !!p.owner, admin: !!p.admin, del: !!p.del, sch: !!p.sch, memo: !!p.memo, all: true, dw: !!p.dw, gc: !!p.gc, must: !!p.must, tel: p.tel || '' }; }
+  function devNow() { try { return { d: typeof devId === 'function' ? devId() : '', i: typeof devInfo === 'function' ? devInfo() : '' }; } catch (e) { return { d: '', i: '' }; } }
+  async function bind(dev, info) {
+    var r = await sb.rpc('bind_device', { p_dev: dev, p_info: info || '' });
+    if (r.error) throw new Error(r.error.message);
+    var p = r.data || {};
+    if (!p.ok) {
+      if (p.why === 'device') throw new Error('등록되지 않은 PC입니다. 관리자에게 이 PC 승인을 요청하세요 (기기번호 ' + String(dev).slice(0, 8) + ')');
+      throw new Error('직원 계정을 찾지 못했습니다. 관리자에게 문의하세요');
+    }
+    return p;
+  }
+
+  /* ── 시트 탭 ↔ 데이터베이스 창구 (칸 이름·순서는 시트와 같게) ── */
+  var dot = function (s, end) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '. ' + (+m[2]) + '. ' + (+m[3]) + (end ? '.' : '') : String(s || ''); };
+  var FMT = { dot: function (v) { return dot(v); }, 'dot.': function (v) { return dot(v, 1); }, b: function (v) { return v === true ? 'TRUE' : v === false ? 'FALSE' : ''; } };
+  var val = function (v, f) { if (v == null) return ''; return f && FMT[f] ? FMT[f](v) : String(v); };
+  var TABS = {
+    '[임대]상가/사무실': { v: 'v_rent', c: [['상태', 'status'], ['출처', 'source'], ['날짜', 'listed_on', 'dot'], ['광고', 'ad'], ['구', 'gu'], ['동', 'dong'], ['지번', 'jibun'], ['건물명', 'building'], ['층', 'floor'], ['전용', 'area_text'], ['보증금', 'deposit_text'], ['월세', 'rent_text'], ['관리비', 'mgmt_text'], ['권리금', 'premium'], ['주차', 'parking'], ['엘베', 'elevator'], ['연락처', 'contact'], ['방향', 'direction'], ['입주가능일', 'move_in'], ['화장실', 'toilet'], ['역거리', 'station'], ['중개사메모', 'memo'], ['키워드', 'keywords'], ['등록자', 'registrant'], ['호수', 'unit_no'], ['종류', 'kind'], ['대장층', 'ledger_floor'], ['최초등록', 'first_listed']] },
+    '공클(미확인)': { v: 'v_extra_rent', c: [['공실번호', 'gk_no'], ['노출', 'exposed', 'b'], ['상태', 'status'], ['구', 'gu'], ['동', 'dong'], ['지번', 'jibun'], ['층', 'floor'], ['총층', 'total_floors'], ['종류', 'kind'], ['거래', 'deal'], ['보증금(만)', 'deposit_man'], ['월세(만)', 'rent_man'], ['관리비(만)', 'mgmt_man'], ['전용㎡', 'area_m2'], ['공급㎡', 'supply_m2'], ['엘베', 'elevator'], ['주차', 'parking'], ['사용승인년', 'built_year'], ['권리금', 'premium'], ['등록일', 'listed_on'], ['건물·호', 'unit_desc'], ['위도', 'lat'], ['경도', 'lng'], ['처음 받은 날', 'first_seen'], ['마지막 받은 날', 'last_seen'], ['입주가능일', 'move_in'], ['관리비 상세', 'mgmt_detail'], ['구조형태', 'structure'], ['룸/욕실', 'rooms'], ['옵션', 'options'], ['용도', 'usage'], ['권장업종', 'rec_biz'], ['제한업종', 'ban_biz'], ['임대기간', 'lease_term'], ['특이사항', 'notes'], ['사용승인일', 'approval_date'], ['최종확인일', 'checked_on'], ['상세 받은 날', 'detail_on']] },
+    '공클(매매)': { v: 'v_extra_sale', c: [['공클번호', 'gk_no'], ['광고금지', 'ad_banned'], ['노출', 'exposed', 'b'], ['상태', 'status'], ['우리매물', 'ours'], ['구', 'gu'], ['동', 'dong'], ['지번', 'jibun'], ['건물명', 'building'], ['매매가(만)', 'price_man'], ['대지㎡', 'land_m2'], ['대지평', 'land_py'], ['연면적㎡', 'floor_area_m2'], ['연면적평', 'floor_area_py'], ['대지평당(만)', 'land_py_price'], ['연면적평당(만)', 'floor_py_price'], ['규모', 'scale'], ['준공', 'built_year'], ['용도지역', 'zoning'], ['건폐율', 'bcr'], ['용적률', 'far'], ['보증금(만)', 'deposit_man'], ['월세(만)', 'rent_man'], ['수익률(%)', 'yield_pct'], ['주차', 'parking'], ['엘베', 'elevator'], ['특징', 'features'], ['등록일', 'listed_on'], ['확인일', 'checked_on'], ['이전가격(만)', 'prev_price_man'], ['처음 받은 날', 'first_seen'], ['마지막 받은 날', 'last_seen'], ['상세', 'detail']] },
+    '[매매]상가/사무실/건물': { v: 'v_sale', c: [['진행', 'status'], ['등록일', 'listed_on', 'dot.'], ['매물종류', 'kind'], ['시도', 'sido'], ['구시', 'gu'], ['동', 'dong'], ['번지', 'jibun'], ['상세주소', 'addr_detail'], ['전용면적', 'excl_area_text'], ['계약면적', 'contract_area_text'], ['대지면적', 'land_area_text'], ['건축면적', 'bldg_area_text'], ['연면적', 'floor_area_text'], ['매매가', 'price_text'], ['연락처', 'contact'], ['중개사메모', 'memo'], ['노출', 'ad'], ['건물명', 'building'], ['층', 'floor'], ['호수', 'unit_no'], ['출처', 'source'], ['등록자', 'registrant'], ['최초등록', 'first_listed']] },
+    '[매매]주거': { v: 'v_home_sale', c: [['등록일', 'listed_on', 'dot'], ['매물종류', 'kind'], ['소재지', 'location'], ['번지', 'jibun'], ['상세주소', 'addr_detail'], ['단지명', 'complex'], ['전용면적', 'excl_area_text'], ['공급면적', 'supply_area_text'], ['계약면적', 'contract_area_text'], ['대지면적', 'land_area_text'], ['연면적', 'floor_area_text'], ['거래종류', 'deal'], ['매매가', 'price_text'], ['전세가', 'jeonse_text'], ['월세보증금', 'deposit_text'], ['월세가', 'rent_text'], ['진행상황', 'status'], ['휴대폰번호', 'phone'], ['중개사메모', 'memo']] }
+  };
+  window.__TABS = TABS;
+  async function allRows(view, cols) {
+    var sel = cols.join(','), first = await sb.from(view).select(sel, { count: 'exact' }).order('sheet_row').range(0, 999);
+    if (first.error) throw new Error(first.error.message);
+    var rows = first.data || [], n = first.count || 0, ps = [];
+    for (var s = 1000; s < n; s += 1000) ps.push(sb.from(view).select(sel).order('sheet_row').range(s, s + 999));
+    (await Promise.all(ps)).forEach(function (r) { if (r.error) throw new Error(r.error.message); rows = rows.concat(r.data || []); });
+    return rows;
+  }
+  async function tabAoa(nm) {
+    var T = TABS[String(nm).trim()], cols = T.c.map(function (x) { return x[1]; }).concat(['sheet_row']);
+    var rows = await allRows(T.v, cols);
+    return { name: nm, aoa: [T.c.map(function (x) { return x[0]; })].concat(rows.map(function (r) { return T.c.map(function (x) { return val(r[x[1]], x[2]); }); })) };
+  }
+
+  /* ── 데이터베이스가 직접 하는 일 ── */
+  var DB = {
+    login: async function (id, pw, dev, info) {
+      id = String(id || '').trim().toLowerCase(); pw = String(pw || '');
+      if (!id || !pw) throw new Error('아이디와 비밀번호를 입력해 주세요');
+      var r = await sb.auth.signInWithPassword({ email: id + MAIL, password: pw });
+      if (r.error) throw new Error('아이디 또는 비밀번호가 맞지 않습니다');
+      try { var p = await bind(dev, info); } catch (e) { await sb.auth.signOut(); throw e; }
+      return { tok: 'sb', me: prof(p) };
+    },
+    whoami: async function () {
+      var r = await sb.rpc('my_profile');
+      if (r.error || !r.data || !r.data.ok) throw new Error('LOGIN_REQUIRED');
+      return { me: prof(r.data) };
+    },
+    logout: async function () { try { await sb.auth.signOut(); } catch (e) { } return true; },
+    changePassword: async function (tok, oldPw, newPw) {
+      if (String(newPw || '').length < 6) throw new Error('비밀번호는 6자 이상으로 정해 주세요');
+      var u = await sb.auth.getUser(); if (!u.data || !u.data.user) throw new Error('LOGIN_REQUIRED');
+      var r1 = await sb.auth.signInWithPassword({ email: u.data.user.email, password: String(oldPw || '') });
+      if (r1.error) throw new Error('지금 비밀번호가 맞지 않습니다');
+      var dv = devNow(); await bind(dv.d, dv.i);   // 다시 로그인하면 새 세션 → 이 PC를 다시 묶음
+      var r2 = await sb.auth.updateUser({ password: String(newPw) }); if (r2.error) throw new Error(r2.error.message);
+      await sb.rpc('pw_changed'); return true;
+    },
+    appUrl: async function () { return location.origin + location.pathname; },
+    getVersion: async function (tok) {
+      var v = await gas('getVersion', [tok]);
+      try { if (v && v.ver && typeof LASTV !== 'undefined' && !LASTV) LASTV = v.ver; } catch (e) { }   // 첫 확인은 기준으로만 씀
+      return v;
+    },
+    getData: async function (tok, names, light) {
+      names = names || [];
+      var db = names.filter(function (n) { return TABS[String(n).trim()]; }), rest = names.filter(function (n) { return !TABS[String(n).trim()]; });
+      try {
+        var res = await Promise.all([sb.rpc('staff_names'), rest.length ? gas('getData', [tok, rest, light]) : Promise.resolve(null)].concat(db.map(tabAoa)));
+        var own = res[0], g = res[1], out = { sheets: res.slice(2).concat((g && g.sheets) || []) };
+        if (own && own.data) out.owners = own.data;
+        if (g && g.ver) out.ver = g.ver; if (g && g.others) out.others = g.others;
+        return out;
+      } catch (e) {
+        if (/LOGIN_REQUIRED/.test(e.message || '')) throw e;
+        console.warn('데이터베이스 읽기 실패 → 매니저 서버로 다시 받음', e);
+        return gas('getData', [tok, names, light]);
+      }
+    }
+  };
+  window.__DB = DB; window.__gas = gas;
+
+  /* ── google.script.run 흉내 (기존 화면 코드는 그대로) ── */
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, k) {
+      if (k === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (k === 'withFailureHandler') return function (f) { return runner(ok, f); };
+      if (k === 'withUserObject') return function () { return runner(ok, fail); };
+      return function () {
+        var a = [].slice.call(arguments);
+        Promise.resolve().then(function () { return DB[k] ? DB[k].apply(null, a) : gas(k, a); })
+          .then(function (r) { if (ok) ok(r); }, function (e) { var er = e instanceof Error ? e : new Error(String(e && e.message || e)); if (fail) fail(er); else console.error(er); });
+      };
+    } });
+  }
+  window.google = window.google || {};
+  window.google.script = { run: runner(null, null) };
+  window.__DAUM_M = true;
+})();
