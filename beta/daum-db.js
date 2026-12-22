@@ -142,10 +142,45 @@
   async function dbVer() { var r = await sb.rpc('get_version'); if (r.error) throw new Error(r.error.message); return r.data || {}; }
 
   /* ── 즐겨찾기: 데이터베이스에서 바로 읽고 고침. 시험 기간엔 시트(홈페이지 매니저 모드가 읽음)에도 순서대로 따라 저장 ── */
-  var favQ = Promise.resolve();
-  function favSheet(fn, args) { favQ = favQ.then(function () { return tl('  └ 시트에도 즐겨찾기 저장', gas(fn, args)); }).catch(function (e) { console.warn('즐겨찾기 시트 저장 실패 (데이터베이스엔 저장됨)', e); }); }
+  var bgQ = Promise.resolve();   // 시트 따라 저장은 한 줄로 차례대로 (순서가 뒤바뀌지 않게)
+  function sheetLater(label, fn, args, failMsg) {
+    bgQ = bgQ.then(function () { return tl('  └ 시트에도 ' + label + ' 저장', gas(fn, args)); }).catch(function (e) {
+      console.warn(label + ' 시트 저장 실패 (데이터베이스엔 저장됨)', e);
+      if (failMsg) try { if (typeof msg === 'function') msg(failMsg + ' (' + (e && e.message || e) + ')', 1); } catch (x) { }
+    });
+  }
+  function favSheet(fn, args) { sheetLater('즐겨찾기', fn, args); }
   async function favList() { var r = await sb.from('favorites').select('listing_key').order('row_id'); if (r.error) throw new Error(r.error.message); var seen = {}; return (r.data || []).map(function (x) { return String(x.listing_key || '').trim(); }).filter(function (k) { if (!k || seen[k]) return false; seen[k] = 1; return true; }); }
   function kst() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 19).replace('T', ' '); }
+
+  /* ── 일정·계약 관리·반복 알림: 데이터베이스에서 바로 읽고 저장, 시트에도 뒤에서 따라 저장 ── */
+  var SCH = { '계약 관리': { k: ["id", "status", "deal", "hid", "title", "lessor", "lessee", "cDate", "cAmt", "cDone", "m1Date", "m1Amt", "m1Done", "m2Date", "m2Amt", "m2Done", "m3Date", "m3Amt", "m3Done", "bDate", "bAmt", "bDone", "aFee", "aDisc", "aFinal", "aVat", "aDue", "aPaid", "aProof", "bFee", "bDisc", "bFinal", "bVat", "bDue", "bPaid", "bProof", "memo", "upd", "addr", "part", "area", "price", "rent", "mgmt", "vatNote", "start", "end", "special", "docId", "docName", "br1", "br1Sub", "br2", "br2Sub", "docs", "kind", "rfStart", "rfEnd", "mgStart", "pDate", "pAmt", "pDone", "krFrom", "krTo", "krAmt", "krCDate", "krCAmt", "krCDone", "krBDate", "krBAmt", "krBDone", "krM1Date", "krM1Amt", "krM1Done", "krM2Date", "krM2Amt", "krM2Done", "krM3Date", "krM3Amt", "krM3Done", "krNone"], p: 'C', f: 'Contract' }, '일정': { k: ["id", "date", "time", "cat", "title", "memo", "done", "upd"], p: 'E', f: 'Event' }, '반복 알림': { k: ["id", "title", "rep", "dow", "day", "mon", "desc", "on", "carry", "upd"], p: 'R', f: 'Remind' } };
+  function kstFmt(f) { var d = new Date(Date.now() + 9 * 3600e3), z = function (n) { return ('0' + n).slice(-2); };
+    var y = d.getUTCFullYear(), M = z(d.getUTCMonth() + 1), D = z(d.getUTCDate()), h = z(d.getUTCHours()), m = z(d.getUTCMinutes()), sc = z(d.getUTCSeconds());
+    return f === 'id' ? String(y).slice(2) + M + D + h + m + sc : y + '-' + M + '-' + D + ' ' + h + ':' + m; }
+  async function schRead() {
+    var names = Object.keys(SCH), rows = [], from = 0;
+    for (;;) { var r = await sb.from('v_tabs').select('tab,row_no,is_header,cells').in('tab', names).order('tab').order('row_no').range(from, from + 999);
+      if (r.error) throw new Error(r.error.message); rows = rows.concat(r.data || []); if (!r.data || r.data.length < 1000) break; from += 1000; }
+    var by = {}; rows.forEach(function (x) { (by[x.tab] = by[x.tab] || []).push(x); });
+    if (!by['계약 관리'] || !by['일정']) return null;   // 아직 데이터베이스에 없음 → 매니저 서버에서
+    var obj = function (tab) { var K = SCH[tab].k; return (by[tab] || []).filter(function (x) { return !x.is_header; }).map(function (x) {
+      var o = {}; K.forEach(function (k, i) { var v = x.cells && x.cells[i]; o[k] = v == null ? '' : String(v); }); return o; }).filter(function (o) { return o.id; }); };
+    return { contracts: obj('계약 관리'), events: obj('일정'), rems: obj('반복 알림') };
+  }
+  function schSave(tab, del) {
+    var S = SCH[tab];
+    return async function (tok, o) {
+      if (del) { var id = String(o || '').trim(); var r0 = await sb.rpc('sch_save', { p_tab: tab, p_cells: [id], p_del: true }); if (r0.error) throw new Error(r0.error.message);
+        sheetLater(tab, 'delete' + S.f, [tok, id], '시트에서 ' + tab + ' 삭제를 못 했습니다. 다시 지워 주세요'); return { ok: true }; }
+      o = Object.assign({}, o || {}); if (!o.id) o.id = S.p + kstFmt('id') + Math.floor(Math.random() * 90 + 10);
+      o.upd = kstFmt();
+      var cells = S.k.map(function (k) { var v = o[k]; return v === true ? 'O' : v === false || v == null ? '' : String(v); });
+      var r = await sb.rpc('sch_save', { p_tab: tab, p_cells: cells, p_del: false }); if (r.error) throw new Error(r.error.message);
+      sheetLater(tab, 'save' + S.f, [tok, o], '시트에 ' + tab + ' 저장을 못 했습니다. 한 번 더 저장해 주세요');
+      return { ok: true, id: o.id, upd: o.upd };
+    };
+  }
 
   /* ── 데이터베이스가 직접 하는 일 ── */
   var DB = {
@@ -186,6 +221,10 @@
       return res;
     },
     myFavs: async function () { return favList(); },
+    getSchedule: async function (tok) { var d = await schRead(); return d || gas('getSchedule', [tok]); },
+    saveContract: schSave('계약 관리'), deleteContract: schSave('계약 관리', true),
+    saveEvent: schSave('일정'), deleteEvent: schSave('일정', true),
+    saveRemind: schSave('반복 알림'), deleteRemind: schSave('반복 알림', true),
     homeFav: async function (tok, key, on) {
       key = String(key || '').trim(); if (!key) return favList();
       var d = await sb.from('favorites').delete().eq('listing_key', key); if (d.error) throw new Error(d.error.message);
