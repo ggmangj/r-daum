@@ -41,7 +41,8 @@
     if (!j || !j.ok) throw new Error((j && j.error) || '매니저 서버 오류');
     return j.r;
   }
-  function prof(p) { return { id: p.id, name: p.name || p.id, owner: !!p.owner, admin: !!p.admin, del: !!p.del, sch: !!p.sch, memo: !!p.memo, all: true, dw: !!p.dw, gc: !!p.gc, must: !!p.must, tel: p.tel || '' }; }
+  var MYID = '';
+  function prof(p) { MYID = String(p.id || '').trim().toLowerCase(); return { id: p.id, name: p.name || p.id, owner: !!p.owner, admin: !!p.admin, del: !!p.del, sch: !!p.sch, memo: !!p.memo, all: true, dw: !!p.dw, gc: !!p.gc, must: !!p.must, tel: p.tel || '' }; }
   function devNow() { try { return { d: typeof devId === 'function' ? devId() : '', i: typeof devInfo === 'function' ? devInfo() : '' }; } catch (e) { return { d: '', i: '' }; } }
   async function bind(dev, info) {
     var r = await sb.rpc('bind_device', { p_dev: dev, p_info: info || '' });
@@ -137,6 +138,15 @@
   }
   window.__dbSave = dbSave;
 
+  /* ── 최신 버전 번호 (데이터베이스) ── */
+  async function dbVer() { var r = await sb.rpc('get_version'); if (r.error) throw new Error(r.error.message); return r.data || {}; }
+
+  /* ── 즐겨찾기: 데이터베이스에서 바로 읽고 고침. 시험 기간엔 시트(홈페이지 매니저 모드가 읽음)에도 순서대로 따라 저장 ── */
+  var favQ = Promise.resolve();
+  function favSheet(fn, args) { favQ = favQ.then(function () { return tl('  └ 시트에도 즐겨찾기 저장', gas(fn, args)); }).catch(function (e) { console.warn('즐겨찾기 시트 저장 실패 (데이터베이스엔 저장됨)', e); }); }
+  async function favList() { var r = await sb.from('favorites').select('listing_key').order('row_id'); if (r.error) throw new Error(r.error.message); var seen = {}; return (r.data || []).map(function (x) { return String(x.listing_key || '').trim(); }).filter(function (k) { if (!k || seen[k]) return false; seen[k] = 1; return true; }); }
+  function kst() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 19).replace('T', ' '); }
+
   /* ── 데이터베이스가 직접 하는 일 ── */
   var DB = {
     login: async function (id, pw, dev, info) {
@@ -172,10 +182,28 @@
     saveOps: async function (tok, payload) {
       var res = await gas('saveOps', [tok, payload]);   // 시험 기간: 시트(원본)에 먼저 저장
       try { var d = await tl('  └ 데이터베이스 동시 저장', dbSave(payload, res)); window.__lastDbSave = d; } catch (e) { console.warn('데이터베이스 동시 저장 실패 (5분 안에 자동 복사로 맞춰짐)', e); }
+      try { var v = await dbVer(); if (res && v.ver) res.v = v.ver; } catch (e) { }   // 내 저장으로 바뀐 버전은 「다른 직원 저장」으로 보지 않게
       return res;
     },
+    myFavs: async function () { return favList(); },
+    homeFav: async function (tok, key, on) {
+      key = String(key || '').trim(); if (!key) return favList();
+      var d = await sb.from('favorites').delete().eq('listing_key', key); if (d.error) throw new Error(d.error.message);
+      if (on) { var t = kst(), i = await sb.from('favorites').insert({ user_id: MYID, listing_key: key, added_at: new Date().toISOString(), added_text: t }); if (i.error) throw new Error(i.error.message); }
+      favSheet('homeFav', [tok, key, on]);
+      return favList();
+    },
+    homeFavDel: async function (tok, keys) {
+      keys = (keys || []).map(function (k) { return String(k).trim(); }).filter(Boolean);
+      if (keys.length) { var d = await sb.from('favorites').delete().in('listing_key', keys); if (d.error) throw new Error(d.error.message); favSheet('homeFavDel', [tok, keys]); }
+      return favList();
+    },
+    homeFavClear: async function (tok) {
+      var d = await sb.from('favorites').delete().not('user_id', 'is', null); if (d.error) throw new Error(d.error.message);   // 내 것만 지워짐 (권한 규칙)
+      favSheet('homeFavClear', [tok]); return [];
+    },
     getVersion: async function (tok) {
-      var v = await gas('getVersion', [tok]);
+      var v = await dbVer();
       try { if (v && v.ver && typeof LASTV !== 'undefined' && !LASTV) LASTV = v.ver; } catch (e) { }   // 첫 확인은 기준으로만 씀
       return v;
     },
@@ -188,7 +216,8 @@
         var g = rest.length ? await tl('  └ GAS getData ' + rest.join(','), gas('getData', [tok, rest, light])) : null;   // 데이터베이스에 없는 탭만
         var out = { sheets: got.concat(sm.filter(Boolean), (g && g.sheets) || []) };
         if (own && own.data) out.owners = own.data;
-        if (g && g.ver) out.ver = g.ver; if (g && g.others) out.others = g.others;
+        if (g && g.others) out.others = g.others;
+        try { var vv = await dbVer(); if (vv.ver) out.ver = vv.ver; } catch (e) { }
         return out;
       } catch (e) {
         if (/LOGIN_REQUIRED/.test(e.message || '')) throw e;
