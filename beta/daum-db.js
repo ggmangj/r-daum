@@ -93,6 +93,50 @@
     return { name: nm, aoa: out };
   }
 
+  /* ── 저장: 데이터베이스에서 고칠 줄 찾기 (매물 리스트 서버와 같은 비교 규칙) ── */
+  var nv = function (x) { x = String(x == null ? '' : x).trim(); var d = /^(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*[.일]?$/.exec(x); if (d) return d[1] + '-' + (+d[2]) + '-' + (+d[3]);
+    var e = /^(-?[\d,]+(?:\.\d+)?)\s*억\s*(?:([\d,]+)\s*만?)?$/.exec(x); if (e) return String(Math.round(parseFloat(e[1].replace(/,/g, '')) * 10000 + (e[2] ? parseFloat(e[2].replace(/,/g, '')) : 0)));
+    var u = /^(-?[\d,]+(?:\.\d+)?)\s*(만|만원|원|㎡|평)?$/.exec(x); return u ? String(+u[1].replace(/,/g, '')) : x.replace(/\s+/g, ''); };
+  var PK = function (T) { return /^v_extra/.test(T.v) ? 'gk_no' : 'row_id'; };
+  var KEYS = { gu: 1, dong: 1, jibun: 1, floor: 1, unit_no: 1, location: 1 };
+  async function findRows(T, oldArr) {
+    var cols = T.c.map(function (x) { return x[1]; }), pk = PK(T), sel = cols.concat(pk === 'row_id' ? ['row_id'] : []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var iD = cols.indexOf('dong'), iJ = cols.indexOf('jibun'), iL = cols.indexOf('location'), q = sb.from(T.v).select(sel.join(','));
+    if (iD >= 0 && oldArr[iD]) q = q.eq('dong', String(oldArr[iD]).trim()); else if (iL >= 0 && oldArr[iL]) q = q.eq('location', String(oldArr[iL]).trim());
+    if (iJ >= 0 && oldArr[iJ]) q = q.eq('jibun', String(oldArr[iJ]).trim());
+    var r = await q.range(0, 499); if (r.error) throw new Error(r.error.message);
+    return { rows: r.data || [], cols: cols, pk: pk };
+  }
+  function pickRow(F, T, oldArr, used) {
+    var disp = function (row, i) { return val(row[F.cols[i]], T.c[i][2]); }, best = null, bestN = 99, tie = false;
+    for (var a = 0; a < F.rows.length; a++) { var row = F.rows[a]; if (used[row[F.pk]]) continue; var ok = true;
+      for (var i = 0; i < F.cols.length; i++) { if (F.cols[i] === 'contact' || F.cols[i] === 'phone') continue; if (nv(disp(row, i)) !== nv(oldArr[i])) { ok = false; break; } }
+      if (ok) return row; }
+    for (var b = 0; b < F.rows.length; b++) { var rw = F.rows[b]; if (used[rw[F.pk]]) continue;
+      if (!F.cols.every(function (c, i) { return !KEYS[c] || nv(disp(rw, i)) === nv(oldArr[i]); })) continue;
+      var n = 0; for (var j = 0; j < F.cols.length; j++) if (nv(disp(rw, j)) !== nv(oldArr[j])) n++;
+      if (n < bestN) { best = rw; bestN = n; tie = false; } else if (n === bestN) tie = true; }
+    return best && !tie && bestN <= 4 ? best : null;
+  }
+  // 시트 저장(saveOps)과 같은 내용을 데이터베이스(save_tab)에도 — 시험 기간용. 전환하는 날 시트 저장을 빼고 이것만 남김
+  async function dbSave(payload, res) {
+    var bad = {}; ((res && res.sheets) || []).forEach(function (s) { (s.failed || []).concat(s.conflicts || []).forEach(function (f) { bad[s.name + '|' + f.k] = 1; }); });
+    var out = [];
+    for (var a = 0; a < ((payload && payload.sheets) || []).length; a++) {
+      var sp = payload.sheets[a], T = TABS[String(sp.name).trim()]; if (!T) continue;
+      var items = [], used = {}, obj = function (arr) { var o = {}; T.c.forEach(function (x, i) { o[x[1]] = arr && arr[i] != null ? String(arr[i]) : ''; }); return o; };
+      for (var b = 0; b < (sp.ops || []).length; b++) {
+        var op = sp.ops[b]; if (bad[sp.name + '|' + op.k]) continue;
+        if (op.op === 'add') { items.push({ k: op.k, op: 'add', neu: obj(op.neu) }); continue; }
+        var F = await findRows(T, op.old || []), row = pickRow(F, T, op.old || [], used); if (!row) continue;   // 못 찾으면 5분 자동 복사가 맞춰 줌
+        used[row[F.pk]] = 1; items.push({ k: op.k, op: op.op, id: String(row[F.pk]), old: obj(op.old), neu: op.op === 'upd' ? obj(op.neu) : undefined });
+      }
+      if (items.length) { var r = await sb.rpc('save_tab', { p_sheet: String(sp.name).trim(), p_items: items }); if (r.error) throw new Error(r.error.message); out.push(r.data); }
+    }
+    return out;
+  }
+  window.__dbSave = dbSave;
+
   /* ── 데이터베이스가 직접 하는 일 ── */
   var DB = {
     login: async function (id, pw, dev, info) {
@@ -125,6 +169,11 @@
       await sb.rpc('pw_changed'); return true;
     },
     appUrl: async function () { return location.origin + location.pathname; },
+    saveOps: async function (tok, payload) {
+      var res = await gas('saveOps', [tok, payload]);   // 시험 기간: 시트(원본)에 먼저 저장
+      try { var d = await tl('  └ 데이터베이스 동시 저장', dbSave(payload, res)); window.__lastDbSave = d; } catch (e) { console.warn('데이터베이스 동시 저장 실패 (5분 안에 자동 복사로 맞춰짐)', e); }
+      return res;
+    },
     getVersion: async function (tok) {
       var v = await gas('getVersion', [tok]);
       try { if (v && v.ver && typeof LASTV !== 'undefined' && !LASTV) LASTV = v.ver; } catch (e) { }   // 첫 확인은 기준으로만 씀
