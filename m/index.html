@@ -7,7 +7,7 @@
 <title>다움 매물 리스트</title>
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="daum-db.js?v=11"></script>
+<script src="daum-db.js?v=12"></script>
 <script>
 /* 구글 웹앱(다른 사이트 iframe)에서는 크롬 설정에 따라 localStorage 접근이 막혀 오류가 납니다 → 메모리 저장소로 대체 */
 const __LS=(()=>{try{const s=window.localStorage;s.setItem('__t','1');s.removeItem('__t');return s}catch(e){const m=new Map();window.__LS_MEM=true;
@@ -1713,7 +1713,7 @@ $('save').onclick=async()=>{const RS=rrSnap();const sh=cur();if(editId&&!edRow(s
     if(!o){if(list.some(p=>p.f))msg('사진을 올리려면 동·지번·층을 입력해야 합니다. 사진은 올라가지 않았습니다',1);return}
     const pid=String(o.id).toUpperCase(),keep=!!($('phorig')&&$('phorig').checked);
     if(list.some(p=>p.cp)){PJOB[pid]={id:pid,total:list.length,done:0,step:'사진 복사 중'};phBar();   // 공클 사진 복사본 만들기 → 기존 사진 뒤에 이어서 저장
-      Promise.all([run('copyPhotos',pid,list.filter(p=>p.cp).map(p=>p.fid)),run('listPhotos',pid).catch(()=>[])]).then(([m,have])=>{delete PJOB[pid];
+      Promise.all([run('copyPhotos',pid,list.filter(p=>p.cp).map(p=>p.fid)),run('listPhotosLive',pid).catch(()=>[])]).then(([m,have])=>{delete PJOB[pid];
         const L2=(have||[]).map(p=>({fid:p.fid})).concat(list.map(p=>p.cp?(m[p.fid]?{fid:m[p.fid]}:null):p).filter(Boolean)).slice(0,10);phFromForm(pid,L2,keep)})
       .catch(e=>{delete PJOB[pid];phBar();msg(pid+' 사진 복사 실패: '+(e.message||e)+' — 사진 버튼으로 다시 올려 주세요',1)});return}
     if(was==='ok'&&wasId===pid)phFromForm(pid,list,keep);
@@ -2727,7 +2727,7 @@ async function openPhotos(rowId,files,auto){const sh=cur();if(!sh)return;const o
   const r=sh.rows.find(x=>x.id===rowId),ix=h=>sh.cols.findIndex(c=>(c||'').trim()===h),g=h=>{const i=ix(h);return i<0?'':(r.c[i]||'')};
   $('pht').textContent='사진 · '+PH.id+' · '+[g('동'),g('지번'),g('층')].filter(Boolean).join(' ');
   $('phgrid').innerHTML='<p style="grid-column:1/-1;color:#888">사진 불러오는 중…</p>';phMsg('');$('phov').classList.add('show');
-  try{const L=await run('listPhotos',PH.id);PH.items=L.map(p=>({fid:p.fid,url:'https:\/\/drive.google.com/thumbnail?id='+p.fid+'&sz=w400'}));phRender();if(files&&files.length){await phAdd(files);if(auto)$('phsave').onclick()}}
+  try{const L=await run('listPhotosLive',PH.id);PH.items=L.map(p=>({fid:p.fid,url:'https:\/\/drive.google.com/thumbnail?id='+p.fid+'&sz=w400'}));phRender();if(files&&files.length){await phAdd(files);if(auto)$('phsave').onclick()}}
   catch(e){$('phgrid').innerHTML='<p style="grid-column:1/-1;color:#d92d20">불러오기 실패: '+esc(e.message||String(e))+'</p>'}}
 function phRender(){const g=$('phgrid');
   g.innerHTML=PH.items.length?PH.items.map((it,i)=>`<div class="phit${it.fid?'':' new'}" draggable="true" data-i="${i}"><img src="${it.url}" alt="" referrerpolicy="no-referrer"><span class="phn">${i+1}${i?'':' 대표'}</span><button class="phx" data-x="${i}" title="빼기">✕</button></div>`).join(''):'<p style="grid-column:1/-1;color:#888">아직 사진이 없습니다.</p>';
@@ -2852,8 +2852,8 @@ async function bulkGsToOwn(){
   const om=hidMap(own);let done=0,phN=0,ftN=0,fail=0;
   for(const x of plan){const o=om.get(x.rowId);if(!o){fail++;continue}const pid=String(o.id).toUpperCase();
     msg(`공클 → 우리 매물 ${++done}/${plan.length} · ${pid} 처리 중…`);
-    try{if(x.photo==='new'||!PHC[pid]){const fids=PHX[x.gid]||(await run('listPhotos',x.gid)).map(p=>p.fid);
-        if(fids.length){const have=PHC[pid]?(await run('listPhotos',pid)).map(p=>p.fid):[];
+    try{if(x.photo==='new'||!PHC[pid]){const fids=PHX[x.gid]||(await run('listPhotosLive',x.gid)).map(p=>p.fid);
+        if(fids.length){const have=PHC[pid]?(await run('listPhotosLive',pid)).map(p=>p.fid):[];
           if(!have.length){const m=await run('copyPhotos',pid,fids.slice(0,10)),fl=fids.slice(0,10).map(f=>m[f]).filter(Boolean);
             if(fl.length){const r2=await run('finalizePhotos',pid,fl);PHX[pid]=fl;PHC[pid]=r2.count;phN++}}}}
       if(x.ft&&!FEAT[pid]&&o.pub){const r3=await run('setFeatured',pid,true);FEAT=r3.feats||FEAT;ftN++}}
@@ -2870,7 +2870,7 @@ async function phJob(id,items,keepOrig){if(PJOB[id])return;const J=PJOB[id]={id,
   if(origs.length)phPool(origs,2,async it=>{try{await run('uploadOriginal',id,await phRead(it.file),it.name)}catch(e){}})}
 async function phQuick(id,files){if(PJOB[id])return;const list=[...files].filter(f=>String(f.type).indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));if(!list.length)return;
   PJOB[id]={id,total:list.length,done:0,step:'준비 중'};phBar();let have=[],news=[];
-  try{const [L]=await Promise.all([run('listPhotos',id),phPool(list,3,async(f,m)=>{try{news[m]={data:await phResize(f),file:f,name:f.name}}catch(e){}})]);have=L.map(p=>({fid:p.fid}))}
+  try{const [L]=await Promise.all([run('listPhotosLive',id),phPool(list,3,async(f,m)=>{try{news[m]={data:await phResize(f),file:f,name:f.name}}catch(e){}})]);have=L.map(p=>({fid:p.fid}))}
   catch(e){delete PJOB[id];phBar();msg(id+' 사진 준비 실패: '+(e.message||e),1);return}
   news=news.filter(Boolean).slice(0,Math.max(0,10-have.length));delete PJOB[id];
   if(!news.length){phBar();msg('사진은 10장까지라 더 올리지 못했습니다',1);return}
