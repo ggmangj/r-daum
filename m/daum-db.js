@@ -25,8 +25,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div'); b.id = 'tlBox'; b.dataset.open = '0';
     b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:100000;font:12px/1.45 monospace;background:#1d2a30;color:#e8eef0;border-radius:10px;max-height:60vh;overflow:auto;box-shadow:0 4px 18px #0005';
-    b.innerHTML = '<div style="padding:5px 10px;cursor:pointer;font-family:sans-serif">⏱ 시간 기록</div><pre style="margin:0;padding:0 10px 10px;display:none;white-space:pre"></pre>';
-    b.firstChild.onclick = function () { var o = b.dataset.open === '1'; b.dataset.open = o ? '0' : '1'; b.querySelector('pre').style.display = o ? 'none' : 'block'; tlPaint(); };
+    b.innerHTML = '<div style="position:sticky;top:0;background:#1d2a30;padding:5px 10px;cursor:pointer;font-family:sans-serif;display:flex;justify-content:space-between;gap:14px"><span>⏱ 시간 기록</span><span data-x style="display:none;font-weight:bold">× 닫기</span></div><pre style="margin:0;padding:0 10px 10px;display:none;white-space:pre"></pre>';
+    b.firstChild.onclick = function () { var o = b.dataset.open === '1'; b.dataset.open = o ? '0' : '1'; b.querySelector('pre').style.display = o ? 'none' : 'block'; b.querySelector('[data-x]').style.display = o ? 'none' : ''; tlPaint(); };   // 제목줄은 위에 고정 → 내려도 닫을 수 있음
     document.body.appendChild(b);
     b.style.display = 'none'; setInterval(function () { try { b.style.display = typeof ME !== 'undefined' && ME && ME.owner ? '' : 'none'; } catch (e) { } }, 2000);   // ⏱ 시간 기록은 최고관리자에게만
     // 목록 표가 처음 그려지는 순간 기록
@@ -186,7 +186,7 @@
       if (failMsg) try { if (typeof msg === 'function') msg(failMsg + ' (' + (e && e.message || e) + ')', 1); } catch (x) { }
     });
   }
-  function favSheet(fn, args) { sheetLater('즐겨찾기', fn, args); }
+  function favSheet(fn, args) { if (!CFG.live) sheetLater('즐겨찾기', fn, args); }   // 전환 후: 시트 즐겨찾기는 데이터베이스가 5분마다 복사
   function sheetLaterDo(label, job, failMsg) {
     bgQ = bgQ.then(function () { return tl('  └ 시트에도 ' + label + ' 저장', job()); }).catch(function (e) {
       console.warn(label + ' 시트 저장 실패 (데이터베이스엔 저장됨)', e);
@@ -308,7 +308,7 @@
       var st = act === 'del' ? '삭제' : act === 'memo' ? d.status : act;
       var r = await sb.rpc('dev_set', { p_user: d.user_id, p_dev: d.dev, p_status: st, p_memo: act === 'memo' ? String(memo || '').slice(0, 60) : null });
       if (r.error) throw new Error(r.error.message);
-      sheetLaterDo('PC 승인', async function () {   // 시트(예전 매니저가 보는 등록 PC 탭)에 같은 PC가 있으면 같이 바꿈
+      if (!CFG.live) sheetLaterDo('PC 승인', async function () {   // 전환 후: 예전 매니저 PC 목록은 안 씀   // 시트(예전 매니저가 보는 등록 PC 탭)에 같은 PC가 있으면 같이 바꿈
         var L = await gas('listDevices', [tok]), code = String(d.dev).slice(0, 6).toUpperCase();
         var hit = (L || []).filter(function (x) { return x.id === d.user_id && x.code === code && String(x.info || '') === String(d.info || ''); })[0];
         if (hit) await gas('setDevice', [tok, hit.row, act, memo]);
