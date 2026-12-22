@@ -2043,7 +2043,7 @@ body.bookMode{overflow:hidden}
 .bkFoot div:first-child{color:#fff;font-weight:700}
 .bkKd{display:inline-block;font-style:normal;font-size:.78em;font-weight:800;line-height:1;padding:3px 6px 2px;border-radius:4px;margin-right:6px;vertical-align:1px;color:#fff;background:#185FA5}.bkKd.s{background:#A32D2D}.bkRr>.bkIn.bkRr0,.bkRr.bkNoRr>.bkIn.bkRr1{display:none!important}.bkRr.bkNoRr>.bkIn.bkRr0{display:block!important}.bkAddOff,.bkNoAdd .dtAdd,.bkNoAdd .flAdd{display:none!important}.bkNoAdd .flvR.ad:not(.me){background:none!important;box-shadow:none!important}.bkNoAdd .flvR.me.ad{background:#FBEDEA!important;box-shadow:inset 3px 0 #B0452B!important}
 #bookView .bkSide .bkAd{display:flex;gap:6px;align-items:center;margin:-2px 0 6px 47px;font-size:11.5px;color:#E2C58F;cursor:pointer}
-.bkMapPg img{position:absolute;left:50%;top:50%;width:267mm;height:180mm;object-fit:contain;transform:translate(-50%,-50%) rotate(-90deg)}.bkMapPg.ev img{transform:translate(-50%,-50%) rotate(90deg)}.bkMapPg img:not([src]){display:none}.bkMapWait{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:15px;color:#6b7a80}@media print{.bkMapWait{display:none}}
+.bkMapPg img{position:absolute;left:50%;top:50%;width:267mm;height:180mm;object-fit:contain;transform:translate(-50%,-50%) rotate(-90deg)}.bkMapPg.ev img{transform:translate(-50%,-50%) rotate(90deg)}.bkMapPg img:not([src]){display:none}#bookView .bkBar .bkTm{display:block;flex-basis:100%;font-size:11.5px;color:#AEB8BE;margin-top:2px}@media print{#bookView .bkTm{display:none}}.bkMapWait{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:15px;color:#6b7a80}@media print{.bkMapWait{display:none}}
 .bkMiss{padding:60mm 10mm;text-align:center;color:#5A6770;line-height:1.8}
 .bkMiss b{display:block;font-size:20px;color:#1C2A31;margin-bottom:6mm}
 @media print{
@@ -6555,6 +6555,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (BOOK.maps) {
       pgs.forEach(function (sec, i) { var im = sec.querySelector('img'), w = sec.querySelector('.bkMapWait'); if (im && !im.getAttribute('src') && BOOK.maps[i]) im.src = BOOK.maps[i]; if (w) w.remove(); });
       var b = $('bkPdf'); if (b) b.disabled = false;
+      var tm = $('bkTm'); if (tm && BOOK.mapAt && tm.textContent.indexOf('지도 그림') < 0) tm.textContent += ' · 지도 그림 도착 ' + (BOOK.mapAt / 1000).toFixed(1) + '초';
     } else if (BOOK.mapFail) {
       pgs.forEach(function (sec) { var w = sec.querySelector('.bkMapWait'); if (w) w.textContent = '지도 그림을 받지 못했습니다 — 매니저 화면에서 「상세」를 다시 눌러 주세요'; });
       var b2 = $('bkPdf'); if (b2) b2.disabled = false;
@@ -6571,6 +6572,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         if (!/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(h)) return;
         try { e.source.postMessage({ t: 'daumBookGot', ch: o.mp }, e.origin); } catch (x) { }
         if (BOOK.maps) return;
+        BOOK.mapAt = BKT.t0 ? Date.now() - BKT.t0 : 0;
         BOOK.maps = (d.maps || []).filter(function (u) { return /^data:image\/(jpeg|png);base64,/.test(String(u)); });
         bkMapFill();
       });
@@ -6603,11 +6605,17 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (window.MGR && MGR.on()) { try { MGR.decorate(add, g); } catch (e) { } }
     add.forEach(put);
   }
+  var BKT = { t: 0, t0: 0, s: {} };   /* 상세 브리핑 단계별 걸린 시간 (속도 개선용) */
+  function bkT(k) { var n = Date.now(); if (!BKT.t) return; BKT.s[k] = (BKT.s[k] || 0) + (n - BKT.t); BKT.t = n; }
+  function bkTimes() { bkT('쪽 그리기'); var a = Object.keys(BKT.s).filter(function (k) { return BKT.s[k] >= 100; }).map(function (k) { return k + ' ' + (BKT.s[k] / 1000).toFixed(1) + '초'; }); try { console.log('[상세 브리핑 시간]', JSON.stringify(BKT.s)); } catch (e) { } return '총 ' + ((Date.now() - BKT.t0) / 1000).toFixed(1) + '초 (' + a.join(' · ') + ')'; }
   async function bookRun(o) {
     var ids = o.ids.slice(0, 60);
+    BKT.t = BKT.t0 = Date.now(); BKT.s = {};
     if (SM && ids.some(function (id) { return !/^S/i.test(id); })) await bkLoadRent(ids, o);
+    bkT('매물 목록');
     await bkWait(function () { return ITEMS.length && ids.every(function (id) { return byId(id); }); }, 30000);
-    await bkWait(function () { return window.naver && naver.maps && naver.maps.Map && M && M.kind === 'naver'; }, 15000);   // 네이버 지도가 준비된 뒤에 (안 그러면 빈 바탕 지도로 그려짐)
+    bkT('매물 목록');
+    await bkWait(function () { return window.naver && naver.maps && naver.maps.Map && M && M.kind === 'naver'; }, 15000); bkT('네이버 지도 준비');   // 네이버 지도가 준비된 뒤에 (안 그러면 빈 바탕 지도로 그려짐)
     var pages = [], toc = [], n = 0;
     // 왼쪽에 만들 목록을 먼저 보여 주고 하나씩 ✓ 표시 (지도 번호 순서)
     var side0 = $('bkSide'), pre = function (k, st) { var r = side0 && side0.querySelector('[data-pk="' + k + '"]'); if (!r) return; r.className = 'bkPre ' + st; r.querySelector('em').textContent = st === 'on' ? '만드는 중' : st === 'ok' ? '✓' : st === 'no' ? '없음' : ''; };
@@ -6621,7 +6629,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     for (var k = 0; k < ids.length; k++) {
       var id = ids[k], it = byId(id); $('bkWt').textContent = '매물 상세 만드는 중… ' + (k + 1) + ' / ' + ids.length; pre(k, 'on');
       if (!it) { pages.push(['miss', id]); toc.push({ t: 'No.' + id + ' (찾지 못함)', n: 1 }); pre(k, 'no'); continue; }
-      openDetail(id);
+      bkT('기타'); openDetail(id);
       await bkSleep(200);
       if (it.sale && window.MGR && MGR.on() && MGR.sinfo) {   /* 빌딩 매매: 임대 현황(매니저 자료) → 토지이용계획·공시지가(브이월드)까지 다 받은 뒤에 만듦 */
         $('bkWt').textContent = '임대 현황 불러오는 중… ' + (k + 1) + ' / ' + ids.length;
@@ -6633,13 +6641,18 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         }
         $('bkWt').textContent = '매물 상세 만드는 중… ' + (k + 1) + ' / ' + ids.length;
       }
+      bkT('임대현황·토지이용');
       await bkWait(function () { return !it.bldBusy && [].every.call(DT.el.querySelectorAll('.dtGal img'), function (im) { return im.complete; }); }, 12000);
+      bkT('건축물대장·사진');
       await bkWait(function () { var h = $('dtMap'); return !h || h.querySelector('.walkTag') || h.querySelector('img'); }, 6000);
       await bkSleep(700);
       await bkWait(function () { var h = $('dtMap'); return !h || [].every.call(h.querySelectorAll('img'), function (im) { return im.complete; }); }, 8000);   // 지도 조각 그림이 다 받아질 때까지 (덜 받으면 지도 한쪽이 빔)
       await bkSleep(300);
+      bkT('위치 지도');
       if (!it.sale && !it.rt) { if (!it.bus && !it._busP) { it.busTry = 0; try { rentBus(it); } catch (e) { } } await Promise.race([it._busP || Promise.resolve(), bkSleep(7000)]); await bkSleep(150); }   /* 버스 정류장이 늦게 와서 빠지지 않게 */
+      bkT('버스 정류장');
       await new Promise(function (r) { loadMapPrint(r); });
+      bkT('인쇄용 지도');
       await bkSleep(100);
       var w = DT.el.querySelector('.dtWrap'); if (!w) { pages.push(['miss', id]); continue; }
       var a = w.cloneNode(true), b = w.cloneNode(true);
@@ -6747,6 +6760,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     $('bkMsg').textContent = toc.length + '건 · ' + total + '쪽 · 표지·매물 정보의 점선 글자를 눌러 고치고, 매물마다 「중개사 코멘트」를 쓴 뒤 「PDF」로 저장하세요 (이 브리핑에만 적용 · 인쇄 창에서 ‘PDF로 저장’, 용지 A4 세로)';
     document.querySelector('#bookView .bkTi').textContent = '상세 브리핑 · ' + toc.length + '건 · ' + total + '쪽';
     setTimeout(bookFit, 300); setTimeout(bookFit, 1500); window.addEventListener('beforeprint', bookFit);
+    try { var tm = document.createElement('span'); tm.className = 'bkTm'; tm.id = 'bkTm'; tm.textContent = '⏱ ' + bkTimes(); $('bkMsg').parentNode.appendChild(tm); } catch (e) { }
     BOOK.built = true; $('bkPdf').disabled = !!(o.mp && !(o.map && o.map.length) && !BOOK.maps); bkMapFill(); side.querySelector('[data-go]').classList.add('on');
   }
   /* 브리핑에서만 고치기: 매물 정보 표의 값 + 매물마다 「중개사 코멘트」 (홈페이지·매물장에는 저장 안 됨, 이 브리핑 주소에만 기억) */
