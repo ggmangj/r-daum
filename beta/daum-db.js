@@ -321,6 +321,14 @@
       return res;
     },
     myFavs: async function () { return favList(); },
+    geoAll: async function () {   // 저장된 좌표 전부 {주소: [위도, 경도] | null} — 처음 열 때 주소를 다시 찾지 않게
+      var out = {}, from = 0;
+      for (;;) { var r = await sb.from('geo_coords').select('addr,lat,lng').order('addr').range(from, from + 999); if (r.error) throw new Error(r.error.message);
+        (r.data || []).forEach(function (x) { out[x.addr] = x.lat == null ? null : [+x.lat, +x.lng]; }); if (!r.data || r.data.length < 1000) break; from += 1000; }
+      return out;
+    },
+    knownCoords: async function () { return Object.keys(await DB.geoAll()); },
+    saveCoords: async function (tok, map) { var r = await sb.rpc('geo_put', { p: map || {} }); if (r.error) throw new Error(r.error.message); return { ok: true, n: r.data }; },
     photoIndex: function (tok) { return phxIndex(tok); },
     listPhotos: async function (tok, id) {   // 보기용: 데이터베이스에서 바로 (수정창 사진 줄 등)
       if (!CFG.live) return gas('listPhotos', [tok, id]);

@@ -7,7 +7,7 @@
 <title>다움 매물 리스트</title>
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="daum-db.js?v=12"></script>
+<script src="daum-db.js?v=13"></script>
 <script>
 /* 구글 웹앱(다른 사이트 iframe)에서는 크롬 설정에 따라 localStorage 접근이 막혀 오류가 납니다 → 메모리 저장소로 대체 */
 const __LS=(()=>{try{const s=window.localStorage;s.setItem('__t','1');s.removeItem('__t');return s}catch(e){const m=new Map();window.__LS_MEM=true;
@@ -945,8 +945,10 @@ function select(a,pan){
 }
 function geocode(a){return new Promise(res=>{try{naver.maps.Service.geocode({query:a},(st,rsp)=>{
   if(st!==naver.maps.Service.Status.OK){res(undefined);return}if(rsp.v2&&rsp.v2.addresses&&rsp.v2.addresses.length){const x=rsp.v2.addresses[0];res([+x.y,+x.x])}else res(null)})}catch(e){res(undefined)}})}
+let GEOSRV=0;
 async function resolve(fit){
-  if(!map||window.__authFail)return;const need=groups.map(g=>g.a).filter(a=>!(a in geo)),id=++runId;
+  if(!map||window.__authFail)return;let need=groups.map(g=>g.a).filter(a=>!(a in geo));const id=++runId;
+  if(need.length&&!GEOSRV){GEOSRV=1;try{const sv=await run('geoAll');let k=0;for(const a in sv)if(!(a in geo)){geo[a]=sv[a];k++}if(k){pgeo();need=need.filter(a=>!(a in geo))}}catch(e){}}   /* 저장된 좌표를 먼저 받아 씀 → 새 PC·새 주소에서도 주소를 다시 찾지 않음 */
   if(!need.length){$('prog').textContent='';coordSync();return}
   let i=0;$('prog').dataset.busy=1;for(const a of need){if(id!==runId){delete $('prog').dataset.busy;return}$('prog').textContent=`좌표 찾는 중 ${++i}/${need.length}`;{const r=await geocode(a);if(r!==undefined)geo[a]=r}await sleep(120);
     if(i%10==0||i===need.length)pinsInView();if(i%40==0)pgeo()}
