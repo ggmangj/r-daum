@@ -2042,6 +2042,9 @@ body.bookMode{overflow:hidden}
 .bkFoot{margin-top:auto;background:#294652;color:#E6EBEE;border-radius:3mm;padding:6mm 7mm;font-size:12.5px;line-height:1.9}
 .bkFoot div:first-child{color:#fff;font-weight:700}
 .bkKd{display:inline-block;font-style:normal;font-size:.78em;font-weight:800;line-height:1;padding:3px 6px 2px;border-radius:4px;margin-right:6px;vertical-align:1px;color:#fff;background:#185FA5}.bkKd.s{background:#A32D2D}.bkRr>.bkIn.bkRr0,.bkRr.bkNoRr>.bkIn.bkRr1{display:none!important}.bkRr.bkNoRr>.bkIn.bkRr0{display:block!important}.bkAddOff,.bkNoAdd .dtAdd,.bkNoAdd .flAdd{display:none!important}.bkNoAdd .flvR.ad:not(.me){background:none!important;box-shadow:none!important}.bkNoAdd .flvR.me.ad{background:#FBEDEA!important;box-shadow:inset 3px 0 #B0452B!important}
+#bookView .bkSide .bkAdSub[hidden],#bookView .bkSide .bkAdFold[hidden]{display:none!important}
+#bookView .bkSide .bkAdRow{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}#bookView .bkSide .bkAdRow .bkAd{margin-right:0}
+#bookView .bkSide .bkAdFold{margin:-2px 0 6px;padding:2px 8px;border:1px solid rgba(226,197,143,.5);border-radius:10px;background:none;color:#E2C58F;font:inherit;font-size:11px;cursor:pointer}#bookView .bkSide .bkAdFold:hover{background:rgba(226,197,143,.12)}
 #bookView .bkSide .bkAdSub{display:flex;flex-direction:column;gap:4px;margin:-2px 0 8px 66px;font-size:11px;color:#E2C58F}#bookView .bkSide .bkAdSub label{display:flex;gap:5px;align-items:center;cursor:pointer;line-height:1.3}
 .bkAddHide{display:none!important}.flvR.ad.bkAdRowOff:not(.me){background:none!important;box-shadow:none!important}
 #bookView .bkSide .bkAd{display:flex;gap:6px;align-items:center;margin:-2px 0 6px 47px;font-size:11.5px;color:#E2C58F;cursor:pointer}
@@ -6780,12 +6783,14 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     ((o.map && o.map.length) ? o.map : Array.apply(null, Array(mapN)).map(function () { return ''; })).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);   /* 짝수 쪽은 묶음이 오른쪽 → 지도 위쪽이 묶음 쪽으로 */
       sec.innerHTML = f ? '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">' : '<img alt="매물 지도"><div class="bkMapWait">지도 그림을 받는 중…</div>'; main.appendChild(sec); });
     var total = p - 1;
-    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + (x.n || 2) - 1) + '</i>' + (MIXK ? '<em class="bkKd ' + (x.it && x.it.sale ? 's' : 'r') + '">' + (x.it && x.it.sale ? '매매' : '임대') + '</em>' : '') + bkSideT(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' + bkAdSub(x) : '') + (x.rr ? '<label class="bkAd"><input type="checkbox" data-rr="' + x.k + '" checked> 임대 현황 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
+    side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + (x.n || 2) - 1) + '</i>' + (MIXK ? '<em class="bkKd ' + (x.it && x.it.sale ? 's' : 'r') + '">' + (x.it && x.it.sale ? '매매' : '임대') + '</em>' : '') + bkSideT(x.t) + '</button>' + (x.ad > 0 ? '<div class="bkAdRow"><label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label><button type="button" class="bkAdFold" data-fold="' + x.k + '" hidden></button></div>' + bkAdSub(x) : '') + (x.rr ? '<label class="bkAd"><input type="checkbox" data-rr="' + x.k + '" checked> 임대 현황 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
     side.onchange = function (e) { var r = e.target.closest('[data-rr]'); if (r) { main.querySelectorAll('.bkDt.bkRr[data-k="' + r.getAttribute('data-rr') + '"]').forEach(function (x) { x.classList.toggle('bkNoRr', !r.checked); }); bookFit(); return; } var s2 = e.target.closest('[data-adi]'); if (s2) { var k2 = s2.getAttribute('data-adi'); if (!side.querySelector('[data-adi="' + k2 + '"]:checked')) { var mc = side.querySelector('[data-ad="' + k2 + '"]'); if (mc) { mc.checked = false; mc.dispatchEvent(new Event('change', { bubbles: true })); } return; } bkAdApply(k2); bookFit(); return; }   /* 호실별: 고른 층만 */
       var c = e.target.closest('[data-ad]'); if (!c) return; var ck = c.getAttribute('data-ad'), sub = side.querySelector('[data-sub="' + ck + '"]');
-      if (sub) { sub.hidden = !c.checked; if (c.checked && !sub.querySelector('input:checked')) sub.querySelectorAll('input').forEach(function (i) { i.checked = true; }); }
+      if (sub) { sub.hidden = true; if (c.checked && !sub.querySelector('input:checked')) sub.querySelectorAll('input').forEach(function (i) { i.checked = true; }); }   /* 층 목록은 접어 둠 → 「층 고르기」로 펼침 */
+      var fb = side.querySelector('[data-fold="' + ck + '"]'); if (fb) fb.hidden = !c.checked;
       main.querySelectorAll('.bkDt[data-k="' + ck + '"]').forEach(function (x) { x.classList.toggle('bkNoAdd', !c.checked); x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.toggle('bkAddOff', !c.checked); }); });
       if (c.checked) bkAdApply(ck); bookFit(); };
+    function bkFoldTxt(k, n, t) { var fb = side.querySelector('[data-fold="' + k + '"]'), sb = side.querySelector('[data-sub="' + k + '"]'); if (fb) fb.textContent = (sb && !sb.hidden ? '▾' : '▸') + ' 층 고르기 (' + n + '/' + t + ')'; }
     /* 같은 건물 추가 임대: 넣을 호실 목록 (왼쪽) */
     function bkAdSub(x) {
       var xs = x.it ? sameBldg(x.it) : []; if (!xs.length) return '';
@@ -6793,7 +6798,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     }
     /* 고른 호실만: 목록 줄 · 건물 그림의 노란 표시 · 층별 표 · 합산 */
     function bkAdApply(k) {
-      var sel = {}, n = 0; side.querySelectorAll('[data-adi="' + k + '"]').forEach(function (i) { if (i.checked) { sel[i.value] = 1; n++; } });
+      var sel = {}, n = 0, all = side.querySelectorAll('[data-adi="' + k + '"]'); all.forEach(function (i) { if (i.checked) { sel[i.value] = 1; n++; } });
+      bkFoldTxt(k, n, all.length);
       var tx = list.filter(function (q) { return String(q.k) === String(k); })[0], it = tx && tx.it;
       var idOf = function (el) { var c = el.querySelector && el.querySelector('input[data-add]'); if (c) return c.getAttribute('data-add'); var a = el.getAttribute('href') != null ? el : el.querySelector('a[href^="#item/"]'); return a ? decodeURIComponent(String(a.getAttribute('href') || '').replace(/^#item\//, '')) : ''; };
       main.querySelectorAll('.bkDt[data-k="' + k + '"]').forEach(function (sec) {
@@ -6804,7 +6810,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         if (it && !sec.querySelector('.dtDanji')) try { renderAddSum(it, sec); } catch (er) { }
       });
     }
-    side.onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; var t = main.querySelector('.bkPg[data-p="' + b.getAttribute('data-go') + '"]'); if (t) t.scrollIntoView({ block: 'start' }); };
+    side.onclick = function (e) { var fb = e.target.closest('[data-fold]'); if (fb) { var fk = fb.getAttribute('data-fold'), sb = side.querySelector('[data-sub="' + fk + '"]'); if (sb) { sb.hidden = !sb.hidden; bkFoldTxt(fk, side.querySelectorAll('[data-adi="' + fk + '"]:checked').length, side.querySelectorAll('[data-adi="' + fk + '"]').length); } return; }   /* 층 고르기 접기·펴기 */
+      var b = e.target.closest('[data-go]'); if (!b) return; var t = main.querySelector('.bkPg[data-p="' + b.getAttribute('data-go') + '"]'); if (t) t.scrollIntoView({ block: 'start' }); };
     document.addEventListener('keydown', function (e) { if (e.target.isContentEditable || !/^(PageDown|PageUp|ArrowRight|ArrowLeft)$/.test(e.key)) return; var P = [].slice.call(main.querySelectorAll('.bkPg')), cur = 0, y = main.scrollTop + 40;
       P.forEach(function (q, i) { if (q.offsetTop <= y) cur = i; }); var to = P[Math.max(0, Math.min(P.length - 1, cur + (/Down|Right/.test(e.key) ? 1 : -1)))]; if (to) { e.preventDefault(); to.scrollIntoView({ block: 'start' }); } });
     main.addEventListener('scroll', function () { var y = main.scrollTop + 60, cur = 1; main.querySelectorAll('.bkPg').forEach(function (q) { if (q.offsetTop <= y) cur = +q.getAttribute('data-p'); });
