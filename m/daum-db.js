@@ -167,10 +167,18 @@
     });
     return mv;
   }
+  function isSmall(nm) { nm = String(nm || '').trim(); return /전면\s*유리문/.test(nm) || nm === '[임대]주거' || nm === '임차 희망' || nm === '임대/매도 희망'; }
   async function dbSaveLive(tok, payload) {
     var out = { ok: true, ver: 'v4', sheets: [] }, rest = [];
     for (var a = 0; a < ((payload && payload.sheets) || []).length; a++) {
-      var sp = payload.sheets[a], nm = String(sp.name).trim(), T = TABS[nm]; if (!T) { rest.push(sp); continue; }
+      var sp = payload.sheets[a], nm = String(sp.name).trim(), T = TABS[nm];
+      if (!T && isSmall(nm)) {   // 작은 탭: 데이터베이스(sheet_tabs)에 칸별 충돌 검사와 함께
+        var rs = await sb.rpc('small_tab_save', { p_tab: sp.name, p_items: (sp.ops || []).map(function (op) { return { k: op.k, op: op.op, old: op.old || [], neu: op.neu || [] }; }) });
+        if (rs.error && /SMALL_OFF/.test(rs.error.message)) { rest.push(sp); continue; }   // 작은 탭 전환 전: 예전처럼 시트에
+        if (rs.error) throw new Error(rs.error.message);
+        out.sheets.push({ name: sp.name, failed: (rs.data && rs.data.failed) || [], conflicts: (rs.data && rs.data.conflicts) || [] }); continue;
+      }
+      if (!T) { rest.push(sp); continue; }
       var items = [], miss = [], ids = {}, used = {}, obj = function (arr) { var o = {}; T.c.forEach(function (x, i) { o[x[1]] = arr && arr[i] != null ? String(arr[i]) : ''; }); return o; };
       for (var b = 0; b < (sp.ops || []).length; b++) {
         var op = sp.ops[b];
@@ -191,7 +199,7 @@
     }
     if (rest.length) { var g = await tl('  └ GAS saveOps (작은 탭)', gas('saveOps', [tok, { sheets: rest }])); if (g && !g.ok) throw new Error(g.error || '저장 실패'); out.sheets = out.sheets.concat((g && g.sheets) || []); }
     try { var v = await dbVer(); if (v.ver) out.v = v.ver; } catch (e) { }
-    mirrorSoon(tok, ((payload && payload.sheets) || []).map(function (sp) { return String(sp.name).trim(); }).filter(function (n) { return TABS[n]; }));
+    mirrorSoon(tok, ((payload && payload.sheets) || []).map(function (sp) { return String(sp.name).trim(); }).filter(function (n) { return TABS[n] || isSmall(n); }));
     try { var mv = keyMoves(payload, out); if (Object.keys(mv).length) gas('keyMove', [tok, mv]).catch(function (e) { console.warn('사진·즐겨찾기 번호 옮기기 실패', e); }); } catch (e) { }
     return out;
   }
