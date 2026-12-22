@@ -2277,7 +2277,7 @@ window.MGR = (function () {
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
   try { var sv = JSON.parse(localStorage.getItem(KEY + '.show') || 'null'); if (sv) SHOW = sv; } catch (e) { }
   var OPENFAV = /[#&]fav=1/.test(location.hash), OPENBRIEF = /[#&]brief=1/.test(location.hash);   // 매니저의 「브리핑 만들기」 → 즐겨찾기 창 또는 브리핑 화면을 바로 엶   // 매니저(다움 매물 리스트)의 「브리핑 만들기」 → 즐겨찾기 창을 바로 엶
-  var m = /[#&]mgr=([0-9a-f]{40,})/.exec(location.hash);
+  var m = /[#&]mgr=(sb|[0-9a-f]{40,})/.exec(location.hash);
   if (m) { S = { tok: m[1], me: null }; save(); try { history.replaceState(null, '', location.pathname + location.search + '#map'); } catch (e) { } }
   if (S && S.exp && S.exp < Date.now()) S = null;
   function save() { try { if (S) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); } catch (e) { } }
@@ -2289,7 +2289,24 @@ window.MGR = (function () {
     if (api === 'feed') return Promise.race([call0(b), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('서버가 100초 넘게 답하지 않음 (잠시 뒤 새로고침)')); }, 100000); })]);   /* 매물 목록이 끝없이 「불러오는 중…」으로 남지 않게 */
     return call0(b);
   }
+  /* 새 매물 리스트(r-daum.com/m)와 같은 로그인(Supabase) — 같은 주소(r-daum.com)라 로그인 상태를 함께 씀. 매니저 모드일 때만 불러옴 */
+  var SBC = null;
+  function sbc() {
+    if (SBC) return SBC;
+    SBC = new Promise(function (res, rej) {
+      var need = []; if (!window.DAUM_CFG) need.push('/m/config.js'); if (!window.supabase) need.push('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+      var i = 0; (function next() {
+        if (i >= need.length) { try { var C = window.DAUM_CFG; return res(window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'daum-m-auth' } })); } catch (e) { return rej(e); } }
+        var sc = document.createElement('script'); sc.src = need[i++]; sc.onload = next; sc.onerror = function () { SBC = null; rej(new Error('로그인 도구를 불러오지 못했습니다')); }; document.head.appendChild(sc);
+      })();
+    });
+    return SBC;
+  }
+  function tokP() {   // 1시간마다 바뀌는 로그인 열쇠를 매번 최신으로
+    return sbc().then(function (c) { return c.auth.getSession(); }).then(function (r) { var t = r && r.data && r.data.session && r.data.session.access_token; if (!t) { if (typeof expire === 'function') expire(); throw new Error('LOGIN'); } return 'sb:' + t; });
+  }
   function call0(b) {
+    if (S && S.tok === 'sb' && !/^sb:/.test(String(b.tok || ''))) return tokP().then(function (tk) { b.tok = tk; return call0(b); });
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.text(); })
       .then(function (t) { try { return JSON.parse(t); } catch (x) { var m = /<title>([^<]*)|TypeError[^<]*|Exception[^<]*|오류[^<]{0,80}/.exec(t); throw new Error('서버 응답 오류 (' + (m ? (m[1] || m[0]) : t.slice(0, 120).replace(/<[^>]+>/g, ' ')) + ')'); } })
       .then(function (j) { if (j && j.ok === false && /LOGIN_REQUIRED/.test(j.error || '')) { expire(); throw new Error('LOGIN'); } return j; });
@@ -2642,10 +2659,17 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var dv = ''; try { dv = localStorage.getItem('daum-dev') || ''; } catch (x) { }   // 등록 PC: 이 브라우저의 기기번호 (직원은 관리자가 허용한 PC에서만 로그인)
       if (!/^[0-9a-f]{32}$/.test(dv)) { var ar = new Uint8Array(16); crypto.getRandomValues(ar); dv = Array.prototype.map.call(ar, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('daum-dev', dv); } catch (x) { } }
       var ua = navigator.userAgent || '', inf = '홈페이지 · ' + (/Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : '기타') + ' · ' + (/Edg\//.test(ua) ? 'Edge' : /Whale/.test(ua) ? 'Whale' : /Chrome\//.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '브라우저') + ' · ' + screen.width + '×' + screen.height;
-      call('login', { id: f.id.value, pw: f.pw.value, dev: dv, info: inf }).then(function (j) {
-        if (!j || !j.ok) { f.querySelector('.err').textContent = (j && j.error || '로그인 실패').replace(/^Error:\s*/, ''); return; }
-        S = { tok: j.tok, exp: j.exp, me: j.me }; save(); location.hash = 'map'; location.reload();
-      }).catch(function () { f.querySelector('.err').textContent = '서버에 연결하지 못했습니다'; });
+      var uid = String(f.id.value || '').trim().toLowerCase(), pw = String(f.pw.value || '').trim();   // 새 매물 리스트와 같은 아이디·비밀번호 (데이터베이스 로그인)
+      sbc().then(function (c) {
+        return c.auth.signInWithPassword({ email: uid + '@staff.r-daum.com', password: pw }).then(function (r) {
+          if (r.error) throw new Error(/invalid login/i.test(r.error.message) ? '아이디 또는 비밀번호가 맞지 않습니다' : r.error.message);
+          return c.rpc('bind_device', { p_dev: dv, p_info: inf });
+        }).then(function (r) {
+          if (r.error) throw new Error(r.error.message);
+          var q = r.data || {}; if (!q.ok) { c.auth.signOut(); throw new Error(q.why === 'device' ? '등록되지 않은 PC입니다. 관리자에게 이 PC 승인을 요청하세요 (기기번호 ' + dv.slice(0, 8) + ')' : '직원 계정을 찾지 못했습니다. 관리자에게 문의하세요'); }
+          S = { tok: 'sb', me: null }; save(); location.hash = 'map'; location.reload();
+        });
+      }).catch(function (e) { f.querySelector('.err').textContent = String(e && e.message || e || '로그인 실패').replace(/^Error:\s*/, ''); });
     };
     setTimeout(function () { f.id.focus(); }, 50);
   }
