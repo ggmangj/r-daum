@@ -25,9 +25,10 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div'); b.id = 'tlBox'; b.dataset.open = '0';
     b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:100000;font:12px/1.45 monospace;background:#1d2a30;color:#e8eef0;border-radius:10px;max-height:60vh;overflow:auto;box-shadow:0 4px 18px #0005';
-    b.innerHTML = '<div style="padding:5px 10px;cursor:pointer;font-family:sans-serif">⏱ 시간 기록</div><pre style="margin:0;padding:0 10px 10px;display:none;white-space:pre"></pre>';
-    b.firstChild.onclick = function () { var o = b.dataset.open === '1'; b.dataset.open = o ? '0' : '1'; b.querySelector('pre').style.display = o ? 'none' : 'block'; tlPaint(); };
+    b.innerHTML = '<div style="position:sticky;top:0;background:#1d2a30;padding:5px 10px;cursor:pointer;font-family:sans-serif;display:flex;justify-content:space-between;gap:14px"><span>⏱ 시간 기록</span><span data-x style="display:none;font-weight:bold">× 닫기</span></div><pre style="margin:0;padding:0 10px 10px;display:none;white-space:pre"></pre>';
+    b.firstChild.onclick = function () { var o = b.dataset.open === '1'; b.dataset.open = o ? '0' : '1'; b.querySelector('pre').style.display = o ? 'none' : 'block'; b.querySelector('[data-x]').style.display = o ? 'none' : ''; tlPaint(); };   // 제목줄은 위에 고정 → 내려도 닫을 수 있음
     document.body.appendChild(b);
+    b.style.display = 'none'; setInterval(function () { try { b.style.display = typeof ME !== 'undefined' && ME && ME.owner ? '' : 'none'; } catch (e) { } }, 2000);   // ⏱ 시간 기록은 최고관리자에게만
     // 목록 표가 처음 그려지는 순간 기록
     var mo = new MutationObserver(function () { var t = document.querySelector('#t tbody tr td:not(.empty)'); if (t && !window.__TL_LIST) { window.__TL_LIST = performance.now(); tlPaint(); mo.disconnect(); } });
     mo.observe(document.body, { subtree: true, childList: true });
@@ -147,6 +148,24 @@
     var r = await sb.from(T.v).select(cols.join(',')).eq(pk, id).range(0, 0); if (r.error || !r.data || !r.data[0]) return null;
     return T.c.map(function (x) { return val(r.data[0][x[1]], x[2]); });
   }
+  /* 저장 직후 시트 사본·홈페이지에 바로 반영 (1.5초 모아서 한 번) */
+  var mirT = null, mirTabs = {};
+  function mirrorSoon(tok, tabs) {
+    if (!CFG.live) return; (tabs || []).forEach(function (t) { mirTabs[t] = 1; }); clearTimeout(mirT);
+    mirT = setTimeout(function () { var t = Object.keys(mirTabs); mirTabs = {}; gas('mirrorNow', [tok, t]).catch(function (e) { console.warn('시트 사본 바로 반영 실패 (5분 자동 복사로 반영됨)', e); }); }, 1500);
+  }
+  /* 동·지번·층을 고쳐 매물번호가 바뀐 줄 → 예전 번호: 새 번호 (사진·즐겨찾기 옮기기, 예전 시트 저장과 같은 규칙) */
+  function keyMoves(payload, out) {
+    var mv = {}, bad = {}; (out.sheets || []).forEach(function (s) { (s.failed || []).concat(s.conflicts || []).forEach(function (f) { bad[s.name + '|' + f.k] = 1; }); });
+    if (typeof hidOf !== 'function') return mv;
+    ((payload && payload.sheets) || []).forEach(function (sp) {
+      var T = TABS[String(sp.name).trim()]; if (!T) return; var H = T.c.map(function (x) { return x[0]; }), g = H.indexOf('구'), d = H.indexOf('동'), j = H.indexOf('지번'), f = H.indexOf('층');
+      if (d < 0 || j < 0 || f < 0) return;
+      var key = function (v) { v = (v || []).map(function (x) { return x == null ? '' : String(x); }); return hidOf(g >= 0 ? v[g] : '', v[d].replace(/\s+/g, ''), v[j], v[f]); };
+      (sp.ops || []).forEach(function (o) { if (o.op !== 'upd' || bad[sp.name + '|' + o.k] || !o.old || !o.neu) return; var a = key(o.old), b = key(o.neu); if (a !== b) mv[a] = b; });
+    });
+    return mv;
+  }
   async function dbSaveLive(tok, payload) {
     var out = { ok: true, ver: 'v4', sheets: [] }, rest = [];
     for (var a = 0; a < ((payload && payload.sheets) || []).length; a++) {
@@ -171,6 +190,8 @@
     }
     if (rest.length) { var g = await tl('  └ GAS saveOps (작은 탭)', gas('saveOps', [tok, { sheets: rest }])); if (g && !g.ok) throw new Error(g.error || '저장 실패'); out.sheets = out.sheets.concat((g && g.sheets) || []); }
     try { var v = await dbVer(); if (v.ver) out.v = v.ver; } catch (e) { }
+    mirrorSoon(tok, ((payload && payload.sheets) || []).map(function (sp) { return String(sp.name).trim(); }).filter(function (n) { return TABS[n]; }));
+    try { var mv = keyMoves(payload, out); if (Object.keys(mv).length) gas('keyMove', [tok, mv]).catch(function (e) { console.warn('사진·즐겨찾기 번호 옮기기 실패', e); }); } catch (e) { }
     return out;
   }
 
@@ -185,7 +206,7 @@
       if (failMsg) try { if (typeof msg === 'function') msg(failMsg + ' (' + (e && e.message || e) + ')', 1); } catch (x) { }
     });
   }
-  function favSheet(fn, args) { sheetLater('즐겨찾기', fn, args); }
+  function favSheet(fn, args) { if (!CFG.live) sheetLater('즐겨찾기', fn, args); else mirrorSoon(args[0], ['fav']); }   // 전환 후: 시트 즐겨찾기는 데이터베이스가 5분마다 복사
   function sheetLaterDo(label, job, failMsg) {
     bgQ = bgQ.then(function () { return tl('  └ 시트에도 ' + label + ' 저장', job()); }).catch(function (e) {
       console.warn(label + ' 시트 저장 실패 (데이터베이스엔 저장됨)', e);
@@ -195,8 +216,15 @@
 
   /* ── 사진 목록은 아직 드라이브(GAS) — 사진 개수도 같은 한 번의 호출로 (예전엔 두 번 물어봄) ── */
   var phxP = null, phxAt = 0;
+  async function phxDb() {   // 전환 후: 사진 목록 데이터베이스 (photo_sets) — 매물번호 → 사진 ID 순서
+    var out = {}, from = 0;
+    for (;;) { var r = await sb.from('photo_sets').select('listing_key,fids').range(from, from + 999); if (r.error) throw new Error(r.error.message);
+      (r.data || []).forEach(function (x) { if (x.fids && x.fids.length) out[String(x.listing_key).toUpperCase()] = x.fids; }); if (!r.data || r.data.length < 1000) break; from += 1000; }
+    if (!Object.keys(out).length) throw new Error('사진 목록이 비어 있음');   // 아직 dbPhotoSeed 전이면 매니저 서버에서
+    return out;
+  }
   function phxIndex(tok) {
-    if (!phxP || Date.now() - phxAt > 20000) { phxAt = Date.now(); phxP = gas('photoIndex', [tok]).catch(function (e) { phxP = null; throw e; }); }
+    if (!phxP || Date.now() - phxAt > 20000) { phxAt = Date.now(); phxP = (CFG.live ? tl('  └ 사진 목록 (데이터베이스)', phxDb()).catch(function () { return gas('photoIndex', [tok]); }) : gas('photoIndex', [tok])).catch(function (e) { phxP = null; throw e; }); }
     return phxP;
   }
   /* ── 추천 매물·병의원 지도 분리: 데이터베이스에서 읽음. 방금 바꾼 건 자동 복사 전까지 화면에 기억 ── */
@@ -294,6 +322,13 @@
     },
     myFavs: async function () { return favList(); },
     photoIndex: function (tok) { return phxIndex(tok); },
+    listPhotos: async function (tok, id) {   // 보기용: 데이터베이스에서 바로 (수정창 사진 줄 등)
+      if (!CFG.live) return gas('listPhotos', [tok, id]);
+      try { var r = await sb.from('photo_sets').select('fids').eq('listing_key', String(id || '').toUpperCase()).range(0, 0); if (r.error) throw r.error;
+        return ((r.data && r.data[0] && r.data[0].fids) || []).map(function (f, i) { return { fid: f, n: i + 1, name: '' }; }); }
+      catch (e) { return gas('listPhotos', [tok, id]); }
+    },
+    listPhotosLive: function (tok, id) { return gas('listPhotos', [tok, id]); },   // 사진 편집용: 드라이브에서 직접 (지우기·순서 저장 전 정확한 목록)
     getMeta: async function (tok) {
       var r = await Promise.all([phxIndex(tok), featSeps()]), photos = {};
       Object.keys(r[0] || {}).forEach(function (k) { var L = r[0][k]; if (L && L.length) photos[k] = L.length; });
@@ -307,7 +342,7 @@
       var st = act === 'del' ? '삭제' : act === 'memo' ? d.status : act;
       var r = await sb.rpc('dev_set', { p_user: d.user_id, p_dev: d.dev, p_status: st, p_memo: act === 'memo' ? String(memo || '').slice(0, 60) : null });
       if (r.error) throw new Error(r.error.message);
-      sheetLaterDo('PC 승인', async function () {   // 시트(예전 매니저가 보는 등록 PC 탭)에 같은 PC가 있으면 같이 바꿈
+      if (!CFG.live) sheetLaterDo('PC 승인', async function () {   // 전환 후: 예전 매니저 PC 목록은 안 씀   // 시트(예전 매니저가 보는 등록 PC 탭)에 같은 PC가 있으면 같이 바꿈
         var L = await gas('listDevices', [tok]), code = String(d.dev).slice(0, 6).toUpperCase();
         var hit = (L || []).filter(function (x) { return x.id === d.user_id && x.code === code && String(x.info || '') === String(d.info || ''); })[0];
         if (hit) await gas('setDevice', [tok, hit.row, act, memo]);

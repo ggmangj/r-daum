@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>다움 매물 리스트 · 새 주소 시험판</title>
+<title>다움 매물 리스트</title>
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="daum-db.js?v=9"></script>
+<script src="daum-db.js?v=12"></script>
 <script>
 /* 구글 웹앱(다른 사이트 iframe)에서는 크롬 설정에 따라 localStorage 접근이 막혀 오류가 납니다 → 메모리 저장소로 대체 */
 const __LS=(()=>{try{const s=window.localStorage;s.setItem('__t','1');s.removeItem('__t');return s}catch(e){const m=new Map();window.__LS_MEM=true;
@@ -1713,7 +1713,7 @@ $('save').onclick=async()=>{const RS=rrSnap();const sh=cur();if(editId&&!edRow(s
     if(!o){if(list.some(p=>p.f))msg('사진을 올리려면 동·지번·층을 입력해야 합니다. 사진은 올라가지 않았습니다',1);return}
     const pid=String(o.id).toUpperCase(),keep=!!($('phorig')&&$('phorig').checked);
     if(list.some(p=>p.cp)){PJOB[pid]={id:pid,total:list.length,done:0,step:'사진 복사 중'};phBar();   // 공클 사진 복사본 만들기 → 기존 사진 뒤에 이어서 저장
-      Promise.all([run('copyPhotos',pid,list.filter(p=>p.cp).map(p=>p.fid)),run('listPhotos',pid).catch(()=>[])]).then(([m,have])=>{delete PJOB[pid];
+      Promise.all([run('copyPhotos',pid,list.filter(p=>p.cp).map(p=>p.fid)),run('listPhotosLive',pid).catch(()=>[])]).then(([m,have])=>{delete PJOB[pid];
         const L2=(have||[]).map(p=>({fid:p.fid})).concat(list.map(p=>p.cp?(m[p.fid]?{fid:m[p.fid]}:null):p).filter(Boolean)).slice(0,10);phFromForm(pid,L2,keep)})
       .catch(e=>{delete PJOB[pid];phBar();msg(pid+' 사진 복사 실패: '+(e.message||e)+' — 사진 버튼으로 다시 올려 주세요',1)});return}
     if(was==='ok'&&wasId===pid)phFromForm(pid,list,keep);
@@ -2727,7 +2727,7 @@ async function openPhotos(rowId,files,auto){const sh=cur();if(!sh)return;const o
   const r=sh.rows.find(x=>x.id===rowId),ix=h=>sh.cols.findIndex(c=>(c||'').trim()===h),g=h=>{const i=ix(h);return i<0?'':(r.c[i]||'')};
   $('pht').textContent='사진 · '+PH.id+' · '+[g('동'),g('지번'),g('층')].filter(Boolean).join(' ');
   $('phgrid').innerHTML='<p style="grid-column:1/-1;color:#888">사진 불러오는 중…</p>';phMsg('');$('phov').classList.add('show');
-  try{const L=await run('listPhotos',PH.id);PH.items=L.map(p=>({fid:p.fid,url:'https:\/\/drive.google.com/thumbnail?id='+p.fid+'&sz=w400'}));phRender();if(files&&files.length){await phAdd(files);if(auto)$('phsave').onclick()}}
+  try{const L=await run('listPhotosLive',PH.id);PH.items=L.map(p=>({fid:p.fid,url:'https:\/\/drive.google.com/thumbnail?id='+p.fid+'&sz=w400'}));phRender();if(files&&files.length){await phAdd(files);if(auto)$('phsave').onclick()}}
   catch(e){$('phgrid').innerHTML='<p style="grid-column:1/-1;color:#d92d20">불러오기 실패: '+esc(e.message||String(e))+'</p>'}}
 function phRender(){const g=$('phgrid');
   g.innerHTML=PH.items.length?PH.items.map((it,i)=>`<div class="phit${it.fid?'':' new'}" draggable="true" data-i="${i}"><img src="${it.url}" alt="" referrerpolicy="no-referrer"><span class="phn">${i+1}${i?'':' 대표'}</span><button class="phx" data-x="${i}" title="빼기">✕</button></div>`).join(''):'<p style="grid-column:1/-1;color:#888">아직 사진이 없습니다.</p>';
@@ -2852,8 +2852,8 @@ async function bulkGsToOwn(){
   const om=hidMap(own);let done=0,phN=0,ftN=0,fail=0;
   for(const x of plan){const o=om.get(x.rowId);if(!o){fail++;continue}const pid=String(o.id).toUpperCase();
     msg(`공클 → 우리 매물 ${++done}/${plan.length} · ${pid} 처리 중…`);
-    try{if(x.photo==='new'||!PHC[pid]){const fids=PHX[x.gid]||(await run('listPhotos',x.gid)).map(p=>p.fid);
-        if(fids.length){const have=PHC[pid]?(await run('listPhotos',pid)).map(p=>p.fid):[];
+    try{if(x.photo==='new'||!PHC[pid]){const fids=PHX[x.gid]||(await run('listPhotosLive',x.gid)).map(p=>p.fid);
+        if(fids.length){const have=PHC[pid]?(await run('listPhotosLive',pid)).map(p=>p.fid):[];
           if(!have.length){const m=await run('copyPhotos',pid,fids.slice(0,10)),fl=fids.slice(0,10).map(f=>m[f]).filter(Boolean);
             if(fl.length){const r2=await run('finalizePhotos',pid,fl);PHX[pid]=fl;PHC[pid]=r2.count;phN++}}}}
       if(x.ft&&!FEAT[pid]&&o.pub){const r3=await run('setFeatured',pid,true);FEAT=r3.feats||FEAT;ftN++}}
@@ -2870,7 +2870,7 @@ async function phJob(id,items,keepOrig){if(PJOB[id])return;const J=PJOB[id]={id,
   if(origs.length)phPool(origs,2,async it=>{try{await run('uploadOriginal',id,await phRead(it.file),it.name)}catch(e){}})}
 async function phQuick(id,files){if(PJOB[id])return;const list=[...files].filter(f=>String(f.type).indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));if(!list.length)return;
   PJOB[id]={id,total:list.length,done:0,step:'준비 중'};phBar();let have=[],news=[];
-  try{const [L]=await Promise.all([run('listPhotos',id),phPool(list,3,async(f,m)=>{try{news[m]={data:await phResize(f),file:f,name:f.name}}catch(e){}})]);have=L.map(p=>({fid:p.fid}))}
+  try{const [L]=await Promise.all([run('listPhotosLive',id),phPool(list,3,async(f,m)=>{try{news[m]={data:await phResize(f),file:f,name:f.name}}catch(e){}})]);have=L.map(p=>({fid:p.fid}))}
   catch(e){delete PJOB[id];phBar();msg(id+' 사진 준비 실패: '+(e.message||e),1);return}
   news=news.filter(Boolean).slice(0,Math.max(0,10-have.length));delete PJOB[id];
   if(!news.length){phBar();msg('사진은 10장까지라 더 올리지 못했습니다',1);return}
@@ -3412,6 +3412,5 @@ else if(IN_GAS){if(TOKEN){try{PREGD=run0('getData',TOKEN,gsCfg().names.filter(n=
 
 </script>
 <style>/* 계약 창 촘촘하게 (한 화면에 보이도록) */#ctov .modal.ctM{padding-top:10px;padding-bottom:10px}#ctov .ctM .mhead{margin-bottom:6px}#ctov .cfSec{margin:8px 0 5px;padding:5px 10px;font-size:13.5px}#ctov .ctL>.cfSec:first-child,#ctov .ctR>.cfSec:first-child{margin-top:0}#ctov .cfm{gap:5px 8px;margin-bottom:4px}#ctov .cfm label{gap:2px;font-size:12px}#ctov .cfm input,#ctov .cfm select{height:32px}#ctov .cfm input,#ctov .cfm select,#ctov .cfm textarea{font-size:14px}#ctov .prd{margin:3px 0;gap:6px}#ctov .prd input{height:32px}#ctov .prd label{gap:2px;font-size:12px}#ctov .prd .pv{padding-bottom:8px}#ctov .prow{padding:3px 10px;margin-bottom:4px}#ctov .prow input:not([type=checkbox]){height:32px}#ctov .paySum{padding:2px 10px}#ctov .paySum b{padding:5px 10px;font-size:14.5px}#ctov .feeWho{margin:4px 0 0!important;padding-bottom:2px!important}#ctov .feeSum{padding:6px 10px!important}#ctov .docL .dl{padding:4px 10px;margin-bottom:4px}#ctov .cfSec .hBtns{margin-left:auto;display:flex;gap:6px}#ctov .prow{border-left:0!important;border-radius:8px}#ctov .prow .pkL{position:relative;padding-left:12px}#ctov .prow .pkL::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#c5ccd6}#ctov .prow.pk-c .pkL::before{background:#1f5eff}#ctov .prow.pk-m .pkL::before{background:#7c3aed}#ctov .prow.pk-b .pkL::before{background:#16a34a}#ctov .prow.pk-p .pkL::before{background:#c2410c}#ctov .prow.pk-k .pkL::before{background:#9a5b13}#ctov #c_kr .prow[hidden]{display:none}#ctov .prow.pk-p{margin-left:0}#ctov .prd .pl{position:relative;padding-left:12px}#ctov .prd .pl::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-9px;border-radius:50%;background:#0f8a4f}#ctov .cfm select,#ctov .prow select{padding-top:0;padding-bottom:0;line-height:normal}#ctov .krSw{display:inline-flex;border:1.5px solid #d9c3a5;border-radius:999px;overflow:hidden;background:#fff}#ctov .krSw button{border:0;background:none;padding:3px 11px;font-size:12px;font-weight:700;color:#8a6a45;cursor:pointer}#ctov .krSw button.on{background:#9a5b13;color:#fff}#ctov #c_krBody[hidden],#ctov .hBtn[hidden]{display:none}#ctov .prow,#ctov .prow.pk-p,#ctov .prow:has(input[type=checkbox]:checked),#ctov .prow.pk-k:has(input[type=checkbox]:checked){background:#fafbfd!important}#ctov .docL .dl{background:#fafbfd;border:0}.chip.k-kr{background:#f6ede2;border-color:#9a5b13;color:#7a4510}.chip.solid{border-left-width:3px}.chip.k-ct.solid{background:#e6edfd;color:#1a47b8;border-left-color:#1f5eff}.chip.k-mid.solid{background:#f0e8fc;color:#5b21b6;border-left-color:#7c3aed}.chip.k-bal.solid{background:#e2f4e9;color:#166534;border-left-color:#16a34a}.chip.k-kr.solid{background:#f6ede2;color:#7a4510;border-left-color:#9a5b13}.chip.k-fee.solid{background:#fdf1cf;color:#7a5200;border-left-color:#d4a017}.chip.k-fee.solid.paid{background:#fff9ea;color:#9a7a3a;border-left-color:#e6c76a}.chip.k-kr,.chip.k-kr.solid{background:#fce8f1;color:#9d174d;border-color:#db2777;border-left-color:#db2777}#ctov .cfSec.s-kr{--c:#be185d}#ctov .prow.pk-k .pkL{color:#9d174d}#ctov .prow.pk-k .pkL::before{background:#db2777}#ctov .krSw{border-color:#f3b6d0}#ctov .krSw button{color:#9d174d}#ctov .krSw button.on{background:#be185d;color:#fff}.ctTbl td.krCell b{color:#be185d}</style>
-<div style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#294652;color:#fff;font:12px sans-serif;padding:5px 10px;border-radius:12px;opacity:.85;pointer-events:none">새 주소 시험판 · 목록은 데이터베이스에서 · 저장 반영은 최대 5분 늦을 수 있음</div>
 </body>
 </html>
