@@ -28,6 +28,7 @@
     b.innerHTML = '<div style="padding:5px 10px;cursor:pointer;font-family:sans-serif">⏱ 시간 기록</div><pre style="margin:0;padding:0 10px 10px;display:none;white-space:pre"></pre>';
     b.firstChild.onclick = function () { var o = b.dataset.open === '1'; b.dataset.open = o ? '0' : '1'; b.querySelector('pre').style.display = o ? 'none' : 'block'; tlPaint(); };
     document.body.appendChild(b);
+    b.style.display = 'none'; setInterval(function () { try { b.style.display = typeof ME !== 'undefined' && ME && ME.owner ? '' : 'none'; } catch (e) { } }, 2000);   // ⏱ 시간 기록은 최고관리자에게만
     // 목록 표가 처음 그려지는 순간 기록
     var mo = new MutationObserver(function () { var t = document.querySelector('#t tbody tr td:not(.empty)'); if (t && !window.__TL_LIST) { window.__TL_LIST = performance.now(); tlPaint(); mo.disconnect(); } });
     mo.observe(document.body, { subtree: true, childList: true });
