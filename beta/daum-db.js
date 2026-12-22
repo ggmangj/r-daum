@@ -139,6 +139,41 @@
   }
   window.__dbSave = dbSave;
 
+  /* 전환 후(config.js에 live: true): 데이터베이스가 원본 — 매물 5개 탭은 데이터베이스에만 저장, 나머지 작은 탭은 예전처럼 매니저 서버로
+     돌려주는 모양은 예전 시트 저장(saveOps)과 같음 → 화면 코드(충돌 안내 등)는 그대로 */
+  var MISS = '원래 줄을 찾지 못함 (다른 직원이 지웠거나 위치·층을 바꿈)';
+  async function curRow(T, id) {
+    var cols = T.c.map(function (x) { return x[1]; }), pk = PK(T);
+    var r = await sb.from(T.v).select(cols.join(',')).eq(pk, id).range(0, 0); if (r.error || !r.data || !r.data[0]) return null;
+    return T.c.map(function (x) { return val(r.data[0][x[1]], x[2]); });
+  }
+  async function dbSaveLive(tok, payload) {
+    var out = { ok: true, ver: 'v4', sheets: [] }, rest = [];
+    for (var a = 0; a < ((payload && payload.sheets) || []).length; a++) {
+      var sp = payload.sheets[a], nm = String(sp.name).trim(), T = TABS[nm]; if (!T) { rest.push(sp); continue; }
+      var items = [], miss = [], ids = {}, used = {}, obj = function (arr) { var o = {}; T.c.forEach(function (x, i) { o[x[1]] = arr && arr[i] != null ? String(arr[i]) : ''; }); return o; };
+      for (var b = 0; b < (sp.ops || []).length; b++) {
+        var op = sp.ops[b];
+        if (op.op === 'add') { items.push({ k: op.k, op: 'add', neu: obj(op.neu) }); continue; }
+        var F = await findRows(T, op.old || []), row = pickRow(F, T, op.old || [], used);
+        if (!row) { miss.push({ k: op.k, why: MISS }); continue; }
+        used[row[F.pk]] = 1; ids[op.k] = String(row[F.pk]);
+        items.push({ k: op.k, op: op.op, id: String(row[F.pk]), old: obj(op.old), neu: op.op === 'upd' ? obj(op.neu) : undefined });
+      }
+      var res = { failed: [], conflicts: [] };
+      if (items.length) { var r = await sb.rpc('save_tab', { p_sheet: nm, p_items: items }); if (r.error) throw new Error(r.error.message); res = r.data || res; }
+      var cf = [];
+      for (var c = 0; c < (res.conflicts || []).length; c++) {
+        var x = res.conflicts[c], ix = function (col) { for (var i = 0; i < T.c.length; i++) if (T.c[i][1] === col) return i; return -1; };
+        cf.push({ k: x.k, cols: (x.cols || []).map(function (y) { return { c: ix(y.col), h: y.h, now: y.now, mine: y.mine }; }).filter(function (y) { return y.c >= 0; }), row: ids[x.k] ? await curRow(T, ids[x.k]) : null });
+      }
+      out.sheets.push({ name: sp.name, failed: miss.concat(res.failed || []), conflicts: cf });
+    }
+    if (rest.length) { var g = await tl('  └ GAS saveOps (작은 탭)', gas('saveOps', [tok, { sheets: rest }])); if (g && !g.ok) throw new Error(g.error || '저장 실패'); out.sheets = out.sheets.concat((g && g.sheets) || []); }
+    try { var v = await dbVer(); if (v.ver) out.v = v.ver; } catch (e) { }
+    return out;
+  }
+
   /* ── 최신 버전 번호 (데이터베이스) ── */
   async function dbVer() { var r = await sb.rpc('get_version'); if (r.error) throw new Error(r.error.message); return r.data || {}; }
 
@@ -251,6 +286,7 @@
     },
     appUrl: async function () { return location.origin + location.pathname; },
     saveOps: async function (tok, payload) {
+      if (CFG.live) return dbSaveLive(tok, payload);   // 전환 후
       var res = await gas('saveOps', [tok, payload]);   // 시험 기간: 시트(원본)에 먼저 저장
       try { var d = await tl('  └ 데이터베이스 동시 저장', dbSave(payload, res)); window.__lastDbSave = d; } catch (e) { console.warn('데이터베이스 동시 저장 실패 (5분 안에 자동 복사로 맞춰짐)', e); }
       try { var v = await dbVer(); if (res && v.ver) res.v = v.ver; } catch (e) { }   // 내 저장으로 바뀐 버전은 「다른 직원 저장」으로 보지 않게
