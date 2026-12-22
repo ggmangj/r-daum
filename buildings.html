@@ -6642,7 +6642,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         $('bkWt').textContent = '매물 상세 만드는 중… ' + (k + 1) + ' / ' + ids.length;
       }
       bkT('임대현황·토지이용');
-      await bkWait(function () { return !it.bldBusy && [].every.call(DT.el.querySelectorAll('.dtGal img'), function (im) { return im.complete; }); }, 12000);
+      var gal = [].slice.call(DT.el.querySelectorAll('.dtGal img'));   /* 작은 사진은 「보일 때 받기(lazy)」라 숨은 상세 창에서는 영영 안 받아져 12초를 채웠음 → 바로 받게 하고, 화면에 안 그려지는 사진은 기다리지 않음 */
+      gal.forEach(function (im) { if (im.loading === 'lazy') im.loading = 'eager'; });
+      await bkWait(function () { return !it.bldBusy && gal.every(function (im) { return im.complete || !im.getClientRects().length; }); }, 12000);
       bkT('건축물대장·사진');
       await bkWait(function () { var h = $('dtMap'); return !h || h.querySelector('.walkTag') || h.querySelector('img'); }, 6000);
       await bkSleep(700);
