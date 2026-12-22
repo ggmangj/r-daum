@@ -2042,7 +2042,7 @@ body.bookMode{overflow:hidden}
 .bkFoot div:first-child{color:#fff;font-weight:700}
 .bkKd{display:inline-block;font-style:normal;font-size:.78em;font-weight:800;line-height:1;padding:3px 6px 2px;border-radius:4px;margin-right:6px;vertical-align:1px;color:#fff;background:#185FA5}.bkKd.s{background:#A32D2D}.bkRr>.bkIn.bkRr0,.bkRr.bkNoRr>.bkIn.bkRr1{display:none!important}.bkRr.bkNoRr>.bkIn.bkRr0{display:block!important}.bkAddOff,.bkNoAdd .dtAdd,.bkNoAdd .flAdd{display:none!important}.bkNoAdd .flvR.ad:not(.me){background:none!important;box-shadow:none!important}.bkNoAdd .flvR.me.ad{background:#FBEDEA!important;box-shadow:inset 3px 0 #B0452B!important}
 #bookView .bkSide .bkAd{display:flex;gap:6px;align-items:center;margin:-2px 0 6px 47px;font-size:11.5px;color:#E2C58F;cursor:pointer}
-.bkMapPg img{position:absolute;left:50%;top:50%;width:267mm;height:180mm;object-fit:contain;transform:translate(-50%,-50%) rotate(-90deg)}.bkMapPg.ev img{transform:translate(-50%,-50%) rotate(90deg)}
+.bkMapPg img{position:absolute;left:50%;top:50%;width:267mm;height:180mm;object-fit:contain;transform:translate(-50%,-50%) rotate(-90deg)}.bkMapPg.ev img{transform:translate(-50%,-50%) rotate(90deg)}.bkMapPg img:not([src]){display:none}.bkMapWait{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:15px;color:#6b7a80}@media print{.bkMapWait{display:none}}
 .bkMiss{padding:60mm 10mm;text-align:center;color:#5A6770;line-height:1.8}
 .bkMiss b{display:block;font-size:20px;color:#1C2A31;margin-bottom:6mm}
 @media print{
@@ -6548,10 +6548,33 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   function bkWait(ok, ms) { return new Promise(function (res) { var t0 = Date.now(); (function k() { var v = false; try { v = ok(); } catch (e) { } if (v || Date.now() - t0 > ms) res(v); else setTimeout(k, 250); })(); }); }
   function bkSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function bkMapFill() {   /* 받은 지도 그림을 맨 뒤 지도 쪽에 넣기 */
+    if (!BOOK || !BOOK.built) return;
+    var pgs = [].slice.call(document.querySelectorAll('#bkMain .bkMapPg'));
+    if (BOOK.maps) {
+      pgs.forEach(function (sec, i) { var im = sec.querySelector('img'), w = sec.querySelector('.bkMapWait'); if (im && !im.getAttribute('src') && BOOK.maps[i]) im.src = BOOK.maps[i]; if (w) w.remove(); });
+      var b = $('bkPdf'); if (b) b.disabled = false;
+    } else if (BOOK.mapFail) {
+      pgs.forEach(function (sec) { var w = sec.querySelector('.bkMapWait'); if (w) w.textContent = '지도 그림을 받지 못했습니다 — 매니저 화면에서 「상세」를 다시 눌러 주세요'; });
+      var b2 = $('bkPdf'); if (b2) b2.disabled = false;
+    }
+  }
   function bookStart() {
     if (BOOK) return;
     var o = bookDec(location.hash.replace(/^#book=/, ''));
     BOOK = { o: o || { ids: [] } };
+    if (o && o.mp) {   /* 매니저 화면이 지도 그림을 창끼리 바로 보내 줌 (드라이브를 거치지 않아 빠름) */
+      window.addEventListener('message', function (e) {
+        var d = e.data; if (!d || d.t !== 'daumBookMap' || d.ch !== o.mp) return;
+        var h = ''; try { h = new URL(e.origin).hostname; } catch (x) { }
+        if (!/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(h)) return;
+        try { e.source.postMessage({ t: 'daumBookGot', ch: o.mp }, e.origin); } catch (x) { }
+        if (BOOK.maps) return;
+        BOOK.maps = (d.maps || []).filter(function (u) { return /^data:image\/(jpeg|png);base64,/.test(String(u)); });
+        bkMapFill();
+      });
+      setTimeout(function () { if (BOOK && !BOOK.maps) { BOOK.mapFail = true; bkMapFill(); } }, 60000);
+    }
     document.body.classList.add('bookMode');
     var v = document.createElement('div'); v.id = 'bookView';
     v.innerHTML = '<div class="bkBar"><span class="bkTi">상세 브리핑</span><button type="button" class="bkPdf" id="bkPdf" disabled>🖨 PDF</button><button type="button" id="bkClose">닫기</button><span class="bkMsg" id="bkMsg">매물 상세를 만드는 중…</span></div>' +
@@ -6684,7 +6707,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     bookPrintCss();
     var cv = o.cv || {}, main = $('bkMain'), side = $('bkSide'), logo = (function () { var m = document.querySelector('.siteHead .dmLock'); return m ? m.outerHTML : '<b>DAUM REAL ESTATE</b>'; })();
     var today = new Date(), dt = today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일';
-    var pg = 2, list = toc.map(function (x) { var s = pg; pg += x.n; if (x.it) BKIT[x.k] = x.it; return { t: x.t, p: s, n: x.n, it: x.it, k: x.k, ad: x.ad, rr: x.rr }; }), mapN = (o.map || []).length,
+    var pg = 2, list = toc.map(function (x) { var s = pg; pg += x.n; if (x.it) BKIT[x.k] = x.it; return { t: x.t, p: s, n: x.n, it: x.it, k: x.k, ad: x.ad, rr: x.rr }; }), mapN = (o.map || []).length || (o.mp ? +o.mn || 0 : 0),
       MIXK = list.some(function (x) { return x.it && x.it.sale; }) && list.some(function (x) { return !(x.it && x.it.sale); });   /* 임대+매매 함께: 목록에 구분 표시 */
     var E = function (cls, v, ph) { return '<div class="bkE ' + cls + '" contenteditable="true" spellcheck="false" data-ph="' + esc(ph) + '">' + esc(v || '') + '</div>'; };
     main.innerHTML = '<section class="bkPg bkCover" data-p="1"><div class="bkCv"><div class="bkLogo"><div class="bkLg">' + logo + '</div><div class="bkOf"><b>부동산다움공인중개사사무소</b><div>작성일 ' + E('bkD', dt, '날짜') + '</div><div>담당자 ' + E('bkN', cv.name, '이름') + ' · ' + E('bkTel', cv.tel || '02-555-1165', '전화') + '</div></div></div>' +
@@ -6708,8 +6731,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       if (x[5]) { sec.classList.add('bkRr'); var bx2 = document.createElement('div'); bx2.className = 'bkIn bkRr0'; bx2.appendChild(x[5]); sec.appendChild(bx2); box.classList.add('bkRr1'); }   /* 임대 현황 넣은 쪽 / 뺀 쪽 */
       main.appendChild(sec);
     });
-    (o.map || []).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);   /* 짝수 쪽은 묶음이 오른쪽 → 지도 위쪽이 묶음 쪽으로 */
-      sec.innerHTML = '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">'; main.appendChild(sec); });
+    ((o.map && o.map.length) ? o.map : Array.apply(null, Array(mapN)).map(function () { return ''; })).forEach(function (f) { var sec = document.createElement('section'); sec.className = 'bkPg bkMapPg' + (p % 2 ? '' : ' ev'); sec.setAttribute('data-p', p++);   /* 짝수 쪽은 묶음이 오른쪽 → 지도 위쪽이 묶음 쪽으로 */
+      sec.innerHTML = f ? '<img alt="매물 지도" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(f) + '&sz=w2400">' : '<img alt="매물 지도"><div class="bkMapWait">지도 그림을 받는 중…</div>'; main.appendChild(sec); });
     var total = p - 1;
     side.innerHTML = '<button type="button" data-go="1"><i>1</i>표지</button>' + list.map(function (x) { return '<button type="button" data-go="' + x.p + '"><i>' + x.p + '–' + (x.p + (x.n || 2) - 1) + '</i>' + (MIXK ? '<em class="bkKd ' + (x.it && x.it.sale ? 's' : 'r') + '">' + (x.it && x.it.sale ? '매매' : '임대') + '</em>' : '') + bkSideT(x.t) + '</button>' + (x.ad > 0 ? '<label class="bkAd"><input type="checkbox" data-ad="' + x.k + '"> 같은 건물 추가 임대 ' + x.ad + '건 넣기</label>' : '') + (x.rr ? '<label class="bkAd"><input type="checkbox" data-rr="' + x.k + '" checked> 임대 현황 넣기</label>' : ''); }).join('') + (mapN ? '<button type="button" data-go="' + pg + '"><i>' + pg + '</i>매물 지도</button>' : '');
     side.onchange = function (e) { var r = e.target.closest('[data-rr]'); if (r) { main.querySelectorAll('.bkDt.bkRr[data-k="' + r.getAttribute('data-rr') + '"]').forEach(function (x) { x.classList.toggle('bkNoRr', !r.checked); }); bookFit(); return; } var c = e.target.closest('[data-ad]'); if (!c) return; main.querySelectorAll('.bkDt[data-k="' + c.getAttribute('data-ad') + '"]').forEach(function (x) { x.classList.toggle('bkNoAdd', !c.checked); x.querySelectorAll('.dtAdd').forEach(function (e) { e.classList.toggle('bkAddOff', !c.checked); }); }); bookFit(); };
@@ -6723,7 +6746,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     $('bkMsg').textContent = toc.length + '건 · ' + total + '쪽 · 표지·매물 정보의 점선 글자를 눌러 고치고, 매물마다 「중개사 코멘트」를 쓴 뒤 「PDF」로 저장하세요 (이 브리핑에만 적용 · 인쇄 창에서 ‘PDF로 저장’, 용지 A4 세로)';
     document.querySelector('#bookView .bkTi').textContent = '상세 브리핑 · ' + toc.length + '건 · ' + total + '쪽';
     setTimeout(bookFit, 300); setTimeout(bookFit, 1500); window.addEventListener('beforeprint', bookFit);
-    $('bkPdf').disabled = false; side.querySelector('[data-go]').classList.add('on');
+    BOOK.built = true; $('bkPdf').disabled = !!(o.mp && !(o.map && o.map.length) && !BOOK.maps); bkMapFill(); side.querySelector('[data-go]').classList.add('on');
   }
   /* 브리핑에서만 고치기: 매물 정보 표의 값 + 매물마다 「중개사 코멘트」 (홈페이지·매물장에는 저장 안 됨, 이 브리핑 주소에만 기억) */
   function bkEditInit(main) {
