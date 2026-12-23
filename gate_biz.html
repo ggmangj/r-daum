@@ -1935,9 +1935,10 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
  .topBar{display:none!important}   /* 맨 위 주소 띠는 PC에서 뺌 (주소·등록번호는 맨 아래 정보에) */
  .siteHead{top:0!important;border-bottom:0!important;box-shadow:0 1px 0 #E6E0D4,0 4px 14px rgba(20,25,31,.06)!important}
  .mainNav a{border-radius:999px!important}
- .mainNav a.on,.mainNav a[aria-current="page"]{padding:0 20px!important;background:#294652!important;box-shadow:0 2px 8px rgba(41,70,82,.3)!important}   /* 고른 메뉴: 지도 필터 「전체」와 같은 남색 알약 */
- .mainNav a.on .nvB,.mainNav a[aria-current="page"] .nvB{font-size:18px!important;font-weight:900!important;color:#FFFFFF!important}
- .mainNav a.on:before,.mainNav a[aria-current="page"]:before{content:"";width:6px;height:6px;border-radius:50%;background:#E9C88E;margin-right:8px;flex:none}
+ .mainNav a.on,.mainNav a[aria-current="page"]{position:relative;background:none!important;box-shadow:none!important;transform:translateY(-2px)}   /* 고른 메뉴: 진하고 살짝 크게 · 위로 올라온 느낌 · 아래 짧은 금색 선 */
+ .mainNav a.on .nvB,.mainNav a[aria-current="page"] .nvB{font-size:18.5px!important;font-weight:900!important;color:#294652!important;text-shadow:0 2px 6px rgba(41,70,82,.18)}
+ .mainNav a.on:after,.mainNav a[aria-current="page"]:after{content:"";position:absolute;left:50%;bottom:4px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#BC975E}
+ .mainNav a.on:hover,.mainNav a[aria-current="page"]:hover{background:none!important}
 }
 </style>
 <style id="bkEditCss">
