@@ -2191,7 +2191,8 @@ body:not(.mgrMode) #mgBar,body:not(.mgrMode) #mgDr{display:none!important}
 .pinLabel.mg-g{background:#1E8E5A}.pinLabel.mg-g:after{border-top-color:#1E8E5A}
 .pinLabel.mgFav{box-shadow:0 0 0 2px #F5B400,0 2px 6px rgba(0,0,0,.3)}
 .pinLabel .mgPS{color:#FFD24A;margin-right:3px;font-style:normal}
-.mgTools{position:absolute;top:12px;right:52px;z-index:120;display:flex;gap:6px}.mgTools button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border-radius:16px;border:1px solid #D9D2C4;background:#fff;color:#46515B;font:700 12.5px 'Noto Sans KR',sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}.mgTools button i{width:15px;height:15px;border-radius:4px;border:1.5px solid #AEB7C0;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;color:#fff;box-sizing:border-box}.mgTools button.on{border-color:#294652;color:#294652;background:#EEF3F6}.mgTools button.on i{background:#294652;border-color:#294652}.mgTools button.on i:after{content:'✓'}.mgSvOn{cursor:crosshair}
+.mapZoom{position:absolute;top:var(--mapTop,12px);right:12px;z-index:121;display:flex;flex-direction:column;border:1px solid #D9D2C4;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(41,70,82,.12)}.mapZoom button{width:34px;height:34px;border:0;background:#fff;color:#294652;font:700 20px/1 'Noto Sans KR',sans-serif;cursor:pointer}.mapZoom button+button{border-top:1px solid #EDE7DC}.mapZoom button:hover{background:#FFFDF8;color:#BC975E}
+.mgTools{position:absolute;top:var(--mapTop,12px);right:56px;z-index:120;display:flex;gap:6px}.mgTools button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border-radius:16px;border:1px solid #D9D2C4;background:#fff;color:#46515B;font:700 12.5px 'Noto Sans KR',sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}.mgTools button i{width:15px;height:15px;border-radius:4px;border:1.5px solid #AEB7C0;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;color:#fff;box-sizing:border-box}.mgTools button.on{border-color:#294652;color:#294652;background:#EEF3F6}.mgTools button.on i{background:#294652;border-color:#294652}.mgTools button.on i:after{content:'✓'}.mgSvOn{cursor:crosshair}
 .mgPano{position:absolute;right:12px;top:54px;width:46%;max-width:560px;height:46%;min-height:240px;z-index:130;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}.mgPano.lg{left:12px;right:12px;top:54px;bottom:12px;width:auto;max-width:none;height:auto}.mgPano .pv{position:absolute;inset:0}.mgPano button{position:absolute;top:8px;z-index:5;width:32px;height:32px;border-radius:50%;border:0;background:rgba(20,25,31,.75);color:#fff;font-size:18px;line-height:32px;cursor:pointer}.mgPano .x{right:8px}.mgPano .big{right:46px;font-size:15px}
 .dtSvTools{top:10px;right:46px}.dtPano{position:relative;margin-top:10px;height:360px;border-radius:14px;overflow:hidden;background:#14191F}.dtPano[hidden]{display:none}.dtPano .pv{position:absolute;inset:0}.dtPano .cap{position:absolute;left:10px;bottom:10px;z-index:5;padding:4px 10px;border-radius:999px;background:rgba(20,25,31,.75);color:#fff;font:600 11.5px 'Noto Sans KR',sans-serif;pointer-events:none}@media (max-width:760px){.dtPano{height:260px}}@media print{.dtSvTools,.dtPano{display:none!important}}
 .mgPvMk{position:relative;width:64px;height:64px;pointer-events:none}.mgPvMk .cone{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .08s linear}.mgPvMk b{position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:50%;background:#2E7CF6;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);box-sizing:border-box}
@@ -3107,13 +3108,30 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var nm = naver.maps;
     var map = new nm.Map(el, {
       center: new nm.LatLng(37.5250, 127.0320), zoom: 15, minZoom: 11,
-      zoomControl: true, zoomControlOptions: { position: nm.Position.RIGHT_CENTER, style: nm.ZoomControlStyle.SMALL },   // 위쪽엔 검색·조건 초기화가 떠 있어 가려짐 → 오른쪽 가운데
+      zoomControl: false,   // 확대·축소는 아래 우리 버튼(.mapZoom) — 검색 줄 바로 밑에 거리뷰·지적편집도와 나란히
       mapDataControl: false, scaleControl: false, scrollWheel: false
     });
     var objs = [], iw = new nm.InfoWindow({ content: '', borderWidth: 0, backgroundColor: 'transparent', disableAnchor: true, pixelOffset: new nm.Point(0, -14) });
     var ll = function (p) { return new nm.LatLng(p.lat, p.lng); };
     var office = new nm.Marker({ position: ll(OFFICE), map: map, zIndex: 1000, icon: { content: OFFICE_HTML, anchor: new nm.Point(0, 0) } });
     nm.Event.addListener(office, 'click', function () { bindPopup((function () { iw.setContent(OFFICE_POP); iw.open(map, office.getPosition()); return iw.getContentElement(); })()); });
+    /* 오른쪽 위 도구(확대·축소 · 매니저 거리뷰·지적편집도): 지도 위에 떠 있는 검색·조건 초기화 줄 바로 밑에 둠 */
+    (function () {
+      var z = document.createElement('div'); z.className = 'mapZoom';
+      z.innerHTML = '<button type="button" data-z="1" aria-label="지도 확대">+</button><button type="button" data-z="-1" aria-label="지도 축소">−</button>';
+      el.appendChild(z);
+      ['mousedown', 'dblclick', 'wheel', 'touchstart'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      z.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-z]'); if (b) map.setZoom(map.getZoom() + (+b.getAttribute('data-z')), true); });
+      var last = -1, fit = function () {
+        var m = el.getBoundingClientRect(), top = 12;
+        ['mapReset2', 'noSearch'].forEach(function (id) {
+          var x = document.getElementById(id); if (!x || !x.offsetParent) return; var r = x.getBoundingClientRect();
+          if (r.bottom > m.top && r.top < m.top + 160 && r.right > m.right - 260 && r.left < m.right) top = Math.max(top, Math.round(r.bottom - m.top + 10));
+        });
+        if (top !== last) { last = top; el.style.setProperty('--mapTop', top + 'px'); }
+      };
+      fit(); window.addEventListener('resize', fit); setInterval(fit, 700);
+    })();
     el.addEventListener('mouseenter', function () { map.setOptions('scrollWheel', true); });
     el.addEventListener('mouseleave', function () { map.setOptions('scrollWheel', false); });
     return {
