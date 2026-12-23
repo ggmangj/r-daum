@@ -1984,15 +1984,29 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 .lxBubR.open{z-index:9;box-shadow:0 12px 30px rgba(20,25,31,.28)}.lxBubR.open p{-webkit-line-clamp:unset;display:block;overflow:visible}   /* 터치 화면: 중개사 코멘트를 누르면 펼쳐 봄 (다시 누르면 접힘) */
 /* 휴대폰: 첫 화면 · 매물 지도 · 추천 매물 = 화면 3장 */
 @media (max-width:760px){
- #allList{padding-top:12px!important;padding-bottom:16px!important}
+ #allList{padding-top:12px!important;padding-bottom:12px!important}
  body:not(.mapFull) #map .mapToList{display:inline-flex!important;bottom:14px!important;height:44px!important;font-size:14.5px!important;padding:0 18px 0 14px!important}   /* 지도 → 추천 매물 */
  #allList{display:flex!important;flex-direction:column}#allList>.alWrap{order:1}
  #allList .listToMap{order:2;position:static!important;transform:none!important;opacity:1!important;pointer-events:auto!important;display:inline-flex!important;align-self:center;margin:6px auto 0;transition:none!important;box-shadow:0 4px 12px rgba(180,85,47,.3)!important}   /* 추천 매물 → 지도 (떠다니지 않고 카드 아래 고정) */
- #allList .alGrid .lPhoto{height:170px!important}#allList .alGrid .lPhoto img{height:100%!important;object-fit:cover}
+ #allList .alGrid .lPhoto,#allList .alGrid .lxPh{height:88px!important;min-height:0!important}#allList .alGrid .lPhoto img{height:100%!important;object-fit:cover}
  .gDiv{display:none!important}
- #allList .alGrid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;padding:2px 16px 10px!important;margin:0 -16px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
- #allList .alGrid::-webkit-scrollbar{display:none}
- #allList .alGrid>*{flex:0 0 82%!important;max-width:82%!important;scroll-snap-align:center}
+ /* 추천 매물: 2열 작은 카드 6장 (사진 · 동·층·면적 · 보/월) */
+ #allList .alGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #allList .alGrid{align-items:start!important}
+ #allList .alGrid>.lx2{display:block!important;height:auto!important;padding:0!important;border-radius:12px!important;overflow:hidden}
+ #allList .alGrid .lxBubW,#allList .alGrid .lxFx,#allList .alGrid .lxN,#allList .alGrid .lxTop{display:none!important}
+ #allList .alGrid .lxTg>*:nth-child(n+2){display:none!important}
+ #allList .alGrid .lxBd{padding:7px 9px 8px!important}
+ #allList .alGrid .lxTt{font-size:13.5px!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px!important}
+ #allList .alGrid .lxTt i{font-size:inherit!important}
+ #allList .alGrid .lxPr{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 6px!important;padding:0!important;border:0!important}
+ #allList .alGrid .lxPr>div:nth-child(3){display:none!important}
+ #allList .alGrid .lxPr>div{padding:0!important;border:0!important;min-width:0}
+ #allList .alGrid .lxPr *{font-size:10.5px!important;line-height:1.3!important}
+ #allList .alGrid .lxPr b,#allList .alGrid .lxPr strong,#allList .alGrid .lxPr div>div:last-child{font-size:13.5px!important;white-space:nowrap}
+ #allList .alFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+ #allList .alFoot .alPager{margin:0!important;flex:1;justify-content:flex-start;gap:4px}#allList .alPager button{min-width:32px;height:32px;padding:0 6px;border-radius:8px}
+ #allList .alFoot .listToMap{margin:0!important;height:36px!important;padding:0 14px 0 11px!important;font-size:13px!important;border-width:2px!important}#allList .alFoot .listToMap:before{width:16px;height:16px}#allList .alFoot .listToMap em{display:none}
 }
 </style>
 </head>
@@ -3206,12 +3220,24 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   // 왼쪽 추천 매물 칸: 리스트를 내려도 따라오게 (칸이 화면보다 길면 아래쪽 끝이 화면 바닥에 맞도록)
   function alStick() { var c = document.querySelector('#allList .alFcol'); if (!c) return; c.style.top = Math.min(126, window.innerHeight - c.offsetHeight - 16) + 'px'; }
   (function () { window.addEventListener('resize', alStick); var c = document.querySelector('#allList .alFcol'); if (c && window.ResizeObserver) new ResizeObserver(alStick).observe(c); })();
+  function alMob() { return window.innerWidth <= 760; }
   function alMoreUi() {
     var P = $('alPager'), L = AL.L || [], n = Math.min(L.length, AL.page * AL.per); if (!P) return;
+    if (alMob()) {   /* 휴대폰: 페이지 번호 (한 화면에 6장씩) */
+      var tot = Math.ceil(L.length / AL.per), cur = AL.page, h = '';
+      if (tot > 1) {
+        var a = Math.max(1, Math.min(cur - 2, tot - 4)), b = Math.min(tot, a + 4);
+        h = '<button type="button" data-pg="' + (cur - 1) + '"' + (cur <= 1 ? ' disabled' : '') + ' aria-label="이전">‹</button>';
+        for (var i = a; i <= b; i++) h += '<button type="button" data-pg="' + i + '"' + (i === cur ? ' class="on" aria-current="page"' : '') + '>' + i + '</button>';
+        h += '<button type="button" data-pg="' + (cur + 1) + '"' + (cur >= tot ? ' disabled' : '') + ' aria-label="다음">›</button>';
+      }
+      P.innerHTML = h; return;
+    }
     P.innerHTML = L.length > n ? '<button type="button" class="alMore" data-more="1">매물 더 보기 <small>' + n + ' / ' + L.length + '</small></button>' : (L.length ? '<span class="alEnd">지도에서 더 많은 매물을 볼 수 있어요</span>' : '');
     if (!AL.io && window.IntersectionObserver) { AL.io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) alMore(); }, { rootMargin: '600px 0px' }); AL.io.observe(P); }
   }
   function alMore() {
+    if (alMob()) return;   // 휴대폰은 번호로 넘김
     var g = $('alGrid'), L = AL.L || [], from = AL.page * AL.per; if (!g || from >= L.length || $('allList').style.display === 'none' || !g.offsetParent) return;
     AL.page++; g.insertAdjacentHTML('beforeend', L.slice(from, AL.page * AL.per).map(card).join('')); setTimeout(function () { fitPr(g); mtbWatch(); }, 0); alMoreUi();   /* 더 보기로 붙인 카드도 거리뷰 그림 */
     setTimeout(function () { var P = $('alPager'); if (P && P.getBoundingClientRect().top < window.innerHeight + 600) alMore(); }, 120);   // 화면이 커서 아직 바닥이 보이면 한 묶음 더
@@ -3225,13 +3251,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function renderAllList(keep, scroll) {
     var g = $('alGrid'); if (!g) return; if (!keep) AL.page = 1;
     var rs = $('alRegion'), mr = $('mapRegion'); if (rs && mr && rs.options.length !== mr.options.length) { var v0 = rs.value; rs.innerHTML = mr.innerHTML; if (rs.options[0] && !rs.options[0].value) rs.options[0].textContent = '강남·서초'; rs.value = v0; }
-    AL.per = window.innerWidth <= 760 ? 10 : alCols() * 3;
+    AL.per = alMob() ? 6 : alCols() * 3;   // 휴대폰: 2열 × 3줄 = 한 화면 6장 (번호로 넘김)
     var all = alPool(), L = alFiltered(), pages = Math.max(1, Math.ceil(L.length / AL.per)); if (AL.page > pages) AL.page = pages;   // page = 지금까지 불러온 묶음 수 (아래로 내리면 이어서 보임)
     $('alCnt').textContent = all.length ? L.length + '건' : '';
     $('allList').style.display = all.length ? '' : 'none';
     AL.L = L;
     var tln = $('mapToListN'); if (tln) tln.textContent = L.length ? '· ' + L.length + '건' : '';   /* 지도 「추천 매물 보기」 건수 = 사진 올린 매물 리스트 건수 */
-    g.innerHTML = L.length ? L.slice(0, AL.page * AL.per).map(card).join('') + (setTimeout(function () { fitPr(g); mtbWatch(); }, 0), '') : '<div class="alEmpty">조건에 맞는 매물이 없어요. 조건을 넓히거나 02-555-1165 로 문의 주세요.</div>';
+    g.innerHTML = L.length ? L.slice(alMob() ? (AL.page - 1) * AL.per : 0, AL.page * AL.per).map(card).join('') + (setTimeout(function () { fitPr(g); mtbWatch(); }, 0), '') : '<div class="alEmpty">조건에 맞는 매물이 없어요. 조건을 넓히거나 02-555-1165 로 문의 주세요.</div>';
     alMoreUi();
     $('alReset').classList.toggle('on', alOn());
     document.querySelectorAll('#alRgF .flP button').forEach(function (b) { b.classList.toggle('on', AL.flp.indexOf(b.getAttribute('data-fp')) >= 0); });
@@ -3246,7 +3272,12 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var rs = $('alRegion'); if (rs) rs.addEventListener('change', function () { AL.mdong = []; renderAllList(); });
     var ks = $('alKind'); if (ks) ks.addEventListener('change', function () { ks.classList.toggle('on', !!ks.value); renderAllList(); });
     document.querySelectorAll('#alRgF .flP button').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-fp'), i = AL.flp.indexOf(k); if (i >= 0) AL.flp.splice(i, 1); else AL.flp.push(k); renderAllList(); }); });
-    var P = $('alPager'); if (P) P.addEventListener('click', function (e) { if (e.target.closest('[data-more]')) alMore(); });
+    var P = $('alPager'); if (P) P.addEventListener('click', function (e) {
+      if (e.target.closest('[data-more]')) alMore();
+      var pb = e.target.closest('[data-pg]'); if (pb && !pb.disabled) { AL.page = +pb.getAttribute('data-pg'); renderAllList(true); var A = $('allList'); if (A) window.scrollTo({ top: A.getBoundingClientRect().top + scrollY, behavior: 'smooth' }); }
+    });
+    (function () { var P0 = $('alPager'), B0 = $('listToMap'); if (P0 && B0 && !P0.parentNode.classList.contains('alFoot')) { var w = document.createElement('div'); w.className = 'alFoot'; P0.parentNode.insertBefore(w, P0); w.appendChild(P0); w.appendChild(B0); } })();   /* 번호 + 「지도에서 보기」 한 줄 */
+    var wasMob = alMob(); window.addEventListener('resize', function () { if (alMob() !== wasMob) { wasMob = alMob(); try { renderAllList(); } catch (e) { } } });
     var R = $('alReset'); if (R) R.addEventListener('click', function () { window.ALRESET(); });
   })();
   /* 추천 카드 1장: 대표사진 5초마다 → 사진 다 넘기면 다음 매물 · 마우스 올리면 멈춤 · 화면 밖이면 멈춤 */
