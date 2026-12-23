@@ -3937,6 +3937,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     renderFeatured(); renderAllList();
     applyFilters(!soft);
     if (!soft) route(false);
+    else if (document.body.classList.contains('detailMode') && !DT.it && /^#item\//.test(location.hash)) route(false);   // 저장본엔 없던 새 매물: 최신 데이터가 오면 상세를 다시 엶
   }
 
 
