@@ -3054,7 +3054,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
 
   /* ---------- 지도 말풍선 내용 ---------- */
-  function itemPopup(it) { var h = itemPopup0(it); if (!(window.MGR && MGR.on())) return h; h = h.replace(/(<div class="mpopCat"[^>]*>[\s\S]*?)(<\/div>)/, '$1' + MGR.favBtn(it.id, 1) + '$2'); return h.replace('<div class="mpopTitle">', MGR.popRow(it) + '<div class="mpopTitle">'); }
+  function itemPopup(it) { var h = itemPopup0(it); if (!(window.MGR && MGR.on())) return window.MEM ? h.replace(/(<div class="mpopCat"[^>]*>[\s\S]*?)(<\/div>)/, '$1' + MEM.star(it) + '$2') : h; h = h.replace(/(<div class="mpopCat"[^>]*>[\s\S]*?)(<\/div>)/, '$1' + MGR.favBtn(it.id, 1) + '$2'); return h.replace('<div class="mpopTitle">', MGR.popRow(it) + '<div class="mpopTitle">'); }
   function itemPopup0(it) {
     if (it.shop) return '<div class="mpop"><div class="mpopCat" style="color:#A0582E">상가점포 매매 · No.' + esc(it.id) + '</div>' +
       '<div class="mpopTitle">' + esc(it.title) + '</div>' +
@@ -3569,7 +3569,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   // 매물장 「특징」에서 고른 말 (병의원 · 인테리어 · 통임대 등)
   function tagsOf(it) { return (it && it.tags && it.tags.length ? it.tags : []).filter(function (t) { return t && t !== '무권리'; }); }
-  function miHtml(it) { var h = miHtml0(it); return window.MGR && MGR.on() ? h.replace('<span class="miMeta">', '<span class="miMeta">' + MGR.miTag(it)) : h; }
+  function miHtml(it) { var h = miHtml0(it); return window.MGR && MGR.on() ? h.replace('<span class="miMeta">', '<span class="miMeta">' + MGR.miTag(it)) : window.MEM ? h.replace('<span class="miMeta">', '<span class="miMeta">' + MEM.star(it)) : h; }
   function miHtml0(it) {
     if (it.sale) return '<button type="button" class="mapItem' + (it.id === focusId ? ' on' : '') + '" data-id="' + esc(it.id) + '">' +
       '<span class="miMeta">' + (it.shop ? '<em class="miTag shopTag">상가점포</em>' : '<em class="miTag bldTag">빌딩·건물</em>') + esc(it.dong) + '</span>' +
@@ -3948,7 +3948,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function load(items, live, updated, soft) {   // soft: 저장본을 먼저 보여준 뒤 최신 데이터로 바꿀 때 — 지도 위치·열린 화면은 그대로 둠
     if (window.MGR && MGR.on()) items = MGR.extend(items);   // 매니저 모드: 비공개 매물·지번을 더함
     items.forEach(function (it) { ['title', 'point', 'desc', 'options', 'station'].forEach(function (k) { if (it[k]) it[k] = scrubTxt(it[k]); }); if (it.premium === '권리금 협의') it.premium = '유선문의'; });
-    ITEMS = items; LIVE = !!live;
+    ITEMS = items; LIVE = !!live; window.__ITEMS = ITEMS;
     refreshDongs();
     $('mapUpdated').textContent = live && updated ? '업데이트 ' + new Date(updated).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
     $('demoNote').textContent = live ? '' : '(현재 예시 매물 표시 중 · 매물장 연결 전)';
@@ -4042,7 +4042,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       });
       if (window.MGR && MGR.on()) MGR.decorate(add, d);
       if (!add.length) return;
-      ITEMS = ITEMS.concat(add);
+      ITEMS = ITEMS.concat(add); window.__ITEMS = ITEMS;
       refreshDongs();
       applyFilters(false);
       if (!soft && /^#item\/G/i.test(location.hash)) route(false);
@@ -4422,7 +4422,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       '<span><a href="#top">홈</a> <i>›</i> ' + (it.rt ? '<a href="deals.html">빌딩 실거래가</a> <i>›</i> ' + esc(it.dong + ' ' + (it.jbText || it.jb)) + '</span></nav>' : '') + (it.rt ? '' : (DT.from === 'listings' || DT.from === 'fa' ? '<a href="#allList">매물 리스트</a>' : '<a href="#map">' + (it.sale ? '빌딩 매매' : '상가·사무실 임대') + '</a>') + ' <i>›</i> No.' + esc(it.id) + '</span></nav>') +
       '<div class="dtHead"><div><div class="dtBadges">' + badges + (window.MGR && MGR.on() && !it.rt ? MGR.dtRow(it) : '') + (it.rt ? '<span class="dtBadge gold">직원 전용</span>' : '') + '</div><h1 class="dtTitle">' + titleHi(it.title) + '</h1>' +
       '</div>' +
-      '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
+      '<div class="dtTools">' + (window.MGR && MGR.on() && MGR.favBtn && !it.rt ? MGR.favBtn(it.id) : window.MEM && !it.rt ? MEM.btn(it) : '') + '<button type="button" class="dtTool" data-act="share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>링크 복사</span></button>' +
       '<button type="button" class="dtTool dtPdf" data-act="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"></path></svg><span>PDF 저장</span></button>' + (window.MGR && MGR.on() && !it.rt ? '<button type="button" class="dtTool dtPpt" data-act="ppt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 9h5a2 2 0 0 1 0 4H8z"></path></svg><span>PPT 저장</span></button>' : '') + '</div></div>' +
       '<div class="dtGrid"><div class="dtMain' + (it.sale && !it.shop ? ' slMain' : '') + '">' + gal +
       (it.rt ? saleSumHtml(it) + bldMsg + dealHistHtml(it) + dealMemoHtml(it) + rtWord(saleLocHtml(it)) + bldGroup(it.reg ? flvHtml({ reg: fixReg(it), floor: '', elev: it.elev, area: 0 }) : '', regHtml) + saleLandHtml(it, false) + rtWord(saleCmpHtml(it)) :
@@ -7372,6 +7372,246 @@ var MANAGER_URL='https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6
 (function(){function isPh(t){return t&&(t.tagName==='IMG'||(t.closest&&t.closest('.dtMainImg,.fmain,.dlFrame,.fth,.ph,.simT,.mpopPh')));}
 document.addEventListener('contextmenu',function(e){if(isPh(e.target))e.preventDefault();},true);
 document.addEventListener('dragstart',function(e){if(isPh(e.target))e.preventDefault();},true);})();
+</script>
+<style id="memCss">
+/* ===== 손님 관심매물 + 간편로그인 ===== */
+.memS{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:4px;border-radius:50%;color:#B9A27A;font-size:16px;line-height:1;cursor:pointer;vertical-align:-3px;transition:color .15s,transform .15s}
+.memS:hover{color:#BC975E;transform:scale(1.12)}.memS.on{color:#D9A52B}
+.memB.on{color:#B07D12;border-color:#E2C27A;background:#FFF8E6}
+.headMem{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 16px;border:1px solid #D9D2C4;border-radius:999px;background:#fff;color:#294652;font:800 14.5px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}
+.headMem b{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#F1EBDF;color:#8A6A33;font-size:12px;line-height:20px;text-align:center}
+.headMem.on b{background:#D9A52B;color:#fff}
+body.mgrMode .headMem,body.mgrMode .memS,body.mgrMode .memB{display:none!important}
+@media (max-width:1100px){.headMem{height:42px;padding:0 12px;font-size:13.5px}}
+@media (max-width:700px){.headMem span{display:none}.headMem{padding:0 10px}}
+#memBg{position:fixed;inset:0;z-index:3000;background:rgba(20,30,36,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#memBg.open{display:flex}
+#memBox{width:min(400px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(20,30,36,.3);padding:26px 24px 20px;font-family:'Noto Sans KR',sans-serif;color:#22313A;position:relative}
+#memBox h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#294652}
+#memBox .sub{margin:0 0 18px;font-size:13.5px;color:#6B7680;line-height:1.55}
+#memBox .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;background:none;font-size:22px;color:#8A939B;cursor:pointer}
+.memBtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;margin:0 0 9px;border-radius:12px;border:0;font:800 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+.memBtn:disabled{opacity:.38;cursor:not-allowed}
+.memBtn.kakao{background:#FEE500;color:#191919}.memBtn.naver{background:#03C75A;color:#fff}
+.memBtn.google{background:#fff;color:#1F1F1F;border:1px solid #D5D9DD}.memBtn.mail{background:#294652;color:#fff}
+.memBtn i{font-style:normal;font-weight:900;font-size:16px}
+.memBtn small{font-weight:600;font-size:11.5px;opacity:.8}
+.memOr{display:flex;align-items:center;gap:10px;margin:10px 0 12px;color:#9AA3AA;font-size:12px}.memOr:before,.memOr:after{content:"";flex:1;height:1px;background:#E6E9EC}
+.memIn{width:100%;height:46px;box-sizing:border-box;margin:0 0 9px;padding:0 14px;border:1px solid #D5D9DD;border-radius:12px;font:500 15px 'Noto Sans KR',sans-serif}
+.memIn:focus{outline:2px solid #BC975E;border-color:#BC975E}
+.memAg{margin:6px 0 14px;padding:12px 13px;border-radius:12px;background:#F7F4EE;font-size:13px;line-height:1.6}
+.memAg label{display:flex;align-items:flex-start;gap:8px;cursor:pointer}.memAg label+label{margin-top:6px}
+.memAg input{margin-top:3px;width:16px;height:16px;accent-color:#294652}
+.memAg a{color:#294652;text-decoration:underline}
+.memMsg{min-height:18px;margin:2px 0 6px;font-size:12.5px;color:#B8432A}
+.memLink{border:0;background:none;color:#6B7680;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px}
+#memDr{position:fixed;top:0;right:0;bottom:0;z-index:2900;width:min(400px,100%);background:#fff;box-shadow:-10px 0 40px rgba(20,30,36,.18);transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;font-family:'Noto Sans KR',sans-serif}
+#memDr.open{transform:none}
+#memDr .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px;border-bottom:1px solid #EEE8DD}
+#memDr .hd b{font-size:18px;color:#294652}#memDr .hd button{border:0;background:none;font-size:22px;color:#8A939B;cursor:pointer}
+#memDr .ls{flex:1;overflow:auto;padding:8px 12px}
+.memIt{display:flex;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid #F1ECE3;text-decoration:none;color:inherit}
+.memIt .ph{width:64px;height:48px;flex:none;border-radius:8px;background:#EFE9DE center/cover}
+.memIt .tx{flex:1;min-width:0}.memIt .tx b{display:block;font-size:14px;color:#22313A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memIt .tx span{font-size:12.5px;color:#6B7680}.memIt.gone .tx b{color:#9AA3AA}
+.memIt .rm{flex:none;border:0;background:none;color:#B9A27A;font-size:18px;cursor:pointer;padding:6px}
+#memDr .ft{padding:12px 16px 16px;border-top:1px solid #EEE8DD;font-size:12.5px;color:#6B7680;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+#memDr .ft .who{flex:1 1 100%;color:#22313A;font-weight:700}
+#memToast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:3100;background:#22313A;color:#fff;padding:11px 18px;border-radius:999px;font:600 14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#memToast.on{opacity:1}
+</style>
+<script>
+/* ===== 손님 관심매물 + 간편로그인 (Supabase · 직원 로그인과 따로 보관) =====
+   로그인 방법은 아래 ON에서 켬 — 해당 회사에 앱 등록·Supabase 설정을 마친 것만 1 */
+window.MEM = (function () {
+  var ON = { kakao: 0, google: 1, naver: 0, email: 0 };
+  var KEY = 'daum-member-auth', PEND = 'daumMemPend';
+  var C = null, CP = null, ME = null, FAV = {}, LIST = [], BUSY = false;
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var mgr = function () { return document.body.classList.contains('mgrMode'); };
+  function toast(t) { var e = $('memToast'); if (!e) { e = document.createElement('div'); e.id = 'memToast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2400); }
+  function load(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('불러오기 실패')); }; document.head.appendChild(s); }); }
+  function client() {
+    if (CP) return CP;
+    CP = Promise.resolve().then(function () { if (!window.DAUM_CFG) return load('/m/config.js'); })
+      .then(function () { if (!window.supabase) return load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
+      .then(function () { var g = window.DAUM_CFG; C = window.supabase.createClient(g.url, g.key, { auth: { storageKey: KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }); return C; })
+      .catch(function (e) { CP = null; throw e; });
+    return CP;
+  }
+  function pend(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(PEND) || 'null'); if (v) localStorage.setItem(PEND, JSON.stringify(v)); else localStorage.removeItem(PEND); } catch (e) { return null; } }
+  function items() { return window.__ITEMS || []; }
+  function find(id) { var L = items(); for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function titleOf(it) { if (!it) return ''; if (it.sale) return String(it.title || it.dong || '').replace(/<[^>]*>/g, ''); var a = Math.round(+it.area || 0); return [it.dong, it.floor, a ? '전용 ' + a + '평' : ''].filter(Boolean).join(' '); }
+  function priceOf(it) { if (!it) return ''; return it.sale ? (it.depText ? '매매 ' + it.depText : '') : [it.depText ? '보 ' + it.depText : '', it.rentText ? '월 ' + it.rentText : ''].filter(Boolean).join(' / '); }
+
+  /* ---------- 화면 조각 ---------- */
+  function star(it) { if (!it || !it.id || it.rt) return ''; var f = !!FAV[it.id]; return '<span class="memS' + (f ? ' on' : '') + '" data-mfav="' + esc(it.id) + '" data-mk="' + (it.sale ? 'sale' : 'rent') + '" role="button" title="관심매물">' + (f ? '★' : '☆') + '</span>'; }
+  function btn(it) { if (!it || !it.id || it.rt) return ''; var f = !!FAV[it.id]; return '<button type="button" class="dtTool memB' + (f ? ' on' : '') + '" data-mfav="' + esc(it.id) + '" data-mk="' + (it.sale ? 'sale' : 'rent') + '">' + (f ? '★ 관심매물' : '☆ 관심매물') + '</button>'; }
+  function paint(id) {
+    var sel = id ? '[data-mfav="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]' : '[data-mfav]';
+    document.querySelectorAll(sel).forEach(function (b) { var f = !!FAV[b.getAttribute('data-mfav')]; b.classList.toggle('on', f); b.textContent = b.classList.contains('memB') ? (f ? '★ 관심매물' : '☆ 관심매물') : (f ? '★' : '☆'); });
+    var h = document.querySelector('.headMem'); if (h) { var n = Object.keys(FAV).length; h.querySelector('b').textContent = n; h.classList.toggle('on', n > 0); }
+    if ($('memDr') && $('memDr').classList.contains('open')) drawer();
+  }
+  function head() {
+    if (document.querySelector('.headMem')) return;
+    var a = document.querySelector('.headActs'); if (!a) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'headMem'; b.innerHTML = '☆<span> 관심매물</span> <b>0</b>';
+    b.addEventListener('click', function () { if (ME) drawer(true); else login(null); });
+    a.insertBefore(b, a.firstChild);
+  }
+
+  /* ---------- 로그인 창 ---------- */
+  function box(html) {
+    var bg = $('memBg'); if (!bg) { bg = document.createElement('div'); bg.id = 'memBg'; bg.innerHTML = '<div id="memBox" role="dialog" aria-modal="true"></div>'; document.body.appendChild(bg); bg.addEventListener('click', function (e) { if (e.target === bg) close(); }); }
+    $('memBox').innerHTML = '<button type="button" class="x" aria-label="닫기">×</button>' + html; bg.classList.add('open');
+    $('memBox').querySelector('.x').onclick = close;
+  }
+  function close() { var bg = $('memBg'); if (bg) bg.classList.remove('open'); }
+  function agreeHtml() {
+    return '<div class="memAg"><label><input type="checkbox" id="memA1"> <span><b>[필수]</b> <a href="terms.html" target="_blank">이용약관</a> 및 <a href="privacy.html" target="_blank">개인정보 수집·이용</a>에 동의합니다</span></label>' +
+      '<label><input type="checkbox" id="memA2"> <span>[선택] 관심 조건의 새 매물 소식을 받겠습니다</span></label></div>';
+  }
+  function login(want) {
+    if (want) pend({ act: 'fav', id: want.id, k: want.k, back: location.hash });
+    var any = ON.kakao || ON.google || ON.naver || ON.email;
+    box('<h3>간편 로그인 · 회원가입</h3><p class="sub">로그인하면 관심매물을 저장하고<br>휴대폰·PC 어디서든 다시 볼 수 있어요.</p>' + agreeHtml() +
+      '<div class="memMsg" id="memMsg">' + (any ? '' : '간편 로그인을 준비하고 있습니다. 잠시 후 다시 이용해 주세요.') + '</div>' +
+      '<button type="button" class="memBtn kakao" data-p="kakao"' + (ON.kakao ? '' : ' disabled') + '><i>●</i> 카카오로 시작하기' + (ON.kakao ? '' : ' <small>준비 중</small>') + '</button>' +
+      '<button type="button" class="memBtn naver" data-p="naver"' + (ON.naver ? '' : ' disabled') + '><i>N</i> 네이버로 시작하기' + (ON.naver ? '' : ' <small>준비 중</small>') + '</button>' +
+      '<button type="button" class="memBtn google" data-p="google"' + (ON.google ? '' : ' disabled') + '><i style="color:#4285F4">G</i> Google로 시작하기' + (ON.google ? '' : ' <small>준비 중</small>') + '</button>' +
+      (ON.email ? '<div class="memOr">또는 이메일로</div><input class="memIn" id="memEm" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소"><button type="button" class="memBtn mail" data-p="email">인증코드 받기</button>' : ''));
+    $('memBox').addEventListener('click', function (e) {
+      var b = e.target.closest('.memBtn[data-p]'); if (!b || b.disabled) return;
+      if (!$('memA1').checked) { $('memMsg').textContent = '필수 동의에 체크해 주세요'; $('memA1').focus(); return; }
+      var p = pend() || {}; p.agree = 1; p.mkt = $('memA2').checked ? 1 : 0; if (!p.act) p.back = location.hash; pend(p);
+      var pv = b.getAttribute('data-p');
+      if (pv === 'email') return mailStart();
+      if (pv === 'naver') return naverStart();
+      $('memMsg').textContent = '';
+      client().then(function (c) { return c.auth.signInWithOAuth({ provider: pv, options: { redirectTo: location.origin + location.pathname } }); })
+        .then(function (r) { if (r && r.error) throw r.error; })
+        .catch(function (er) { $('memMsg').textContent = '로그인 창을 열지 못했습니다 (' + (er.message || er) + ')'; });
+    });
+  }
+  function naverStart() {   /* 네이버: Supabase 기본 지원이 없어 별도 연결(서버 함수)로 — 준비되면 ON.naver = 1 */
+    client().then(function () { location.href = window.DAUM_CFG.url + '/functions/v1/naver-login?back=' + encodeURIComponent(location.origin + location.pathname); });
+  }
+  function mailStart() {
+    var em = ($('memEm').value || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('memMsg').textContent = '이메일 주소를 확인해 주세요'; return; }
+    if (/@staff\.r-daum\.com$/i.test(em)) { $('memMsg').textContent = '직원 계정은 매니저 모드로 로그인해 주세요'; return; }
+    $('memMsg').textContent = '보내는 중…';
+    client().then(function (c) { return c.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true } }); }).then(function (r) {
+      if (r.error) throw r.error;
+      box('<h3>인증코드 입력</h3><p class="sub"><b>' + esc(em) + '</b>으로 보낸 6자리 코드를 입력해 주세요.<br>메일이 안 보이면 스팸함도 확인해 주세요.</p>' +
+        '<input class="memIn" id="memCd" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="인증코드" style="letter-spacing:.3em;text-align:center;font-weight:800">' +
+        '<div class="memMsg" id="memMsg"></div><button type="button" class="memBtn mail" id="memOk">확인</button><button type="button" class="memLink" id="memBack">다른 방법으로 로그인</button>');
+      $('memCd').focus();
+      $('memBack').onclick = function () { login(null); };
+      var go = function () {
+        var cd = ($('memCd').value || '').replace(/\s/g, ''); if (cd.length < 6) { $('memMsg').textContent = '코드를 끝까지 입력해 주세요'; return; }
+        $('memMsg').textContent = '확인 중…';
+        client().then(function (c) { return c.auth.verifyOtp({ email: em, token: cd, type: 'email' }); }).then(function (v) { if (v.error) throw v.error; close(); return after(); })
+          .catch(function () { $('memMsg').textContent = '코드가 맞지 않거나 시간이 지났습니다. 다시 받아 주세요'; });
+      };
+      $('memOk').onclick = go; $('memCd').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    }).catch(function (er) { $('memMsg').textContent = /rate|seconds/i.test(er.message || '') ? '잠시 후 다시 시도해 주세요 (연속 요청 제한)' : '코드를 보내지 못했습니다 (' + (er.message || er) + ')'; });
+  }
+  function askAgree() {   // 동의 없이 들어온 경우(예: 다른 기기)
+    box('<h3>가입 동의</h3><p class="sub">관심매물 저장을 위해 아래 내용에 동의해 주세요.</p>' + agreeHtml() + '<div class="memMsg" id="memMsg"></div><button type="button" class="memBtn mail" id="memOk">동의하고 시작하기</button><button type="button" class="memLink" id="memNo">동의하지 않음 (로그아웃)</button>');
+    $('memOk').onclick = function () { if (!$('memA1').checked) { $('memMsg').textContent = '필수 동의에 체크해 주세요'; return; } var p = pend() || {}; p.agree = 1; p.mkt = $('memA2').checked ? 1 : 0; pend(p); close(); after(); };
+    $('memNo').onclick = function () { close(); out(); };
+  }
+
+  /* ---------- 로그인 뒤 ---------- */
+  function after() {
+    if (BUSY) return Promise.resolve(); BUSY = true;
+    var p = pend() || {};
+    return client().then(function (c) {
+      return c.auth.getSession().then(function (s) {
+        if (!s.data.session) { ME = null; return; }
+        return c.rpc('member_hello', { p_agree: !!p.agree, p_mkt: p.agree ? !!p.mkt : null }).then(function (r) {
+          if (r.error) throw r.error; var d = r.data || {};
+          if (!d.ok) { if (d.why === 'staff') { toast('직원 계정은 매니저 모드의 ★ 즐겨찾기를 써 주세요'); return c.auth.signOut().then(function () { ME = null; pend(null); }); } return; }
+          ME = { name: d.name, email: d.email, prov: (s.data.session.user.app_metadata || {}).provider || 'email' };
+          FAV = {}; LIST = d.favs || []; LIST.forEach(function (f) { FAV[f.id] = f; }); paint();
+          if (!d.agreed) { askAgree(); return; }
+          if (p.act === 'fav' && p.id) { pend(null); if (!FAV[p.id]) return add(p.id, p.k, true); }
+          else pend(null);
+          if (p.back && !location.hash) { try { history.replaceState(null, '', location.pathname + location.search + p.back); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { } }
+        });
+      });
+    }).catch(function (e) { toast('로그인 정보를 확인하지 못했습니다'); try { console.warn('MEM', e); } catch (x) { } })
+      .then(function () { BUSY = false; });
+  }
+  function add(id, k, first) {
+    var it = find(id), t = titleOf(it); FAV[id] = { id: id, k: k, t: t }; LIST.unshift(FAV[id]); paint(id);
+    return client().then(function (c) { return c.from('member_favs').insert({ listing_id: id, kind: k || 'rent', title: t || null }); })
+      .then(function (r) { if (r.error && !/duplicate/i.test(r.error.message)) throw r.error; toast(first ? '로그인되었습니다 · 관심매물에 담았어요' : '관심매물에 담았어요'); })
+      .catch(function () { delete FAV[id]; LIST = LIST.filter(function (f) { return f.id !== id; }); paint(id); toast('저장하지 못했습니다. 다시 시도해 주세요'); });
+  }
+  function del(id) {
+    var keep = FAV[id]; delete FAV[id]; LIST = LIST.filter(function (f) { return f.id !== id; }); paint(id);
+    return client().then(function (c) { return c.from('member_favs').delete().eq('listing_id', id); })
+      .then(function (r) { if (r.error) throw r.error; toast('관심매물에서 뺐어요'); })
+      .catch(function () { FAV[id] = keep; LIST.unshift(keep); paint(id); toast('빼지 못했습니다. 다시 시도해 주세요'); });
+  }
+  function out() { return client().then(function (c) { return c.auth.signOut(); }).then(function () { ME = null; FAV = {}; LIST = []; paint(); var d = $('memDr'); if (d) d.classList.remove('open'); toast('로그아웃했습니다'); }); }
+  function leave() {
+    if (!confirm('회원 탈퇴하면 관심매물과 회원 정보가 모두 지워지고 되돌릴 수 없습니다.\n탈퇴할까요?')) return;
+    client().then(function (c) { return c.rpc('member_leave').then(function (r) { if (r.error) throw r.error; return c.auth.signOut(); }); })
+      .then(function () { ME = null; FAV = {}; LIST = []; paint(); $('memDr').classList.remove('open'); toast('탈퇴했습니다. 이용해 주셔서 감사합니다'); })
+      .catch(function () { toast('탈퇴하지 못했습니다. 02-555-1165로 연락 주세요'); });
+  }
+  function drawer(open) {
+    var d = $('memDr'); if (!d) { d = document.createElement('aside'); d.id = 'memDr'; d.setAttribute('aria-label', '관심매물'); document.body.appendChild(d); }
+    var page = /buildings/.test(location.pathname) ? 'sale' : 'rent';
+    var rows = LIST.map(function (f) {
+      var it = find(f.id), here = (f.k || 'rent') === page, href = here ? '#item/' + encodeURIComponent(f.id) : (f.k === 'sale' ? 'buildings.html' : 'index.html') + '#item/' + encodeURIComponent(f.id);
+      var ph = it && it.photos && it.photos[0] ? ' style="background-image:url(\'https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.photos[0]) + '&sz=w200\')"' : '';
+      var gone = here && items().length && !it;
+      return '<a class="memIt' + (gone ? ' gone' : '') + '" href="' + href + '" data-go="1"><span class="ph"' + ph + '></span><span class="tx"><b>' + esc(titleOf(it) || f.t || f.id) + '</b><span>' + (gone ? '광고가 끝난 매물입니다' : esc(priceOf(it) || (f.k === 'sale' ? '매매' : '임대'))) + '</span></span><button type="button" class="rm" data-rm="' + esc(f.id) + '" title="빼기">★</button></a>';
+    }).join('');
+    d.innerHTML = '<div class="hd"><b>관심매물 ' + LIST.length + '</b><button type="button" aria-label="닫기">×</button></div><div class="ls">' + (rows || '<p style="padding:30px 10px;color:#6B7680;text-align:center;font-size:14px">아직 담은 매물이 없어요.<br>매물의 ☆를 누르면 여기에 모여요.</p>') + '</div>' +
+      '<div class="ft"><span class="who">' + esc((ME && (ME.name || ME.email)) || '') + ' <small style="font-weight:500;color:#9AA3AA">' + esc(ME ? { kakao: '카카오', google: '구글', naver: '네이버', email: '이메일' }[ME.prov] || '' : '') + '</small></span><button type="button" class="memLink" data-out="1">로그아웃</button><button type="button" class="memLink" data-leave="1">회원 탈퇴</button><a class="memLink" href="privacy.html" target="_blank">개인정보처리방침</a></div>';
+    d.querySelector('.hd button').onclick = function () { d.classList.remove('open'); };
+    d.onclick = function (e) {
+      var rm = e.target.closest('[data-rm]'); if (rm) { e.preventDefault(); e.stopPropagation(); del(rm.getAttribute('data-rm')); return; }
+      if (e.target.closest('[data-out]')) return out(); if (e.target.closest('[data-leave]')) return leave();
+      if (e.target.closest('[data-go]') && innerWidth < 700) d.classList.remove('open');
+    };
+    if (open) d.classList.add('open');
+  }
+
+  /* ---------- ☆ 누르기 ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-mfav]'); if (!b || mgr()) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = b.getAttribute('data-mfav'), k = b.getAttribute('data-mk') || 'rent';
+    if (!ME) return login({ id: id, k: k });
+    if (FAV[id]) del(id); else add(id, k);
+  }, true);
+
+  /* ---------- 시작 ---------- */
+  function start() {
+    head();
+    var q = new URLSearchParams(location.search), back = q.get('code') || q.get('error') || /access_token=|token_hash=/.test(location.hash);
+    if (q.get('error')) { toast('로그인이 취소되었거나 실패했습니다'); }
+    var had = false; try { had = !!localStorage.getItem(KEY) || !!pend(); } catch (e) { }
+    if (!back && !had) return;   // 로그인한 적 없는 방문자는 로그인 도구를 불러오지 않음 (첫 화면 속도)
+    client().then(function (c) {
+      c.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { ME = null; FAV = {}; LIST = []; paint(); } });
+      return c.auth.getSession();   // ?code= 가 있으면 여기서 로그인 마무리
+    }).then(function () {
+      if (back) { try { q.delete('code'); q.delete('error'); q.delete('error_description'); q.delete('error_code'); var s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + (/access_token=|token_hash=/.test(location.hash) ? '' : location.hash)); } catch (e) { } }
+      return after();
+    }).catch(function () { });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  return { star: star, btn: btn, paint: paint, login: login, on: ON };
+})();
 </script>
 </body>
 </html>
