@@ -3377,7 +3377,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var nm = naver.maps;
     var map = new nm.Map(el, {
       center: new nm.LatLng(37.5250, 127.0320), zoom: 15, minZoom: 11,
-      zoomControl: true, zoomControlOptions: { position: nm.Position.TOP_RIGHT, style: nm.ZoomControlStyle.SMALL },
+      zoomControl: true, zoomControlOptions: { position: nm.Position.RIGHT_CENTER, style: nm.ZoomControlStyle.SMALL },   // 위쪽엔 검색·조건 초기화가 떠 있어 가려짐 → 오른쪽 가운데
       mapDataControl: false, scaleControl: false, scrollWheel: false
     });
     var objs = [], iw = new nm.InfoWindow({ content: '', borderWidth: 0, backgroundColor: 'transparent', disableAnchor: true, pixelOffset: new nm.Point(0, -14) });
