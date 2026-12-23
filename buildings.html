@@ -4680,6 +4680,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       .sort(function (a, b) { return a[1] - b[1]; }).filter(function (s, i) { return i < 2 && s[1] < 1500; })
       .map(function (s) { return s[0] + ' 약 ' + (Math.round(s[1] / 50) * 50) + 'm'; }).join(' · ');
   }
+  var FRESH = false;   // 최신 매물 목록을 받았는지 (그 전엔 이 브라우저 저장본)
   var DT = { el: null, prevScroll: 0, internal: false, it: null, idx: 0, map: null, pending: null, baseTitle: document.title, from: 'map', hashBefore: '', restore: false };
   var nz = function (v) { return v != null && String(v).trim() !== '' ? String(v).trim() : ''; };
   function pyeongM2(p) { var n = parseFloat(String(p).replace(/[^\d.]/g, '')); return isFinite(n) && n > 0 ? (Math.round(n * 10) / 10) + '평 (' + (n * 3.3058).toFixed(1) + '㎡)' : ''; }
@@ -5672,6 +5673,9 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var it = byId(id); if (it && it.photos && it.photos.length > 10) it.photos = it.photos.slice(0, 10); DT.it = it; DT.idx = 0;
     if (!document.body.classList.contains('detailMode')) { DT.prevScroll = window.scrollY; try { DT.mapView = M && M.center ? { c: M.center(), z: M.zoom() } : null; } catch (e) { DT.mapView = null; } }
     document.body.classList.add('detailMode'); DT.el.hidden = false;
+    if (!it && !FRESH) {   // 저장본에 아직 없는 새 매물일 수 있음 → 최신 목록이 올 때까지 기다림 (오면 다시 찾음)
+      DT.el.innerHTML = '<div class="dtWrap"><div class="dtMissing"><b>매물 정보를 불러오는 중…</b><p>잠시만 기다려 주세요.</p></div></div>'; window.scrollTo(0, 0); return;
+    }
     if (!it) {
       DT.el.innerHTML = '<div class="dtWrap"><div class="dtMissing"><b>매물을 찾을 수 없습니다</b><p>계약이 완료되었거나 광고가 종료된 매물입니다.<br>비슷한 조건의 매물은 상담으로 안내해 드립니다.</p><a href="#map">지도에서 매물 찾기</a></div></div>';
       document.title = '매물 안내 | 부동산다움'; window.scrollTo(0, 0); return;
@@ -7052,11 +7056,13 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     try { var o = JSON.parse(localStorage.getItem(CK) || 'null'); if (o && Date.now() - o.t < 864e5) old = o.s; } catch (e) { }
     var go = function (txt, soft) { var d; try { d = JSON.parse(txt); } catch (e) { return false; } if (!d || !d.rows) return false; load(d.rows.map(saleItem), true, d.updated, soft); return true; };
     var shown = old ? go(old, false) : false;
+    var reD = function () { FRESH = true; if (document.body.classList.contains('detailMode') && !DT.it && /^#item\//.test(location.hash)) route(false); };
     fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'sale=1').then(function (r) { return r.text(); }).then(function (t) {
-      if (!t || t === old) { if (!shown) go(t || '{"rows":[]}', false); return; }
+      FRESH = true;
+      if (!t || t === old) { if (!shown) go(t || '{"rows":[]}', false); else reD(); return; }
       try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), s: t })); } catch (e) { }
       go(t, shown);
-    }).catch(function () { if (!shown) load([], true, ''); });
+    }).catch(function () { if (!shown) load([], true, ''); else reD(); });
   }
   // 화면 글자 바꾸기 (같은 HTML을 쓰므로 매매 페이지에서만)
   var TR_CSS = '' +
@@ -7653,6 +7659,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   ccInit(); bind(); initMap();
   if (window.MGR) MGR.start({ heat: function (on) { if (on === undefined) return !!HEAT.on; heatSet(on); }, items: function () { return ITEMS; }, load: load, mergeGs: mergeGs, applyFilters: applyFilters, drawMap: function () { if (M) drawMap(); else renderList(); },
     renderList: renderList, byId: byId, photoUrl: photoUrl, focusItem: focusItem, saleItem: saleItem, SM: SM, map: function () { return M; } });
+  setTimeout(function () { if (FRESH) return; FRESH = true; if (document.body.classList.contains('detailMode') && !DT.it && /^#item\//.test(location.hash)) route(false); }, 15000);   // 최신 목록이 15초 안에 안 오면(매매 화면 등) 그때 「찾을 수 없음」
   if (SM && SHEET_URL) saleStart();
   else if (SHEET_URL) {
     // 1) 이 브라우저에 저장해 둔 지난 데이터가 있으면 바로 그림 (7일 이내, 공개 데이터만)
@@ -7667,10 +7674,11 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     var pF = fetch(SHEET_URL).then(function (r) { return r.text(); }).catch(function () { return ''; });
     var pG = fetch(SHEET_URL + qs + 'gs=1').then(function (r) { return r.text(); }).catch(function () { return ''; });
     pF.then(function (tF) {
-      var d = par(tF);
-      if (!(d && d.items && d.items.length)) { if (!shown) load(DEMO, false); return; }
+      var d = par(tF); FRESH = true;
+      var reDetail = function () { if (document.body.classList.contains('detailMode') && !DT.it && /^#item\//.test(location.hash)) route(false); };
+      if (!(d && d.items && d.items.length)) { if (!shown) load(DEMO, false); else reDetail(); return; }
       wr(CK, tF);
-      var fChanged = tF !== oldF;
+      var fChanged = tF !== oldF; if (!fChanged) reDetail();
       if (fChanged) load(d.items, true, d.updated, shown);
       pG.then(function (tG) {
         var g = par(tG); if (g && g.rows) wr(CKG, tG);
