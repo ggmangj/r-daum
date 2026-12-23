@@ -1980,6 +1980,17 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 .gDiv b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#A8432F;margin:0 10px 2px 0;vertical-align:middle}
 @media(max-width:700px){.gDiv{padding:16px 16px}.gDiv b{font-size:12.5px;letter-spacing:.1em}}
 </style>
+<style id="mob3">
+/* 휴대폰: 첫 화면 · 매물 지도 · 추천 매물 = 화면 3장 */
+@media (max-width:760px){
+ html{scroll-snap-type:y proximity}
+ #gate,#top,#allList{scroll-snap-align:start}
+ .gDiv{display:none!important}
+ #allList .alGrid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;padding:2px 16px 10px!important;margin:0 -16px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ #allList .alGrid::-webkit-scrollbar{display:none}
+ #allList .alGrid>*{flex:0 0 82%!important;max-width:82%!important;scroll-snap-align:center}
+}
+</style>
 </head>
 <body>
 <div style="font-family: 'Noto Sans KR', sans-serif; color: #14191F; background: #FFFFFF; width: 100%; letter-spacing: -0.2px">
@@ -8690,6 +8701,22 @@ window.MEM = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   return { star: star, btn: btn, paint: paint, login: login, on: ON };
+})();
+</script>
+<script>
+/* 휴대폰: 각 장을 화면 한 장 높이로 (아래 고정 「전화 상담 · 빠른 문의」 막대만큼 뺌) */
+(function () {
+  function fit() {
+    var g = document.querySelector('#gate iframe'), t = document.getElementById('top'), mm = document.querySelector('#map .mmCol');
+    if (innerWidth > 760) { if (g) g.style.removeProperty('height'); if (mm) mm.style.removeProperty('height'); return; }
+    var mb = document.querySelector('.mBar'), hd = document.querySelector('.siteHead'), avail = innerHeight - (mb && mb.offsetHeight ? mb.offsetHeight : 0);
+    if (g) { var need = 0; try { var ct = g.contentDocument.getElementById('cats'); need = ct ? Math.round(ct.getBoundingClientRect().bottom + 76) : 0; } catch (e) { } g.style.setProperty('height', Math.max(avail - (hd ? hd.offsetHeight : 0), need || 0) + 'px', 'important'); }
+    if (t && mm) { mm.style.removeProperty('height'); var extra = t.getBoundingClientRect().height - mm.getBoundingClientRect().height; mm.style.setProperty('height', Math.max(260, Math.round(avail - extra)) + 'px', 'important'); }
+  }
+  var tm = 0, soon = function () { clearTimeout(tm); tm = setTimeout(fit, 150); };
+  window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon); window.addEventListener('load', fit);
+  var g = document.querySelector('#gate iframe'); if (g) g.addEventListener('load', fit);
+  setTimeout(fit, 300); setTimeout(fit, 2000);
 })();
 </script>
 </body>
