@@ -3128,6 +3128,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           var x = document.getElementById(id); if (!x || !x.offsetParent) return; var r = x.getBoundingClientRect();
           if (r.bottom > m.top && r.top < m.top + 160 && r.right > m.right - 260 && r.left < m.right) top = Math.max(top, Math.round(r.bottom - m.top + 10));
         });
+        var mt = document.querySelector('#map .mapTools');   // 휴대폰: 검색·필터 전체가 지도 위에 떠 있으면 그 아래로
+        if (mt && mt.offsetParent && getComputedStyle(mt).position === 'absolute') { var q = mt.getBoundingClientRect(); if (q.bottom > m.top + 4 && q.top <= m.top + 4) top = Math.max(top, Math.round(q.bottom - m.top - 8)); }
         if (top !== last) { last = top; el.style.setProperty('--mapTop', top + 'px'); }
       };
       fit(); window.addEventListener('resize', fit); setInterval(fit, 700);

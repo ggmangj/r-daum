@@ -1976,8 +1976,22 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 </style>
 <style id="mob3">
 .lxBubR.open{z-index:9;box-shadow:0 12px 30px rgba(20,25,31,.28)}.lxBubR.open p{-webkit-line-clamp:unset;display:block;overflow:visible}   /* 터치 화면: 중개사 코멘트를 누르면 펼쳐 봄 (다시 누르면 접힘) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 휴대폰 브라우저가 글자를 임의로 키워 칸이 넘치던 것 방지 */
 /* 휴대폰: 첫 화면 · 매물 지도 · 추천 매물 = 화면 3장 */
 @media (max-width:760px){
+ /* 매물 지도: 지도가 장 전체를 덮고, 검색·필터는 지도 위에 떠 있게 (PC처럼) */
+ #top .heroSplit{padding:0!important;margin:0!important;display:block!important;gap:0!important}
+ body:not(.mapFull) #map.heroMap{position:relative!important;padding:0!important;margin:0!important;border-radius:0!important;height:var(--mobAvail,calc(100svh - 70px))!important;max-height:none!important}
+ body:not(.mapFull) #map .mapTools{position:absolute!important;left:0;right:0;top:0;z-index:40;margin:0!important;padding:10px 12px 18px!important;background:linear-gradient(rgba(246,242,234,.97) 78%,rgba(246,242,234,0))!important}
+ body:not(.mapFull) #map .mapTools .mapTtl{display:none!important}
+ body:not(.mapFull) #map .elev{position:absolute!important;inset:0;height:auto!important;margin:0!important;border-radius:0!important;border:0!important}
+ body:not(.mapFull) #map .mlCol,body:not(.mapFull) #map>p,#top .heroSplit>p{display:none!important}
+ body:not(.mapFull) #map .mmCol{height:100%!important;border-radius:0!important}
+ body:not(.mapFull) #map #leafletMap{height:100%!important;max-height:none!important;min-height:0!important}
+ body:not(.mapFull) #map .mapFullBtn{top:var(--mobTools,150px)!important}   /* 「지도 크게 보기」도 필터 아래로 */
+ /* 추천 매물: 화면 폭 안에서 2열 */
+ #allList,#allList .alWrap{max-width:100vw;overflow-x:hidden;box-sizing:border-box}
+ #allList .alGrid>*{min-width:0}#allList .alGrid .lxPr b{overflow:hidden;text-overflow:ellipsis}
  #allList{padding-top:12px!important;padding-bottom:12px!important}
  body:not(.mapFull) #map .mapToList{display:inline-flex!important;bottom:14px!important;height:44px!important;font-size:14.5px!important;padding:0 18px 0 14px!important}   /* 지도 → 추천 매물 */
  #allList{display:flex!important;flex-direction:column}#allList>.alWrap{order:1}
@@ -3220,7 +3234,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
     if (alMob()) {   /* 휴대폰: 페이지 번호 (한 화면에 6장씩) */
       var tot = Math.ceil(L.length / AL.per), cur = AL.page, h = '';
       if (tot > 1) {
-        var a = Math.max(1, Math.min(cur - 2, tot - 4)), b = Math.min(tot, a + 4);
+        var a = Math.max(1, Math.min(cur - 1, tot - 2)), b = Math.min(tot, a + 2);   // 번호 3개 + ‹ › (좁은 화면에서 「지도에서 보기」와 한 줄)
         h = '<button type="button" data-pg="' + (cur - 1) + '"' + (cur <= 1 ? ' disabled' : '') + ' aria-label="이전">‹</button>';
         for (var i = a; i <= b; i++) h += '<button type="button" data-pg="' + i + '"' + (i === cur ? ' class="on" aria-current="page"' : '') + '>' + i + '</button>';
         h += '<button type="button" data-pg="' + (cur + 1) + '"' + (cur >= tot ? ' disabled' : '') + ' aria-label="다음">›</button>';
@@ -3456,6 +3470,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
           var x = document.getElementById(id); if (!x || !x.offsetParent) return; var r = x.getBoundingClientRect();
           if (r.bottom > m.top && r.top < m.top + 160 && r.right > m.right - 260 && r.left < m.right) top = Math.max(top, Math.round(r.bottom - m.top + 10));
         });
+        var mt = document.querySelector('#map .mapTools');   // 휴대폰: 검색·필터 전체가 지도 위에 떠 있으면 그 아래로
+        if (mt && mt.offsetParent && getComputedStyle(mt).position === 'absolute') { var q = mt.getBoundingClientRect(); if (q.bottom > m.top + 4 && q.top <= m.top + 4) top = Math.max(top, Math.round(q.bottom - m.top - 8)); }
         if (top !== last) { last = top; el.style.setProperty('--mapTop', top + 'px'); }
       };
       fit(); window.addEventListener('resize', fit); setInterval(fit, 700);
@@ -8778,11 +8794,12 @@ window.MEM = (function () {
 /* 휴대폰: 각 장을 화면 한 장 높이로 (아래 고정 「전화 상담 · 빠른 문의」 막대만큼 뺌) */
 (function () {
   function fit() {
-    var g = document.querySelector('#gate iframe'), t = document.getElementById('top'), mm = document.querySelector('#map .mmCol');
-    if (innerWidth > 760) { if (g) g.style.removeProperty('height'); if (mm) mm.style.removeProperty('height'); return; }
+    var g = document.querySelector('#gate iframe');
+    if (innerWidth > 760) { if (g) g.style.removeProperty('height'); return; }
     var mb = document.querySelector('.mBar'), hd = document.querySelector('.siteHead'), avail = innerHeight - (mb && mb.offsetHeight ? mb.offsetHeight : 0);
     if (g) { var need = 0; try { var ct = g.contentDocument.getElementById('cats'); need = ct ? Math.round(ct.getBoundingClientRect().bottom + 76) : 0; } catch (e) { } g.style.setProperty('height', Math.max(avail - (hd ? hd.offsetHeight : 0), need || 0) + 'px', 'important'); }
-    if (t && mm) { mm.style.removeProperty('height'); var extra = t.getBoundingClientRect().height - mm.getBoundingClientRect().height; mm.style.setProperty('height', Math.max(260, Math.round(avail - extra)) + 'px', 'important'); }
+    var mt = document.querySelector('#map .mapTools'); if (mt && mt.offsetHeight) document.documentElement.style.setProperty('--mobTools', (mt.offsetHeight - 6) + 'px');
+    var v = Math.max(360, Math.round(avail)) + 'px'; if (document.documentElement.style.getPropertyValue('--mobAvail') !== v) { document.documentElement.style.setProperty('--mobAvail', v); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60); }   // 지도 장 = 화면 한 장
   }
   var tm = 0, soon = function () { clearTimeout(tm); tm = setTimeout(fit, 150); };
   window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon); window.addEventListener('load', fit);
