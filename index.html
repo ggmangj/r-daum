@@ -1975,9 +1975,13 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 @media(max-width:700px){.gDiv{padding:16px 16px}.gDiv b{font-size:12.5px;letter-spacing:.1em}}
 </style>
 <style id="mob3">
+.lxBubR.open{z-index:9;box-shadow:0 12px 30px rgba(20,25,31,.28)}.lxBubR.open p{-webkit-line-clamp:unset;display:block;overflow:visible}   /* 터치 화면: 중개사 코멘트를 누르면 펼쳐 봄 (다시 누르면 접힘) */
 /* 휴대폰: 첫 화면 · 매물 지도 · 추천 매물 = 화면 3장 */
 @media (max-width:760px){
  #allList{padding-top:12px!important;padding-bottom:16px!important}
+ body:not(.mapFull) #map .mapToList{display:inline-flex!important;bottom:14px!important;height:44px!important;font-size:14.5px!important;padding:0 18px 0 14px!important}   /* 지도 → 추천 매물 */
+ #allList{display:flex!important;flex-direction:column}#allList>.alWrap{order:1}
+ #allList .listToMap{order:2;position:static!important;transform:none!important;opacity:1!important;pointer-events:auto!important;display:inline-flex!important;align-self:center;margin:6px auto 0;transition:none!important;box-shadow:0 4px 12px rgba(180,85,47,.3)!important}   /* 추천 매물 → 지도 (떠다니지 않고 카드 아래 고정) */
  #allList .alGrid .lPhoto{height:170px!important}#allList .alGrid .lPhoto img{height:100%!important;object-fit:cover}
  .gDiv{display:none!important}
  #allList .alGrid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;padding:2px 16px 10px!important;margin:0 -16px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -8753,6 +8757,11 @@ window.MEM = (function () {
   window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon); window.addEventListener('load', fit);
   var g = document.querySelector('#gate iframe'); if (g) g.addEventListener('load', fit);
   setTimeout(fit, 300); setTimeout(fit, 2000);
+  document.addEventListener('click', function (e) {   /* 터치 화면: 코멘트 말풍선을 누르면 상세로 가지 않고 펼침 */
+    var b = e.target.closest && e.target.closest('.lxBubR'); if (!b || !(window.matchMedia && matchMedia('(hover: none)').matches)) return;
+    e.preventDefault(); e.stopPropagation();
+    var was = b.classList.contains('open'); document.querySelectorAll('.lxBubR.open').forEach(function (x) { x.classList.remove('open'); }); if (!was) b.classList.add('open');
+  }, true);
   /* 손으로 넘기다 멈추면 가까운 장(첫 화면·매물 지도·추천 매물) 시작에 맞춰 줌 — 추천 매물 아래(상담·회사 정보)는 자유롭게 */
   var st = 0, auto = 0;
   window.addEventListener('scroll', function () {
