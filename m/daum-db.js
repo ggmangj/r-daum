@@ -375,6 +375,12 @@
         (r.data || []).forEach(function (x) { out[x.addr] = x.lat == null ? null : [+x.lat, +x.lng]; }); if (!r.data || r.data.length < 1000) break; from += 1000; }
       return out;
     },
+    checkDup: async function (tok, q) {   // 저장 전 중복 매물 확인 — 데이터베이스에서 바로 (안 되면 예전처럼 GAS)
+      q = q || {}; if (!CFG.live) return gas('checkDup', [tok, q]);
+      try { var r = await sb.rpc('dup_check', { p_dong: String(q.dong || ''), p_jibun: String(q.jibun || ''), p_floor: String(q.floor || ''), p_old_dong: String(q.od || ''), p_old_jibun: String(q.oj || ''), p_old_floor: String(q.of || '') });
+        if (r.error) throw r.error; return r.data || []; }
+      catch (e) { return gas('checkDup', [tok, q]); }
+    },
     knownCoords: async function () { return Object.keys(await DB.geoAll()); },
     saveCoords: async function (tok, map) { var r = await sb.rpc('geo_put', { p: map || {} }); if (r.error) throw new Error(r.error.message); return { ok: true, n: r.data }; },
     photoIndex: function (tok) { return phxIndex(tok); },
