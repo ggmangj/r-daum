@@ -2505,7 +2505,7 @@ window.MGR = (function () {
   try { var sv = JSON.parse(localStorage.getItem(KEY + '.show') || 'null'); if (sv) SHOW = sv; } catch (e) { }
   var OPENFAV = /[#&]fav=1/.test(location.hash), OPENBRIEF = /[#&]brief=1/.test(location.hash);   // 매니저의 「브리핑 만들기」 → 즐겨찾기 창 또는 브리핑 화면을 바로 엶   // 매니저(다움 매물 리스트)의 「브리핑 만들기」 → 즐겨찾기 창을 바로 엶
   var m = /[#&]mgr=(sb|[0-9a-f]{40,})/.exec(location.hash);   // sb: 새 매물 리스트(r-daum.com/m)와 같은 로그인
-  if (m) { S = { tok: m[1], me: null }; save(); try { history.replaceState(null, '', location.pathname + location.search + '#map'); } catch (e) { } }
+  if (m) { S = { tok: m[1], me: null }; save(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }   // 매니저 모드도 첫 화면(gate)부터
   if (S && S.exp && S.exp < Date.now()) S = null;
   function save() { try { if (S) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); } catch (e) { } }
   function on() { return !!(S && S.tok); }
@@ -2906,7 +2906,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         }).then(function (r) {
           if (r.error) throw new Error(r.error.message);
           var q = r.data || {}; if (!q.ok) { c.auth.signOut(); throw new Error(q.why === 'device' ? '등록되지 않은 PC입니다. 관리자에게 이 PC 승인을 요청하세요 (기기번호 ' + dv.slice(0, 8) + ')' : '직원 계정을 찾지 못했습니다. 관리자에게 문의하세요'); }
-          S = { tok: 'sb', me: null }; save(); location.hash = 'map'; location.reload();
+          S = { tok: 'sb', me: null }; save(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } location.reload();
         });
       }).catch(function (e) { f.querySelector('.err').textContent = String(e && e.message || e || '로그인 실패').replace(/^Error:\s*/, ''); });
     };
