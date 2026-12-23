@@ -1964,6 +1964,15 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
  #bookView .bkCm.bkCmE{display:none!important}
 }
 </style>
+<style id="gateTop">
+#gate{background:#F7F3EB}
+#gate iframe{display:block;width:100%;height:calc(100vh - var(--hdH,76px));min-height:600px;border:0;overflow:hidden}
+.gDiv{display:flex;align-items:center;gap:18px;padding:22px 40px;background:#F6F2EA;border-top:1px solid #E4DACA}
+.gDiv span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#C9B48E 30%,#C9B48E 70%,transparent)}
+.gDiv b{font-size:14px;font-weight:800;letter-spacing:.18em;color:#294652;white-space:nowrap}
+.gDiv b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#A8432F;margin:0 10px 2px 0;vertical-align:middle}
+@media(max-width:700px){.gDiv{padding:16px 16px}.gDiv b{font-size:12.5px;letter-spacing:.1em}}
+</style>
 </head>
 <body>
 <div style="font-family: 'Noto Sans KR', sans-serif; color: #14191F; background: #FFFFFF; width: 100%; letter-spacing: -0.2px">
@@ -1978,7 +1987,7 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 <!-- ===== 헤더 ===== -->
 <header class="siteHead" style="background: #FFFFFF; border-bottom: 1px solid #E6E0D4">
 <div class="headRow" style="max-width: 1280px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="#top" aria-label="부동산다움 홈" style="display: flex; align-items: center"><span class="dmLock dmLight"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQgMTI0IiB3aWR0aD0iMjA4IiBoZWlnaHQ9IjI0OCI+PGRlZnM+CjxtYXNrIGlkPSJ0TCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiPjxyZWN0IHdpZHRoPSIxMDQiIGhlaWdodD0iMTI0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjEuNSIgeT0iMzgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI0NCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjUwIiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNTYiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI2MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjY4IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNzQiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI4MCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9Ijg2IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iOTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI5OCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjEwNCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImJMIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjEyNCI+PHJlY3Qgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI0OCIgeT0iNDQiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iNTgiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iNzIiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iODYiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iMTAwIiB3aWR0aD0iNTYiIGhlaWdodD0iMy40IiBmaWxsPSIjMDAwIi8+PC9tYXNrPgo8L2RlZnM+CjxyZWN0IHg9IjI2LjIiIHk9IjIiIHdpZHRoPSIxLjYiIGhlaWdodD0iMTMiIGZpbGw9IiNCRTk2NUMiLz4KPHBhdGggZD0iTTE4IDExMlYzMUwyNyAxNEwzNiAzMVYxMTJaIiBmaWxsPSIjQkU5NjVDIiBtYXNrPSJ1cmwoI3RMKSIvPgo8cGF0aCBkPSJNNDEgMzFINThDODMgMzEgOTggNTAgOTggNzEuNUM5OCA5MyA4MyAxMTIgNTggMTEySDQxWiIgZmlsbD0iIzFGMzY0NCIgbWFzaz0idXJsKCNiTCkiLz4KPHJlY3QgeD0iOCIgeT0iMTE2IiB3aWR0aD0iOTIiIGhlaWdodD0iMy4yIiBmaWxsPSIjMUYzNjQ0Ii8+PC9zdmc+" alt="" aria-hidden="true" class="dmMark"><span class="dmRule"></span><span class="dmText"><span class="dmName">DAUM</span><span class="dmTag">REAL ESTATE</span></span></span></a>
+<a href="#gate" aria-label="부동산다움 홈" style="display: flex; align-items: center"><span class="dmLock dmLight"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQgMTI0IiB3aWR0aD0iMjA4IiBoZWlnaHQ9IjI0OCI+PGRlZnM+CjxtYXNrIGlkPSJ0TCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiPjxyZWN0IHdpZHRoPSIxMDQiIGhlaWdodD0iMTI0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjEuNSIgeT0iMzgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI0NCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjUwIiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNTYiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI2MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjY4IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iNzQiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI4MCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9Ijg2IiB3aWR0aD0iMTEiIGhlaWdodD0iMS4zIiBmaWxsPSIjMDAwIi8+PHJlY3QgeD0iMjEuNSIgeT0iOTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxLjMiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIyMS41IiB5PSI5OCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjIxLjUiIHk9IjEwNCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEuMyIgZmlsbD0iIzAwMCIvPjwvbWFzaz4KPG1hc2sgaWQ9ImJMIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjEyNCI+PHJlY3Qgd2lkdGg9IjEwNCIgaGVpZ2h0PSIxMjQiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI0OCIgeT0iNDQiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iNTgiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iNzIiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iODYiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzLjQiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSI0OCIgeT0iMTAwIiB3aWR0aD0iNTYiIGhlaWdodD0iMy40IiBmaWxsPSIjMDAwIi8+PC9tYXNrPgo8L2RlZnM+CjxyZWN0IHg9IjI2LjIiIHk9IjIiIHdpZHRoPSIxLjYiIGhlaWdodD0iMTMiIGZpbGw9IiNCRTk2NUMiLz4KPHBhdGggZD0iTTE4IDExMlYzMUwyNyAxNEwzNiAzMVYxMTJaIiBmaWxsPSIjQkU5NjVDIiBtYXNrPSJ1cmwoI3RMKSIvPgo8cGF0aCBkPSJNNDEgMzFINThDODMgMzEgOTggNTAgOTggNzEuNUM5OCA5MyA4MyAxMTIgNTggMTEySDQxWiIgZmlsbD0iIzFGMzY0NCIgbWFzaz0idXJsKCNiTCkiLz4KPHJlY3QgeD0iOCIgeT0iMTE2IiB3aWR0aD0iOTIiIGhlaWdodD0iMy4yIiBmaWxsPSIjMUYzNjQ0Ii8+PC9zdmc+" alt="" aria-hidden="true" class="dmMark"><span class="dmRule"></span><span class="dmText"><span class="dmName">DAUM</span><span class="dmTag">REAL ESTATE</span></span></span></a>
 <nav class="mainNav" aria-label="주 메뉴" style="display: flex; flex-wrap: wrap; gap: 34px; font-size: 16px; font-weight: 700">
 <a href="#map" style="color: #14191F"><span class="nvB">임대</span><span class="nvS">상가·사무실</span></a>
 <a href="/buildings.html" style="color: #14191F"><span class="nvB">매매</span><span class="nvS">상가점포·빌딩</span></a>
@@ -2080,6 +2089,8 @@ body.bookMode{overflow:hidden}
 
 <!-- ===== 히어로 + 매물검색 ===== -->
 <!-- ===== 1장: 히어로 + 지도 ===== -->
+<section id="gate" aria-label="첫 화면"><iframe src="gate_top.html" title="부동산다움 첫 화면" scrolling="no"></iframe></section>
+<div class="gDiv" role="separator"><span></span><b>매물 지도</b><span></span></div>
 <section id="top" style="background: #F6F2EA; border-bottom: 1px solid #E6E0D4">
 <div class="heroSplit" style="max-width: 1280px; margin: 0 auto; padding: 44px 32px 56px">
 <div class="heroLeft">
@@ -2178,6 +2189,7 @@ body.bookMode{overflow:hidden}
 
 <!-- ===== 지도로 매물 찾기 ===== -->
 
+<div class="gDiv" role="separator"><span></span><b>추천 매물</b><span></span></div>
 <section id="allList" aria-label="추천 매물과 매물 리스트">
 <a href="#map" class="listToMap" id="listToMap">지도에서 보기 <em id="listToMapN"></em></a>
 <div class="alWrap alSplit">
@@ -4318,10 +4330,15 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   function wholeRent(it) { return !!(it && !it.sale && ((it.cats || []).indexOf('building') >= 0 || /^\s*통임대|건물\s*전체|통건물|통사옥/.test(String(it.floor || '')))); }
   function arL(it) { return wholeRent(it) ? '계약' : '전용'; }
   function arFix(it) { if (wholeRent(it) && it.title) it.title = String(it.title).replace(/전용(\s*[\d.,]+\s*평)/g, '계약$1'); return it; }
+  /* 대문 종류별 개수 = 아래 지도 목록과 같은 기준 (임대 전체) → 대문에 보냄 */
+  function gateCnt() {
+    try { var C = {}; ['clinic', 'office', 'shop', 'building', 'new', 'int'].forEach(function (k) { C[k] = ITEMS.filter(function (it) { return !it.sale && kindOk(it, k); }).length; }); C.all = ITEMS.filter(function (it) { return !it.sale; }).length; window.__gateCnt = C;
+      var gf = document.querySelector('#gate iframe'); if (gf && gf.contentWindow) gf.contentWindow.postMessage({ gateCnt: C }, '*'); } catch (e) { }
+  }
   function load(items, live, updated, soft) {   // soft: 저장본을 먼저 보여준 뒤 최신 데이터로 바꿀 때 — 지도 위치·열린 화면은 그대로 둠
     if (window.MGR && MGR.on()) items = MGR.extend(items);   // 매니저 모드: 비공개 매물·지번을 더함
     items.forEach(function (it) { ['title', 'point', 'desc', 'options', 'station'].forEach(function (k) { if (it[k]) it[k] = scrubTxt(it[k]); }); if (it.premium === '권리금 협의') it.premium = '유선문의'; });
-    items.forEach(arFix); ITEMS = items; LIVE = !!live;
+    items.forEach(arFix); ITEMS = items; LIVE = !!live; gateCnt();
     if (!svFix.al) { svFix.al = 1; try { svFix().then(function () { try { if ($('alGrid')) renderAllList(); } catch (e) { } }); } catch (e) { } }   /* 거리뷰 고정 매물도 추천 매물 리스트 끝에 */
     if (!load.kq) { load.kq = 1; try { var kq = new URLSearchParams(location.search).get('kind'), mk = $('mapKind'); if (kq && mk && [].some.call(mk.options, function (o) { return o.value === kq; })) setTimeout(function () { mk.value = kq; mk.dispatchEvent(new Event('change', { bubbles: true })); }, 0); } catch (e) { } }   /* 대문(gate.html)에서 종류를 골라 들어오면 그 종류로 */
     refreshDongs();
@@ -4433,7 +4450,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
       var add = d.rows.filter(function (r) { return !have[r[0]]; }).map(gsRowItem);
       if (window.MGR && MGR.on()) MGR.decorate(add, d);
       if (!add.length) return;
-      add.forEach(arFix); ITEMS = ITEMS.concat(add);
+      add.forEach(arFix); ITEMS = ITEMS.concat(add); gateCnt();
       refreshDongs();
       applyFilters(false);
       if (!soft && /^#item\/G/i.test(location.hash)) route(false);
@@ -8459,6 +8476,16 @@ var MANAGER_URL='https://script.google.com/macros/s/AKfycbxcrADcmOUogYCPPnEY9Hh6
 (function(){function isPh(t){return t&&(t.tagName==='IMG'||(t.closest&&t.closest('.dtMainImg,.fmain,.dlFrame,.fth,.ph,.simT,.mpopPh')));}
 document.addEventListener('contextmenu',function(e){if(isPh(e.target))e.preventDefault();},true);
 document.addEventListener('dragstart',function(e){if(isPh(e.target))e.preventDefault();},true);})();
+</script>
+<script>
+/* 대문에서 종류를 고르면 → 아래 지도로 내려가며 그 종류로 */
+window.addEventListener('message', function (e) {
+  var d = e.data || {}; if (d.gate === 'cnt') { if (window.__gateCnt && e.source) e.source.postMessage({ gateCnt: window.__gateCnt }, '*'); return; } if (d.gate !== 'map') return;
+  var mk = document.getElementById('mapKind');
+  if (d.kind && mk && [].some.call(mk.options, function (o) { return o.value === d.kind; })) { mk.value = d.kind; mk.dispatchEvent(new Event('change', { bubbles: true })); }
+  var t = document.getElementById('top'), hd = document.querySelector('.siteHead');
+  if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0), behavior: 'smooth' });
+});
 </script>
 </body>
 </html>
