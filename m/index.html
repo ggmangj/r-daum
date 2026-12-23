@@ -1664,7 +1664,7 @@ document.addEventListener('click',e=>{document.querySelectorAll('details.tgdd[op
 $('grid').addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.u)return;const u=t.dataset.u,ko=/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(t.value);if(e.isComposing){const w0=t.closest('.uw');if(w0)w0.classList.add('txt');return}
   if(!ko){if(u==='만원'){/* 만원보다 작은 금액은 소수점: 77.4 = 77만4천원 (소수 둘째 자리까지) */const raw=t.value.replace(/[^\d.]/g,''),k=raw.indexOf('.'),ip=(k<0?raw:raw.slice(0,k)).replace(/^0+(?=\d)/,''),dp=k<0?null:raw.slice(k+1).replace(/\./g,'').slice(0,2);t.value=(ip?Number(ip).toLocaleString('en-US'):(dp!=null?'0':''))+(dp!=null?'.'+dp:'')}
     else if(u==='평'){const raw=t.value.replace(/[^\d.]/g,''),k=raw.indexOf('.');t.value=k<0?raw:raw.slice(0,k+1)+raw.slice(k+1).replace(/\./g,'')}
-    else if(u==='층')t.value=t.value.replace(/[^\dBb~∼\-,\s]/g,'').replace(/\s{2,}/g,' ').toUpperCase()}
+    /* 층: 글자도 그대로 받음 (연층(4층~5층)·전층 등) */}
   const w=t.closest('.uw');if(w)w.classList.toggle('txt',ko)});
 function fSaveVal(sh,i,e){let v=e.value.trim();const u=e.dataset&&e.dataset.u;let m;
   if(u==='층'){const one=function(x){let m;x=x.trim();if(m=/^(?:[Bb]|-|지하)\s*(\d+)$/.exec(x))return '지하'+m[1]+'층';if(/^\d+$/.test(x))return x+'층';if(m=/^(\d+)\s*[~∼-]\s*(\d+)$/.exec(x))return m[1]+'~'+m[2]+'층';if(m=/^(?:[Bb]|지하)\s*(\d+)\s*[~∼]\s*(\d+)$/.exec(x))return '지하'+m[1]+'층~지상'+m[2]+'층';return x};
