@@ -1983,8 +1983,8 @@ body.mapFull #map .mapTools .noSearch{flex:1 1 180px;min-width:160px}
 <style id="mob3">
 /* 휴대폰: 첫 화면 · 매물 지도 · 추천 매물 = 화면 3장 */
 @media (max-width:760px){
- html{scroll-snap-type:y proximity}
- #gate,#top,#allList{scroll-snap-align:start}
+ #allList{padding-top:12px!important;padding-bottom:16px!important}
+ #allList .alGrid .lPhoto{height:170px!important}#allList .alGrid .lPhoto img{height:100%!important;object-fit:cover}
  .gDiv{display:none!important}
  #allList .alGrid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;padding:2px 16px 10px!important;margin:0 -16px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
  #allList .alGrid::-webkit-scrollbar{display:none}
@@ -8717,6 +8717,20 @@ window.MEM = (function () {
   window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon); window.addEventListener('load', fit);
   var g = document.querySelector('#gate iframe'); if (g) g.addEventListener('load', fit);
   setTimeout(fit, 300); setTimeout(fit, 2000);
+  /* 손으로 넘기다 멈추면 가까운 장(첫 화면·매물 지도·추천 매물) 시작에 맞춰 줌 — 추천 매물 아래(상담·회사 정보)는 자유롭게 */
+  var st = 0, auto = 0;
+  window.addEventListener('scroll', function () {
+    if (innerWidth > 760 || document.body.classList.contains('detailMode') || document.body.classList.contains('mapFull')) return;
+    clearTimeout(st); st = setTimeout(function () {
+      if (Date.now() < auto) return;
+      var t = document.getElementById('top'), a = document.getElementById('allList'); if (!t || !a) return;
+      var y = scrollY, vh = innerHeight, pts = [0, t.getBoundingClientRect().top + y], end = pts[1] + t.offsetHeight;
+      if (a.offsetHeight) { pts.push(a.getBoundingClientRect().top + y); end = pts[2] + a.offsetHeight; }
+      if (y > end - vh * 0.3) return;
+      var best = null; pts.forEach(function (p) { var d = Math.abs(y - p); if (d > 4 && d < vh * 0.42 && (best === null || d < Math.abs(y - best))) best = p; });
+      if (best !== null) { auto = Date.now() + 700; window.scrollTo({ top: best, behavior: 'smooth' }); }
+    }, 160);
+  }, { passive: true });
 })();
 </script>
 </body>
