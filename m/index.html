@@ -7,7 +7,7 @@
 <title>다움 매물 리스트</title>
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="daum-db.js?v=16"></script>
+<script src="daum-db.js?v=17"></script>
 <script>
 /* 구글 웹앱(다른 사이트 iframe)에서는 크롬 설정에 따라 localStorage 접근이 막혀 오류가 납니다 → 메모리 저장소로 대체 */
 const __LS=(()=>{try{const s=window.localStorage;s.setItem('__t','1');s.removeItem('__t');return s}catch(e){const m=new Map();window.__LS_MEM=true;
@@ -1486,7 +1486,7 @@ function fField(sh,A,h,i,v){const H=h.trim(),u=fUnitOf(H,sh,i);if(H==='최초등
   if(H==='입주가능일')return `<label><span class="fl">${esc(h)}</span><span class="uw txt"><input data-i="${i}" list="ipList" title="목록에서 즉시·협의를 고르거나 날짜를 직접 입력" autocomplete="off" placeholder="즉시·협의" value="${esc(String(v==null?'':v).trim())}"></span><datalist id="ipList"><option value="즉시"><option value="협의"></datalist></label>`;   // 즉시/협의 목록 + 날짜 직접 입력
   if(u){const MG=H==='관리비',PG=H==='권리금',ph=H==='대장층'?'경사지만 · 예) B1':u==='층'?'3 · B1, 1, 2 · 1~2':u==='호'?'예) 101':u==='평'?'예) 25.5':u==='㎡'?'예) 231.5':u==='%'?'예) 4.5':u==='대'?'예) 2':MG?'금액·실비':PG?'금액':u==='만원'?'금액':'예) 3,000 · 77.4';const sv=fStrip(H,v,u);
     return `<label><span class="fl">${esc(h)}${MG||PG?' <small>글자도 가능</small>':''}</span><span class="uw${/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(sv)?' txt':''}${u.length===1?' u1':''}"><input data-i="${i}" data-u="${u}" inputmode="${u==='층'||u==='호'||MG||PG?'text':'decimal'}" autocomplete="off"${MG?' list="mgList" title="숫자는 만원 단위로, 또는 포함 · 자체 · 실비처럼 글자로 입력"':PG?' list="pgList" title="숫자는 만원 단위로, 또는 무권리 · 협의처럼 글자로 입력"':''} placeholder="${ph}" value="${esc(sv)}"><em>${u}</em></span>${MG?'<datalist id="mgList"><option value="포함"><option value="자체"><option value="실비"></datalist>':''}${PG?'<datalist id="pgList"><option value="무권리"><option value="협의"></datalist>':''}</label>`}
-  return ((A.wr[i]&&!/^(시도|구|구시|동|지번|번지|건물명|층|호수|대장층|전용|공급)$/.test(H))||/^(연락처|중개사메모)$/.test(H))?`<label class="full"><span class="fl">${esc(h)}${/^(연락처|중개사메모)$/.test(H)?'<button type="button" class="fexp" data-exp="1">▾ 전체 보기</button>':''}</span><textarea data-i="${i}"${H==='중개사메모'?' data-memo="1"':''} rows="${/^(연락처|중개사메모)$/.test(H)?2:3}">${esc(v)}</textarea></label>`:`<label><span class="fl">${esc(h)}</span><input data-i="${i}" value="${esc(v)}"></label>`}
+  return ((A.wr[i]&&!/^(시도|구|구시|동|지번|번지|건물명|층|호수|대장층|전용|공급|주차|엘베|방향|입주가능일|화장실)$/.test(H))||/^(연락처|중개사메모)$/.test(H))?`<label class="full"><span class="fl">${esc(h)}${/^(연락처|중개사메모)$/.test(H)?'<button type="button" class="fexp" data-exp="1">▾ 전체 보기</button>':''}</span><textarea data-i="${i}"${H==='중개사메모'?' data-memo="1"':''} rows="${/^(연락처|중개사메모)$/.test(H)?2:3}">${esc(v)}</textarea></label>`:`<label><span class="fl">${esc(h)}</span><input data-i="${i}" value="${esc(v)}"></label>`}
 function quickCols(sh){const ix=h=>sh.cols.findIndex(x=>(x||'').trim()===h),A=analyze(sh),d0=A.ty.indexOf('d');let st=ix('상태');if(st<0)st=ix('진행');return{st,dt:d0>=0?d0:ix('날짜')}}
 function quickSet(){const sh=cur(),GC=!!(sh&&/^공클\((미확인|매매)\)$/.test(sh.name)),q=sh&&editId&&!GC?quickCols(sh):{st:-1,dt:-1},box=$('mQuick');const DUP=!!(sh&&editId&&!GC&&(sh.name===OWN_TAB||sh.name.trim()===OWN_SALE));box.hidden=!(sh&&editId&&(GC||q.st>=0||q.dt>=0));$('mDup').hidden=!DUP;
   firstShow(sh);$('mCopy').hidden=!GC;$('mChk').hidden=GC||q.dt<0;$('mEnd').hidden=GC||q.st<0;const d=new Date();$('mChk').innerHTML='✓ 매물확인<small>('+(d.getMonth()+1)+'.'+d.getDate()+')</small>'}
