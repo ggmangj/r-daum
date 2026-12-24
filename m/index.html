@@ -7,7 +7,7 @@
 <title>다움 매물 리스트</title>
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="daum-db.js?v=18"></script>
+<script src="daum-db.js?v=19"></script>
 <script>
 /* 구글 웹앱(다른 사이트 iframe)에서는 크롬 설정에 따라 localStorage 접근이 막혀 오류가 납니다 → 메모리 저장소로 대체 */
 const __LS=(()=>{try{const s=window.localStorage;s.setItem('__t','1');s.removeItem('__t');return s}catch(e){const m=new Map();window.__LS_MEM=true;
@@ -744,7 +744,8 @@ function hidMap(sh){if(isSaleSheet(sh))return saleHidMap(sh);
     sh.rows.forEach(r=>{const no=ci<0?'':String(r.c[ci]==null?'':r.c[ci]).trim();if(!no)return;M.set(r.id,{id:'G'+md5hex('gs|'+no).slice(0,6).toUpperCase(),pub:ni<0||ON_RE.test(String(r.c[ni]||'').trim())})});return M}const M=new Map(),ix=h=>sh.cols.findIndex(c=>(c||'').trim()===h);const G=ix('구'),D=ix('동'),J=ix('지번'),F=ix('층');if(D<0||J<0||F<0)return M;
   const S=ix('상태'),H=ix('홈페이지')>=0?ix('홈페이지'):ix('광고'),Ar=ix('전용'),B=ix('보증금'),W=ix('월세'),Ho=ix('호수'),used={},usedP={},usedZ={},pubB={},rest=[];
   /* 같은 지번·층에 호실이 여러 개: 공개 매물은 …B,C / 비공개는 따로 …B,C, 공개 매물과 번호가 겹치면 끝에 P (홈페이지 매니저 모드와 같은 규칙 → ★ 즐겨찾기가 호실마다 따로) */
-  sh.rows.forEach(r=>{const g=k=>k<0?'':String(r.c[k]==null?'':r.c[k]).trim();const dong=g(D).replace(/\s+/g,''),jb=g(J);if(!dong||!jb)return;
+  /* 번호 B·C… 는 「먼저 등록한 매물」 순서로: 방금 추가한 매물은 화면에선 맨 위에 보여도 번호 계산에선 맨 뒤 (데이터베이스·홈페이지와 같은 순서 → 사진·★이 원래 매물에 그대로) */
+  sh.rows.filter(r=>!r.nw).concat(sh.rows.filter(r=>r.nw).reverse()).forEach(r=>{const g=k=>k<0?'':String(r.c[k]==null?'':r.c[k]).trim();const dong=g(D).replace(/\s+/g,''),jb=g(J);if(!dong||!jb)return;
     let id=hidOf(g(G),dong,jb,g(F));const pub=g(S)==='진행'&&/^(TRUE|O|Y|1|예|공개|광고중)$/i.test(g(H));const sig=[dong,jb,g(Ho),g(Ar),g(B),g(W)].join('|');
     if(!pub){rest.push([r,id,sig,/^(진행|체크중)$/.test(g(S))]);return}pubB[id]=1;
     if(used[id]){if(used[id].includes(sig)){M.set(r.id,{id,pub:false,dup:true});return}used[id].push(sig);id=id+String.fromCharCode(64+used[id].length)}else used[id]=[sig]

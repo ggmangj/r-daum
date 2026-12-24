@@ -71,10 +71,11 @@
   };
   window.__TABS = TABS;
   async function allRows(view, cols) {
-    var sel = cols.join(','), first = await sb.from(view).select(sel, { count: 'exact' }).order('sheet_row').range(0, 999);
+    var tie = /^v_(rent|sale|home_sale)$/.test(view), ord = function (q) { q = q.order('sheet_row', { nullsFirst: false }); return tie ? q.order('row_id') : q; };   // 새로 추가한 줄(시트 번호 없음)은 등록 순서대로 맨 뒤 — 홈페이지와 같은 순서
+    var sel = cols.join(','), first = await ord(sb.from(view).select(sel, { count: 'exact' })).range(0, 999);
     if (first.error) throw new Error(first.error.message);
     var rows = first.data || [], n = first.count || 0, ps = [];
-    for (var s = 1000; s < n; s += 1000) ps.push(sb.from(view).select(sel).order('sheet_row').range(s, s + 999));
+    for (var s = 1000; s < n; s += 1000) ps.push(ord(sb.from(view).select(sel)).range(s, s + 999));
     (await Promise.all(ps)).forEach(function (r) { if (r.error) throw new Error(r.error.message); rows = rows.concat(r.data || []); });
     return rows;
   }
