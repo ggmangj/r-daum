@@ -19,6 +19,7 @@ window.OWN = (function () {
     '#ownBox .oX{position:absolute;right:12px;top:12px;border:0;background:none;font-size:22px;line-height:1;color:#6B7680;cursor:pointer;padding:6px}' +
     '#ownBox .oBd{overflow:auto;padding:14px 20px 18px}#ownBox .oFt{padding:12px 20px 16px;border-top:1px solid #EEE7DA;display:flex;gap:8px}' +
     '.oTabs{display:flex;gap:6px;margin-bottom:14px}.oTabs button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid #D8D0C2;background:#fff;font:800 15px "Noto Sans KR",sans-serif;color:#46515B;cursor:pointer}.oTabs button.on{background:#294652;border-color:#294652;color:#fff}' +
+    '.oHdRow .oTabs{margin:12px 0 0}' +
     '.oSec{font-size:12.5px;font-weight:800;color:#BC975E;margin:14px 0 6px}.oSec:first-child{margin-top:0}' +
     '.oG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.oG3{grid-template-columns:1fr 1fr 1fr}.oF{display:flex;flex-direction:column;gap:4px;min-width:0}.oF.w{grid-column:1/-1}' +
     '.oF>span{font-size:12.5px;font-weight:700;color:#46515B}.oF>span b{color:#C0392B}' +
@@ -40,12 +41,13 @@ window.OWN = (function () {
     '.memOwnB{display:block;width:calc(100% - 24px);margin:0 12px 10px;min-height:44px;border-radius:10px;border:1.5px solid #294652;background:#fff;color:#294652;font:800 14px "Noto Sans KR",sans-serif;cursor:pointer}' +
     '.oSf{display:grid;grid-template-columns:1fr;gap:10px}.oSi{border:1px solid #EEE7DA;border-radius:12px;padding:12px 14px}.oSi .r1{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.oSi .r1 b{color:#14191F}.oSi .r1 small{margin-left:auto;color:#98A1AA}' +
     '.oSi .ln{font-size:13px;color:#46515B;margin-top:3px;white-space:pre-wrap}.oSi .ph{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.oSi .ph a{width:84px;height:84px;border-radius:8px;background:#F1ECE3 center/cover;display:block}' +
-    '@media (min-width:820px){#ownBox:has(.oCols){width:min(920px,100%)}.oCols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.oC1,.oC2{min-width:0}.oC1>.oG:nth-child(2){grid-template-columns:1fr 1fr 1fr}.oC1>.oG:nth-child(2) .oF.w{grid-column:auto}' +
+    '@media (min-width:820px){#ownBox:has(.oCols){width:min(920px,100%)}.oCols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.oC1,.oC2{min-width:0}' +
     '#ownBox .oHd{padding:14px 22px 10px}#ownBox .oHd h3{font-size:18px}#ownBox .oBd{padding:12px 22px 10px}#ownBox .oFt{padding:10px 22px 14px}' +
+    '.oHdRow{display:flex;align-items:center;gap:16px;padding-right:56px!important}.oHdRow .oTabs{margin:0 0 0 auto!important}.oCols{border-top:0!important}' +
     '.oTabs{display:inline-flex;gap:3px;margin:0 0 4px;padding:4px;border-radius:12px;background:#F1ECE3}.oTabs button{flex:none;min-width:130px;min-height:36px;padding:0 18px;border:0;border-radius:9px;background:transparent;font-size:14.5px;color:#6B5A3E}.oTabs button.on{background:#294652;color:#fff;box-shadow:0 2px 6px rgba(41,70,82,.25)}' +
     '.oCols{border-top:1px solid #EEE7DA;padding-top:0}.oC2{border-left:1px solid #EEE7DA;padding-left:26px}.oCols{gap:0 26px}.oSec{margin:10px 0 5px}.oG{gap:7px}.oF{gap:3px}.oF>span{font-size:12px}' +
-    '.oF input,.oF select,.oF textarea{min-height:38px;padding:7px 10px;font-size:14.5px}.oF textarea{min-height:58px}.oAd button{min-height:38px}' +
-    '#ownPost{height:340px}.oPic,.oAddP{width:62px;height:62px}.oAg{margin-top:10px;font-size:12.5px}.oMsg{margin-top:4px}.oBtn{min-height:44px}}' +
+    '.oF input,.oF select,.oF textarea{min-height:38px;padding:7px 10px;font-size:14.5px}.oF textarea{min-height:46px}.oAd button{min-height:38px}' +
+    '#ownPost{height:340px}.oPic,.oAddP{width:56px;height:56px}.oAg{margin-top:8px;font-size:12.5px}.oMsg{margin-top:4px}.oBtn{min-height:44px}}' +
     '@media (max-width:560px){#ownBg{padding:0;align-items:flex-end}#ownBox{border-radius:16px 16px 0 0;max-height:94vh}.oG3{grid-template-columns:1fr 1fr}}';
   document.head.appendChild(css);
 
@@ -72,47 +74,61 @@ window.OWN = (function () {
     var kp = String(k || '').split(':'); k = kp[0]; PRE = PRES[kp[1]] ? kp[1] : '';
     KIND = k === 'sale' ? 'sale' : (/buildings/.test(location.pathname) && k !== 'rent' ? 'sale' : 'rent'); PICS = []; ADDR = {};
     var me = (M && M.me()) || {};
-    var b = box('<div class="oHd"><h3 id="ownT">매물 내놓기' + (PRE ? ' <span style="font-size:13px;font-weight:800;color:#8A4E14;background:#FFF3DF;border:1px solid #E5C995;border-radius:999px;padding:2px 10px;vertical-align:3px">' + PRES[PRE].n + '</span>' : '') + '</h3><p>담당 중개사가 확인한 뒤 연락드리고, 광고 여부를 함께 정합니다.</p></div>' +
+    var b = box('<div class="oHd oHdRow"><div class="oHdT"><h3 id="ownT">매물 내놓기' + (PRE ? ' <span style="font-size:13px;font-weight:800;color:#8A4E14;background:#FFF3DF;border:1px solid #E5C995;border-radius:999px;padding:2px 10px;vertical-align:3px">' + PRES[PRE].n + '</span>' : '') + '</h3><p>담당 중개사가 확인한 뒤 연락드리고, 광고 여부를 함께 정합니다.</p></div>' +
+      '<div class="oTabs" role="tablist"><button type="button" data-k="rent" role="tab">임대 내놓기</button><button type="button" data-k="sale" role="tab">매매 내놓기</button></div></div>' +
       '<form class="oBd" id="ownF" novalidate>' +
-      '<div class="oTabs" role="tablist"><button type="button" data-k="rent" role="tab">임대 내놓기</button><button type="button" data-k="sale" role="tab">매매 내놓기</button></div>' +
-      '<div class="oCols"><div class="oC1"><div class="oSec">연락처</div><div class="oG">' +
+      '<div class="oCols"><div class="oC1">' +
+      '<div class="oSec">1. 연락처</div><div class="oG oG3">' +
       '<label class="oF"><span>이름 <b>*</b></span><input name="owner_name" maxlength="30" autocomplete="name" value="' + esc(me.name || '') + '"></label>' +
       '<label class="oF"><span>연락처 <b>*</b></span><input name="owner_phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" value="' + esc(fmtPh((me.phone || '').replace(/^\+?82/, '0'))) + '"></label>' +
-      '<label class="oF w"><span>관계</span><select name="relation"><option>소유자</option><option>소유자 가족</option><option>대리인</option><option>임차인 (양도)</option></select></label></div>' +
-      '<div class="oSec">매물 위치</div><div class="oG">' +
+      '<label class="oF"><span>관계</span><select name="relation"><option>소유자</option><option>소유자 가족</option><option>대리인</option><option>임차인 (양도)</option></select></label></div>' +
+      '<div class="oSec">2. 위치</div><div class="oG">' +
       '<div class="oF w"><span>주소 <b>*</b></span><div class="oAd"><input name="addr_text" maxlength="120" placeholder="예: 강남구 신사동 578-1"><button type="button" id="ownFind">주소 검색</button></div><div id="ownPost"></div></div>' +
-      '<label class="oF"><span>건물명</span><input name="building" maxlength="60" placeholder="선택"></label>' +
-      '<label class="oF" data-only="rent"><span>층 <b>*</b></span><input name="floor" maxlength="40" placeholder="예: 3층 / 1~2층"></label>' +
-      '<label class="oF" data-only="sale"><span>층 · 규모</span><input name="scale" maxlength="40" placeholder="예: 지하1층~지상5층 / 1층"></label>' +
-      '<label class="oF" data-only="rent"><span>호수</span><input name="unit" maxlength="20" placeholder="선택"></label>' +
-      '<label class="oF"><span>매물 종류</span><select name="use_kind" data-only="rent"><option>상가</option><option>사무실</option><option>상가/사무실</option></select><select name="use_kind_s" data-only="sale"><option>빌딩/건물</option><option>상가</option><option>사무실</option></select></label></div>' +
-      '<div class="oG" style="margin-top:8px"><label class="oF w"><span>추가 설명</span><textarea name="memo" maxlength="1000" placeholder="주차, 엘리베이터, 연락 가능한 시간 등"></textarea></label></div>' +
-      '</div><div class="oC2"><div class="oSec">금액 · 면적</div>' +
+      '<label class="oF w"><span>건물명</span><input name="building" maxlength="60" placeholder="선택"></label></div>' +
+      '<div class="oSec">3. 매물 종류</div>' +
       '<div class="oG oG3" data-only="rent">' +
+      '<label class="oF"><span>종류</span><select name="use_kind"><option>상가</option><option>사무실</option><option>상가/사무실</option></select></label>' +
+      '<label class="oF"><span>층 <b>*</b></span><input name="floor" maxlength="40" placeholder="예: 3층 / 1~2층"></label>' +
+      '<label class="oF"><span>호실</span><input name="unit" maxlength="20" placeholder="선택"></label>' +
+      '<label class="oF"><span>전용면적</span><span class="oU"><input name="area_py" inputmode="decimal" placeholder="30"><i>평</i></span></label></div>' +
+      '<div class="oG oG3" data-only="sale">' +
+      '<label class="oF"><span>종류</span><select name="use_kind_s"><option value="빌딩/건물">빌딩/건물</option><option value="상가">상가/점포</option></select></label>' +
+      '<label class="oF" data-sk="bld"><span>총 층수</span><input name="scale" maxlength="40" placeholder="지하1층~지상5층"></label>' +
+      '<label class="oF" data-sk="bld"><span>대지면적</span><span class="oU"><input name="land_py" inputmode="decimal" placeholder="55"><i>평</i></span></label>' +
+      '<label class="oF" data-sk="bld"><span>연면적</span><span class="oU"><input name="floor_py" inputmode="decimal" placeholder="150"><i>평</i></span></label>' +
+      '<label class="oF" data-sk="shop"><span>층수</span><input name="floor_s" maxlength="40" placeholder="예: 1층"></label>' +
+      '<label class="oF" data-sk="shop"><span>호실</span><input name="unit_s" maxlength="20" placeholder="예: 101호"></label>' +
+      '<label class="oF" data-sk="shop"><span>임대면적 (계약)</span><span class="oU"><input name="contract_py" inputmode="decimal" placeholder="40"><i>평</i></span></label>' +
+      '<label class="oF" data-sk="shop"><span>전용면적</span><span class="oU"><input name="area_py_s" inputmode="decimal" placeholder="25"><i>평</i></span></label></div>' +
+      '</div><div class="oC2">' +
+      '<div class="oSec" data-only="rent">4. 임대 조건</div><div class="oG oG3" data-only="rent">' +
       '<label class="oF"><span>보증금</span><span class="oU"><input name="deposit_man" inputmode="decimal" placeholder="5000"><i>만원</i></span></label>' +
       '<label class="oF"><span>월세</span><span class="oU"><input name="rent_man" inputmode="decimal" placeholder="300"><i>만원</i></span></label>' +
       '<label class="oF"><span>관리비</span><span class="oU"><input name="mgmt_text" maxlength="30" placeholder="30"><i>만원</i></span></label>' +
-      '<label class="oF"><span>전용면적</span><span class="oU"><input name="area_py" inputmode="decimal" placeholder="30"><i>평</i></span></label>' +
       '<label class="oF"><span>권리금</span><input name="premium" maxlength="40" placeholder="무권리 / 3000만"></label>' +
       '<label class="oF"><span>입주 가능일</span><input name="move_in" maxlength="40" placeholder="즉시 / 협의"></label></div>' +
-      '<div class="oG oG3" data-only="sale">' +
-      '<label class="oF"><span>매매 희망가</span><span class="oU"><input name="price_man" inputmode="decimal" placeholder="1200000"><i>만원</i></span></label>' +
-      '<label class="oF"><span>대지면적</span><span class="oU"><input name="land_py" inputmode="decimal" placeholder="55"><i>평</i></span></label>' +
-      '<label class="oF"><span>연면적</span><span class="oU"><input name="floor_py" inputmode="decimal" placeholder="150"><i>평</i></span></label>' +
-      '<label class="oF"><span>전용면적 (구분상가)</span><span class="oU"><input name="area_py_s" inputmode="decimal" placeholder="선택"><i>평</i></span></label></div>' +
-      '<p id="ownSum" style="margin:6px 0 0;font-size:12.5px;color:#8A6A35;min-height:16px"></p>' +
-      '<div class="oG"><label class="oF w"><span>현재 상태</span><input name="cur_use" maxlength="60" placeholder="예: 공실 / 카페 영업 중 / 사옥 사용 중"></label>' +
-      '</div>' +
-      '<div class="oSec">사진 (최대 ' + MAXP + '장 · 선택)</div><div class="oPics" id="ownPics"></div><input type="file" id="ownFile" accept="image/*" multiple hidden>' +
+      '<div class="oSec" data-only="sale">4. 매매 금액</div><div class="oG" data-only="sale">' +
+      '<label class="oF w"><span>매매 희망가</span><span class="oU"><input name="price_man" inputmode="decimal" placeholder="예: 1200000 (120억)"><i>만원</i></span></label></div>' +
+      '<p id="ownSum" style="margin:4px 0 0;font-size:12.5px;color:#8A6A35"></p>' +
+      '<div class="oSec">5. 기타</div><div class="oG">' +
+      '<label class="oF w"><span>현재 상태</span><input name="cur_use" maxlength="60" placeholder="예: 공실 / 카페 영업 중 / 사옥 사용 중"></label>' +
+      '<label class="oF w"><span>추가 설명</span><textarea name="memo" maxlength="1000" placeholder="주차, 엘리베이터, 연락 가능한 시간 등"></textarea></label></div>' +
+      '<div class="oSec">6. 사진 <small style="font-weight:600;color:#98A1AA">최대 ' + MAXP + '장 · 선택</small></div><div class="oPics" id="ownPics"></div><input type="file" id="ownFile" accept="image/*" multiple hidden>' +
       '<label class="oAg"><input type="checkbox" name="agree"><span>[필수] 매물 접수를 위한 개인정보(이름·연락처·주소·매물 정보·사진) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank">자세히</a></span></label></div></div>' +
       '<div class="oMsg" id="ownMsg" role="alert"></div></form>' +
       '<div class="oFt"><button type="button" class="oBtn l" id="ownMine">내 접수 목록</button><button type="button" class="oBtn" id="ownGo">매물 내놓기</button></div>');
     var f = $('ownF');
     function kind(x) {
       KIND = x; b.querySelectorAll('.oTabs button').forEach(function (t) { var on = t.getAttribute('data-k') === x; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
-      b.querySelectorAll('[data-only]').forEach(function (e) { e.style.display = e.getAttribute('data-only') === x ? '' : 'none'; });
+      vis();
       sum();
     }
+    function vis() {
+      var sk = f.elements.use_kind_s.value === '상가' ? 'shop' : 'bld';
+      b.querySelectorAll('[data-only]').forEach(function (e) { e.style.display = e.getAttribute('data-only') === KIND ? '' : 'none'; });
+      b.querySelectorAll('[data-sk]').forEach(function (e) { e.style.display = e.getAttribute('data-sk') === sk ? '' : 'none'; });
+    }
+    f.elements.use_kind_s.addEventListener('change', vis);
     function sum() {
       var v = function (n) { return (f.elements[n].value || '').replace(/,/g, '').trim(); }, s = '';
       if (KIND === 'rent') { if (v('deposit_man') || v('rent_man')) s = '보증금 ' + (man(v('deposit_man')) || '-') + ' / 월세 ' + (man(v('rent_man')) || '-'); }
@@ -129,7 +145,7 @@ window.OWN = (function () {
     $('ownFile').onchange = function () { addPics(this.files); this.value = ''; };
     $('ownMine').onclick = mine;
     $('ownGo').onclick = send;
-    if (PRE) { var pr = PRES[PRE]; f.elements.use_kind.value = pr.use; if (pr.floor) f.elements.floor.value = pr.floor; f.elements.use_kind_s.value = pr.use === '사무실' ? '사무실' : pr.use === '상가' ? '상가' : '빌딩/건물'; }
+    if (PRE) { var pr = PRES[PRE]; f.elements.use_kind.value = pr.use; if (pr.floor) f.elements.floor.value = pr.floor; f.elements.use_kind_s.value = PRE === 'whole' ? '빌딩/건물' : '상가'; }
     pics(); kind(KIND);
     setTimeout(function () { var n = f.elements.owner_name; (n.value ? f.elements.addr_text : n).focus(); }, 60);
   }
@@ -146,7 +162,7 @@ window.OWN = (function () {
           f.elements.addr_text.value = (jb || d.roadAddress || d.address) + (d.buildingName ? ' (' + d.buildingName + ')' : '');
           if (d.buildingName && !f.elements.building.value) f.elements.building.value = d.buildingName;
           f.elements.addr_text.removeAttribute('aria-invalid'); el.classList.remove('on'); el.innerHTML = '';
-          (KIND === 'rent' ? f.elements.floor : f.elements.scale).focus();
+          f.elements.building.focus();
         } }).embed(el, { q: ($('ownF').elements.addr_text.value || '').replace(/\(.*?\)/g, ' ').trim(), autoClose: false });   // 적어 둔 주소로 바로 검색
       })
       .catch(function () { toast('주소 검색을 열지 못했습니다. 주소를 직접 적어 주세요'); });
@@ -197,7 +213,9 @@ window.OWN = (function () {
     var P = { kind: KIND, owner_name: v('owner_name'), owner_phone: v('owner_phone'), relation: v('relation'), addr_text: v('addr_text'), sido: pa.sido || '', gu: pa.gu || '', dong: pa.dong || '', jibun: pa.jibun || '', building: v('building'),
       cur_use: v('cur_use'), memo: (PRE && PRES[PRE].tag ? PRES[PRE].tag : '') + v('memo'), photos: [] };
     if (KIND === 'rent') { P.floor = v('floor'); P.unit = v('unit'); P.use_kind = v('use_kind'); P.area_py = num('area_py'); P.deposit_man = num('deposit_man'); P.rent_man = num('rent_man'); P.mgmt_text = v('mgmt_text').replace(/,/g, '').replace(/만\s*원?$/, ''); P.premium = v('premium'); P.move_in = v('move_in'); }
-    else { P.scale = v('scale'); P.use_kind = v('use_kind_s'); P.price_man = num('price_man'); P.land_py = num('land_py'); P.floor_py = num('floor_py'); P.area_py = num('area_py_s'); }
+    else { P.use_kind = v('use_kind_s'); P.price_man = num('price_man');
+      if (P.use_kind === '상가') { P.floor = v('floor_s'); P.unit = v('unit_s'); P.contract_py = num('contract_py'); P.area_py = num('area_py_s'); }
+      else { P.scale = v('scale'); P.land_py = num('land_py'); P.floor_py = num('floor_py'); } }
     SENDING = true; go.disabled = true; msg.textContent = '';
     var C;
     M.client().then(function (c) { C = c; return c.auth.getUser(); }).then(function (u) {
