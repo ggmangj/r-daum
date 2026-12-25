@@ -8746,7 +8746,7 @@ window.MEM = (function () {
         return c.rpc('member_hello', { p_agree: !!p.agree, p_mkt: p.agree ? !!p.mkt : null }).then(function (r) {
           if (r.error) throw r.error; var d = r.data || {};
           if (!d.ok) { if (d.why === 'staff') { toast('직원 계정은 매니저 모드의 ★ 즐겨찾기를 써 주세요'); return c.auth.signOut().then(function () { ME = null; pend(null); }); } return; }
-          ME = { name: d.name, email: d.email, prov: (s.data.session.user.app_metadata || {}).provider || 'email' };
+          var su = s.data.session.user || {}; ME = { name: d.name, email: d.email, prov: (su.user_metadata || {}).naver_id ? 'naver' : (su.app_metadata || {}).provider || 'email' };   /* 네이버는 서버 함수로 만든 회원이라 기본값이 email → naver_id로 구분 */
           FAV = {}; LIST = d.favs || []; LIST.forEach(function (f) { FAV[f.id] = f; }); paint();
           if (!d.agreed) { askAgree(); return; }
           if (p.act === 'fav' && p.id) { pend(null); if (!FAV[p.id]) return add(p.id, p.k, true); }
@@ -8787,7 +8787,7 @@ window.MEM = (function () {
       return '<a class="memIt' + (gone ? ' gone' : '') + '" href="' + href + '" data-go="1"><span class="ph' + (/data-svb/.test(ph) ? ' lxSv' + (/background-image/.test(ph) ? ' ok' : '') : '') + '"' + ph + '></span><span class="tx"><b>' + esc(titleOf(it) || f.t || f.id) + '</b><span>' + (gone ? '광고가 끝난 매물입니다' : esc(priceOf(it) || (f.k === 'sale' ? '매매' : '임대'))) + '</span></span><button type="button" class="rm" data-rm="' + esc(f.id) + '" title="빼기">★</button></a>';
     }).join('');
     d.innerHTML = '<div class="hd"><b>관심매물 ' + LIST.length + '</b><button type="button" aria-label="닫기">×</button></div><div class="ls">' + (rows || '<p style="padding:30px 10px;color:#6B7680;text-align:center;font-size:14px">아직 담은 매물이 없어요.<br>매물의 ☆를 누르면 여기에 모여요.</p>') + '</div>' +
-      '<div class="ft"><span class="who">' + esc((ME && (ME.name || ME.email)) || '') + ' <small style="font-weight:500;color:#9AA3AA">' + esc(ME ? { kakao: '카카오', google: '구글', naver: '네이버', email: '이메일' }[ME.prov] || '' : '') + '</small></span><button type="button" class="memLink" data-out="1">로그아웃</button><button type="button" class="memLink" data-leave="1">회원 탈퇴</button><a class="memLink" href="privacy.html" target="_blank">개인정보처리방침</a></div>';
+      '<div class="ft"><span class="who">' + esc((ME && (ME.name || ME.email)) || '') + ' <small style="font-weight:500;color:#9AA3AA">' + esc(ME ? ({ kakao: '카카오', google: '구글', naver: '네이버', email: '이메일' }[ME.prov] || '') + ' 로그인' : '') + '</small>' + (ME && ME.email && !/@naver\.r-daum\.com$/.test(ME.email) ? '<small style="display:block;font-weight:500;color:#6B7680;margin-top:2px">' + esc(ME.email) + '</small>' : '') + '</span><button type="button" class="memLink" data-out="1">로그아웃</button><button type="button" class="memLink" data-leave="1">회원 탈퇴</button><a class="memLink" href="privacy.html" target="_blank">개인정보처리방침</a></div>';
     d.querySelector('.hd button').onclick = function () { d.classList.remove('open'); };
     d.onclick = function (e) {
       var rm = e.target.closest('[data-rm]'); if (rm) { e.preventDefault(); e.stopPropagation(); del(rm.getAttribute('data-rm')); return; }
