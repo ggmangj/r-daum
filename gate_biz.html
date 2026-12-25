@@ -8596,7 +8596,7 @@ body.mgrMode .headMem,body.mgrMode .memS,body.mgrMode .memB{display:none!importa
 /* ===== 손님 관심매물 + 간편로그인 (Supabase · 직원 로그인과 따로 보관) =====
    로그인 방법은 아래 ON에서 켬 — 해당 회사에 앱 등록·Supabase 설정을 마친 것만 1 */
 window.MEM = (function () {
-  var ON = { kakao: 1, google: 1, naver: 0, email: 0 };
+  var ON = { kakao: 1, google: 1, naver: 1, email: 0 };
   var KEY = 'daum-member-auth', PEND = 'daumMemPend';
   var C = null, CP = null, ME = null, FAV = {}, LIST = [], BUSY = false;
   var $ = function (i) { return document.getElementById(i); };
@@ -8669,7 +8669,9 @@ window.MEM = (function () {
     });
   }
   function naverStart() {   /* 네이버: Supabase 기본 지원이 없어 별도 연결(서버 함수)로 — 준비되면 ON.naver = 1 */
-    client().then(function () { location.href = window.DAUM_CFG.url + '/functions/v1/naver-login?back=' + encodeURIComponent(location.origin + location.pathname); });
+    var st = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('daumNaverSt', st); } catch (e) { }
+    client().then(function () { location.href = window.DAUM_CFG.url + '/functions/v1/naver-login?start=1&to=' + encodeURIComponent(location.origin + location.pathname) + '&st=' + st; })
+      .catch(function (er) { $('memMsg').textContent = '로그인 창을 열지 못했습니다 (' + (er.message || er) + ')'; });
   }
   function mailStart() {
     var em = ($('memEm').value || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('memMsg').textContent = '이메일 주소를 확인해 주세요'; return; }
@@ -8769,15 +8771,19 @@ window.MEM = (function () {
   /* ---------- 시작 ---------- */
   function start() {
     head();
-    var q = new URLSearchParams(location.search), back = q.get('code') || q.get('error') || /access_token=|token_hash=/.test(location.hash);
+    var q = new URLSearchParams(location.search), nv = q.get('naver_th'), back = q.get('code') || q.get('error') || nv || q.get('naver_err') || /access_token=|token_hash=/.test(location.hash);
     if (q.get('error')) { toast('로그인이 취소되었거나 실패했습니다'); }
+    if (q.get('naver_err')) { toast('네이버 로그인: ' + q.get('naver_err')); }
+    var nst = ''; try { nst = sessionStorage.getItem('daumNaverSt') || ''; sessionStorage.removeItem('daumNaverSt'); } catch (e) { }
+    if (nv && (!nst || nst !== q.get('st'))) { nv = null; toast('네이버 로그인 확인에 실패했습니다. 다시 시도해 주세요'); }   // 이 브라우저에서 시작한 로그인만
     var had = false; try { had = !!localStorage.getItem(KEY) || !!pend(); } catch (e) { }
     if (!back && !had) return;   // 로그인한 적 없는 방문자는 로그인 도구를 불러오지 않음 (첫 화면 속도)
     client().then(function (c) {
       c.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { ME = null; FAV = {}; LIST = []; paint(); } });
+      if (nv) return c.auth.verifyOtp({ token_hash: nv, type: 'magiclink' }).then(function (r) { if (r.error) toast('네이버 로그인을 마무리하지 못했습니다 (' + r.error.message + ')'); });   // 네이버: 서버 함수가 준 한 번짜리 표로 로그인
       return c.auth.getSession();   // ?code= 가 있으면 여기서 로그인 마무리
     }).then(function () {
-      if (back) { try { q.delete('code'); q.delete('error'); q.delete('error_description'); q.delete('error_code'); var s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + (/access_token=|token_hash=/.test(location.hash) ? '' : location.hash)); } catch (e) { } }
+      if (back) { try { ['code', 'error', 'error_description', 'error_code', 'naver_th', 'naver_err', 'st'].forEach(function (k) { q.delete(k); }); var s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + (/access_token=|token_hash=/.test(location.hash) ? '' : location.hash)); } catch (e) { } }
       return after();
     }).catch(function () { });
   }
