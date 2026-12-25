@@ -137,7 +137,7 @@ window.OWN = (function () {
           if (d.buildingName && !f.elements.building.value) f.elements.building.value = d.buildingName;
           f.elements.addr_text.removeAttribute('aria-invalid'); el.classList.remove('on'); el.innerHTML = '';
           (KIND === 'rent' ? f.elements.floor : f.elements.scale).focus();
-        } }).embed(el);
+        } }).embed(el, { q: ($('ownF').elements.addr_text.value || '').replace(/\(.*?\)/g, ' ').trim(), autoClose: false });   // 적어 둔 주소로 바로 검색
       })
       .catch(function () { toast('주소 검색을 열지 못했습니다. 주소를 직접 적어 주세요'); });
   }
