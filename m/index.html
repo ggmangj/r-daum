@@ -3480,7 +3480,7 @@ else if(IN_GAS){if(TOKEN){try{PREGD=run0('getData',TOKEN,gsCfg().names.filter(n=
       var q = c.from('staff_alerts').select('id,kind,title,body,tab,q,created_at').order('id', { ascending: true }).limit(20);
       if (last) q = q.gt('id', last); else q = q.gte('created_at', new Date(Date.now() - 6 * 3600e3).toISOString());   // 처음 쓰는 PC: 최근 6시간 것만
       return q.then(function (x) {
-        if (x.error) { if (/staff_alerts/.test(x.error.message || '')) clearInterval(timer); return; }   // 33번 SQL 실행 전
+        if (x.error) { console.warn('알림창 확인 실패', x.error.message); return; }   // 33번 SQL 실행 전이면 다음 차례에 다시
         var L = x.data || []; if (!L.length) return;
         L.forEach(show); unread += L.length; title(); beep();
         last = L[L.length - 1].id; try { localStorage.setItem(LK, String(last)); } catch (e) { }
@@ -3490,6 +3490,7 @@ else if(IN_GAS){if(TOKEN){try{PREGD=run0('getData',TOKEN,gsCfg().names.filter(n=
   window.addEventListener('storage', function (e) { if (e.key === LK && e.newValue) last = Math.max(last || 0, +e.newValue); });   // 창을 여러 개 열어도 한 번씩만
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); } });
   setTimeout(tick, 4000); timer = setInterval(tick, 20000);
+  window.alarmTest = function () { show({ id: 0, kind: 'owner', title: '알림창 시험', body: '이 창이 보이면 알림창은 정상입니다', created_at: new Date().toISOString() }); beep(); };   // 개발자 도구에서 alarmTest() 로 확인
 })();
 </script>
 </body>
