@@ -123,6 +123,12 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
 .sl{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 8px;border-radius:13px;border:1.5px solid #D9BF8E;background:rgba(255,247,232,.92);color:#6E4512;font-weight:800;font-size:14.5px;letter-spacing:-.4px;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s,box-shadow .2s}
 .sl i{display:flex;color:#B8832A}.sl i svg{width:17px;height:17px}.sl:hover{background:#FFEFD3;transform:translateY(-2px);box-shadow:0 8px 18px rgba(138,78,20,.14)}
 @media (max-width:760px){.grpT{font-size:13px;margin-bottom:6px}.grpT.sell{margin-top:12px}.sellCue{grid-template-columns:1fr 1fr}.sl{min-height:42px;font-size:14px}}
+/* 26.12.25 글자 크기 조화 · 아래 버튼 (홈페이지 지도·목록의 아래 버튼과 같은 크기) */
+h1{font-size:clamp(26px,2.25vw,38px);line-height:1.25}
+.lead{margin:16px 0 26px;font-size:15.5px;line-height:1.7}
+.grpT{font-size:17px;margin-bottom:10px;letter-spacing:-.4px}.grpT small{font-size:13.5px}.grpT.sell{margin-top:22px}
+.downCue{box-sizing:border-box;height:46px;padding:0 22px;font-size:15px;bottom:56px}
+@media (max-width:760px){.copy h1{font-size:23px!important}.grpT{font-size:15px}.grpT small{font-size:12.5px}.grpT.sell{margin-top:14px}.downCue{height:42px;font-size:13.5px!important;bottom:18px}}
 </style>
 </head>
 <body>
