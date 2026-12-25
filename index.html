@@ -5454,7 +5454,8 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
   }
   /* 거리뷰 고정: 직원이 고른 장면(위치·방향·확대)을 매물번호별로 저장 → 상세·PDF·브리핑이 그 장면으로 */
   var SVF = null, SVFV = null;
-  try { SVFV = JSON.parse(localStorage.getItem('svfix1') || 'null'); } catch (e) { }   /* 지난번 받은 고정 목록을 먼저 써서 바로 띄움 (새 목록은 뒤에서 받아 바뀐 것만 반영) */
+  try { SVFV = JSON.parse(localStorage.getItem('svfix1') || 'null'); } catch (e) { }
+  window.__memSv = { has: function (id) { return !!(SVFV && SVFV[id]); }, get: function (id) { return mtbGet(id); }, watch: function () { mtbWatch(); } };   /* 손님 관심매물 목록: 사진 없는 매물은 카드처럼 고정 거리뷰 */   /* 지난번 받은 고정 목록을 먼저 써서 바로 띄움 (새 목록은 뒤에서 받아 바뀐 것만 반영) */
   function svFix() {
     if (!SVF) SVF = (SHEET_URL ? fetch(SHEET_URL + (SHEET_URL.indexOf('?') < 0 ? '?' : '&') + 'svfix=1').then(function (r) { return r.json(); }).then(function (j) { var m = (j && j.sv) || {}; SVFV = m; svFix.ok = 1; try { localStorage.setItem('svfix1', JSON.stringify(m)); } catch (e) { } return m; }) : Promise.resolve({})).catch(function () { SVF = null; return SVFV || {}; });
     return SVF;
@@ -8780,9 +8781,10 @@ window.MEM = (function () {
     var page = /buildings/.test(location.pathname) ? 'sale' : 'rent';
     var rows = LIST.map(function (f) {
       var it = find(f.id), here = (f.k || 'rent') === page, href = here ? '#item/' + encodeURIComponent(f.id) : (f.k === 'sale' ? 'buildings.html' : 'index.html') + '#item/' + encodeURIComponent(f.id);
-      var ph = it && it.photos && it.photos[0] ? ' style="background-image:url(\'https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.photos[0]) + '&sz=w200\')"' : '';
+      var sv = window.__memSv, ph = it && it.photos && it.photos[0] ? ' style="background-image:url(\'https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.photos[0]) + '&sz=w200\')"'
+        : it && sv && sv.has(it.id) ? (function () { var c = sv.get(it.id); return ' data-svb="' + esc(it.id) + '"' + (c && c !== '-' ? ' style="background-image:url(' + c + ')"' : ''); })() : '';   /* 사진 없으면 직원이 고정한 거리뷰 장면 */
       var gone = here && items().length && !it;
-      return '<a class="memIt' + (gone ? ' gone' : '') + '" href="' + href + '" data-go="1"><span class="ph"' + ph + '></span><span class="tx"><b>' + esc(titleOf(it) || f.t || f.id) + '</b><span>' + (gone ? '광고가 끝난 매물입니다' : esc(priceOf(it) || (f.k === 'sale' ? '매매' : '임대'))) + '</span></span><button type="button" class="rm" data-rm="' + esc(f.id) + '" title="빼기">★</button></a>';
+      return '<a class="memIt' + (gone ? ' gone' : '') + '" href="' + href + '" data-go="1"><span class="ph' + (/data-svb/.test(ph) ? ' lxSv' + (/background-image/.test(ph) ? ' ok' : '') : '') + '"' + ph + '></span><span class="tx"><b>' + esc(titleOf(it) || f.t || f.id) + '</b><span>' + (gone ? '광고가 끝난 매물입니다' : esc(priceOf(it) || (f.k === 'sale' ? '매매' : '임대'))) + '</span></span><button type="button" class="rm" data-rm="' + esc(f.id) + '" title="빼기">★</button></a>';
     }).join('');
     d.innerHTML = '<div class="hd"><b>관심매물 ' + LIST.length + '</b><button type="button" aria-label="닫기">×</button></div><div class="ls">' + (rows || '<p style="padding:30px 10px;color:#6B7680;text-align:center;font-size:14px">아직 담은 매물이 없어요.<br>매물의 ☆를 누르면 여기에 모여요.</p>') + '</div>' +
       '<div class="ft"><span class="who">' + esc((ME && (ME.name || ME.email)) || '') + ' <small style="font-weight:500;color:#9AA3AA">' + esc(ME ? { kakao: '카카오', google: '구글', naver: '네이버', email: '이메일' }[ME.prov] || '' : '') + '</small></span><button type="button" class="memLink" data-out="1">로그아웃</button><button type="button" class="memLink" data-leave="1">회원 탈퇴</button><a class="memLink" href="privacy.html" target="_blank">개인정보처리방침</a></div>';
@@ -8793,6 +8795,7 @@ window.MEM = (function () {
       if (e.target.closest('[data-go]') && innerWidth < 700) d.classList.remove('open');
     };
     if (open) d.classList.add('open');
+    if (window.__memSv) setTimeout(function () { try { window.__memSv.watch(); } catch (e) { } }, 50);
   }
 
   /* ---------- ☆ 누르기 ---------- */
