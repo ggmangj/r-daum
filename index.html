@@ -8632,7 +8632,7 @@ body.mgrMode .headMem,body.mgrMode .memS,body.mgrMode .memB{display:none!importa
 /* ===== 손님 관심매물 + 간편로그인 (Supabase · 직원 로그인과 따로 보관) =====
    로그인 방법은 아래 ON에서 켬 — 해당 회사에 앱 등록·Supabase 설정을 마친 것만 1 */
 window.MEM = (function () {
-  var ON = { kakao: 0, google: 1, naver: 0, email: 0 };
+  var ON = { kakao: 1, google: 1, naver: 0, email: 0 };
   var KEY = 'daum-member-auth', PEND = 'daumMemPend';
   var C = null, CP = null, ME = null, FAV = {}, LIST = [], BUSY = false;
   var $ = function (i) { return document.getElementById(i); };
