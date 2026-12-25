@@ -1566,6 +1566,7 @@ function openForm(id,OPT){resetModalPos();const sh=cur();if(!sh)return msg('먼�
       run('listPhotos',pid).then(L=>{const f=L.map(p=>p.fid);PHX[pid]=f;phxSave();if(fTok!==FPHT)return;
         if(FPHL==='ok'){if(!FPHD&&f.join()!==FPH.filter(p=>p.fid).map(p=>p.fid).join()){FPH=f.map(phThumb).concat(FPH.filter(p=>!p.fid));fphRender()}return}
         FPH=f.map(phThumb).concat(FPH);FPHL='ok';fphRender()}).catch(()=>{if(fTok!==FPHT||FPHL==='ok')return;FPHL='fail';fphRender()})}}
+  if(IN_GAS&&hid0&&!SALEF&&id){const r1=sh.rows.find(x=>x.id===id),mi=sh.cols.findIndex(c=>/^중개사메모$/.test(String(c||'').trim())),mm=/홈페이지 매물 접수 #(\d+)/.exec(r1&&mi>=0?String(r1.c[mi]||''):'');if(mm)ownPh(+mm[1],fTok)}
   html+='</div>';
   const RRID=IN_GAS&&hid0&&hid0.sale&&(OURF||sh.name==='공클(매매)')?hid0.id:'';if(RRID)html+=rrSec();
   $('grid').innerHTML=html;$('grid').classList.add('fm');$('grid').classList.remove('fm3');document.querySelectorAll('#mhead .fm3tab,#mhead .fown3').forEach(function(x){x.remove()});RRD=false;RRREG=null;if(RRID){fm3Lay();rrInit(RRID,fTok)}arLbl();
@@ -1578,6 +1579,13 @@ function openForm(id,OPT){resetModalPos();const sh=cur();if(!sh)return msg('먼�
     ['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{if(fphDI>=0)return;e.preventDefault();dz.classList.add('on')}));
     ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{if(fphDI>=0)return;if(ev==='dragleave'&&e.relatedTarget&&dz.contains(e.relatedTarget))return;e.preventDefault();e.stopPropagation();dz.classList.remove('on');if(ev==='drop'&&e.dataTransfer.files.length)fphAdd(e.dataTransfer.files)}));fphRender()}
   quickSet();$('ov').classList.add('show');requestAnimationFrame(fFit)}
+/* 홈페이지 「매물 내놓기」로 들어온 매물: 수정창을 열면 손님이 올린 사진을 사진 칸에 바로 넣어 둠 (이 매물에 사진이 아직 없을 때만 · 「저장」하면 평소처럼 올라감) */
+async function ownPh(no,tok){try{const sb=window.__sb;if(!sb)return;
+  for(let i=0;i<60&&FPHL!=='ok'&&FPHL!=='fail';i++)await new Promise(z=>setTimeout(z,250));if(tok!==FPHT||FPHL!=='ok'||FPH.length)return;
+  const r=await sb.from('owner_subs').select('photos').eq('id',no).maybeSingle();const P=(r.data&&r.data.photos)||[];if(!P.length)return;
+  const u=await sb.storage.from('owner-photos').createSignedUrls(P.slice(0,10),600);if(u.error)throw u.error;
+  const files=[];for(const [i,x] of (u.data||[]).entries()){if(!x||!x.signedUrl)continue;try{const b=await (await fetch(x.signedUrl)).blob();files.push(new File([b],'홈페이지접수-'+no+'-'+(i+1)+'.jpg',{type:b.type||'image/jpeg'}))}catch(e){}}
+  if(tok!==FPHT||FPH.length||!files.length)return;fphAdd(files);msg('홈페이지 접수 사진 '+files.length+'장을 넣었습니다 · 「저장」을 누르면 매물 사진으로 올라갑니다')}catch(e){console.warn('접수 사진',e)}}
 function fphAdd(files){if(FPHL==='busy')return;[...files].forEach(f=>{if(FPH.length>=10)return;if(String(f.type).indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){FPH.push({f,u:URL.createObjectURL(f)});FPHD=true}});fphRender()}
 function fphRender(){const g=$('fphgrid');if(!g)return;
   const note=FPHL==='load'?'<p class="fphn">등록된 사진 불러오는 중…</p>':FPHL==='fail'?'<p class="fphn" style="color:#b42318">등록된 사진을 불러오지 못했습니다 · 새로 넣은 사진은 뒤에 추가됩니다</p>':FPHL==='busy'?'<p class="fphn" style="color:#b42318">사진을 올리는 중입니다 · 끝난 뒤 다시 열어 주세요</p>':'';
