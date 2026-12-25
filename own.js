@@ -8,7 +8,7 @@ window.OWN = (function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var mgr = function () { return document.body.classList.contains('mgrMode'); };
   var MAXP = 5, PICS = [], KIND = 'rent', ADDR = {}, SENDING = false;
-  var POST = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+  var POST = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 
   var css = document.createElement('style');
   css.textContent =
