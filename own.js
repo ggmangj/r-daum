@@ -93,8 +93,9 @@ window.OWN = (function () {
       '<label class="oF"><span>전용면적</span><span class="oU"><input name="area_py" inputmode="decimal" placeholder="30"><i>평</i></span></label></div>' +
       '<div class="oG oG3" data-only="sale">' +
       '<label class="oF"><span>종류</span><select name="use_kind_s"><option value="빌딩/건물">빌딩/건물</option><option value="상가">상가/점포</option></select></label>' +
-      '<label class="oF" data-sk="bld"><span>총 층수</span><input name="scale" maxlength="40" placeholder="지하1층~지상5층"></label>' +
+      '<label class="oF" data-sk="bld"><span>총 층수</span><input name="scale" maxlength="40" placeholder="지하1층~지상5층"></label><span data-sk="bld" aria-hidden="true"></span>' +
       '<label class="oF" data-sk="bld"><span>대지면적</span><span class="oU"><input name="land_py" inputmode="decimal" placeholder="55"><i>평</i></span></label>' +
+      '<label class="oF" data-sk="bld"><span>건축면적</span><span class="oU"><input name="bldg_py" inputmode="decimal" placeholder="35"><i>평</i></span></label>' +
       '<label class="oF" data-sk="bld"><span>연면적</span><span class="oU"><input name="floor_py" inputmode="decimal" placeholder="150"><i>평</i></span></label>' +
       '<label class="oF" data-sk="shop"><span>층수</span><input name="floor_s" maxlength="40" placeholder="예: 1층"></label>' +
       '<label class="oF" data-sk="shop"><span>호실</span><input name="unit_s" maxlength="20" placeholder="예: 101호"></label>' +
@@ -215,7 +216,7 @@ window.OWN = (function () {
     if (KIND === 'rent') { P.floor = v('floor'); P.unit = v('unit'); P.use_kind = v('use_kind'); P.area_py = num('area_py'); P.deposit_man = num('deposit_man'); P.rent_man = num('rent_man'); P.mgmt_text = v('mgmt_text').replace(/,/g, '').replace(/만\s*원?$/, ''); P.premium = v('premium'); P.move_in = v('move_in'); }
     else { P.use_kind = v('use_kind_s'); P.price_man = num('price_man');
       if (P.use_kind === '상가') { P.floor = v('floor_s'); P.unit = v('unit_s'); P.contract_py = num('contract_py'); P.area_py = num('area_py_s'); }
-      else { P.scale = v('scale'); P.land_py = num('land_py'); P.floor_py = num('floor_py'); } }
+      else { P.scale = v('scale'); P.land_py = num('land_py'); P.bldg_py = num('bldg_py'); P.floor_py = num('floor_py'); } }
     SENDING = true; go.disabled = true; msg.textContent = '';
     var C;
     M.client().then(function (c) { C = c; return c.auth.getUser(); }).then(function (u) {
@@ -285,7 +286,7 @@ window.OWN = (function () {
         var U = {}; (u.data || []).forEach(function (x) { if (x && x.signedUrl) U[x.path] = x.signedUrl; });
         var d8 = function (t) { var x = new Date(t); return isNaN(x) ? '' : (x.getMonth() + 1) + '.' + x.getDate() + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
         $('ownS').innerHTML = L.length ? '<div class="oSf">' + L.map(function (s) {
-          var pr = s.kind === 'sale' ? [s.price_man ? '매매 ' + man(s.price_man) : '', s.land_py ? '대지 ' + s.land_py + '평' : '', s.floor_py ? '연 ' + s.floor_py + '평' : '', s.area_py ? '전용 ' + s.area_py + '평' : ''] : [s.deposit_man != null ? '보 ' + man(s.deposit_man) : '', s.rent_man != null ? '월 ' + man(s.rent_man) : '', s.mgmt_text ? '관 ' + s.mgmt_text : '', s.area_py ? '전용 ' + s.area_py + '평' : '', s.premium ? '권 ' + s.premium : ''];
+          var pr = s.kind === 'sale' ? [s.price_man ? '매매 ' + man(s.price_man) : '', s.land_py ? '대지 ' + s.land_py + '평' : '', s.bldg_py ? '건축 ' + s.bldg_py + '평' : '', s.floor_py ? '연 ' + s.floor_py + '평' : '', s.area_py ? '전용 ' + s.area_py + '평' : ''] : [s.deposit_man != null ? '보 ' + man(s.deposit_man) : '', s.rent_man != null ? '월 ' + man(s.rent_man) : '', s.mgmt_text ? '관 ' + s.mgmt_text : '', s.area_py ? '전용 ' + s.area_py + '평' : '', s.premium ? '권 ' + s.premium : ''];
           return '<div class="oSi"><div class="r1"><span class="k' + (s.kind === 'sale' ? ' s' : '') + '" style="font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:' + (s.kind === 'sale' ? '#F7EFE2' : '#EEF3F5') + '">' + (s.kind === 'sale' ? '매매' : '임대') + ' #' + s.id + '</span><b>' + esc([s.addr_text, s.floor || s.scale].filter(Boolean).join(' · ')) + '</b><small>' + d8(s.created_at) + '</small></div>' +
             '<div class="ln">' + esc(pr.filter(Boolean).join(' / ') || '금액 미기재') + (s.move_in ? ' · 입주 ' + esc(s.move_in) : '') + '</div>' +
             '<div class="ln"><b>' + esc(s.owner_name) + '</b> ' + esc(s.owner_phone) + (s.relation ? ' (' + esc(s.relation) + ')' : '') + (s.member_email ? ' · ' + esc(s.member_email) : '') + '</div>' +
