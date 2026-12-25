@@ -2471,6 +2471,13 @@ body:not(.mgrMode) #mgBar,body:not(.mgrMode) #mgDr{display:none!important}
 .mgJb{font-style:normal;font-weight:700;color:#294652;margin-left:4px}
 .dtBadge.mgB{background:#3A6271;color:#fff}.dtBadge.mgB.mg-h{background:#7C4DBA}.dtBadge.mgB.mg-g{background:#1E8E5A}
 #mgBar{position:fixed;left:14px;bottom:14px;z-index:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#14191F;color:#fff;border-radius:14px;padding:7px 9px;box-shadow:0 8px 24px rgba(0,0,0,.3);font:500 12.5px 'Noto Sans KR',sans-serif;max-width:calc(100vw - 28px)}
+#mgMemDlg{position:fixed;inset:0;z-index:1200;background:rgba(20,25,31,.45);display:none;align-items:center;justify-content:center;padding:16px}#mgMemDlg.open{display:flex}
+.mgMemBox{background:#fff;border-radius:14px;width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.3);font:500 13.5px 'Noto Sans KR',sans-serif;color:#1F2A33}
+.mgMemT{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #EEE7DA;font-weight:800;font-size:15px}.mgMemX{margin-left:auto;border:0;background:none;font-size:17px;cursor:pointer;color:#6B7580}
+.mgMemL{overflow:auto;padding:6px 16px}.mgMemG{padding:10px 0;border-bottom:1px solid #F2ECE1}.mgMemG:last-child{border:0}
+.mgMemH{display:flex;gap:6px;align-items:baseline;margin-bottom:6px}.mgMemH a{font-weight:800;color:#294652}.mgMemH span{color:#46515B}.mgMemH em{margin-left:auto;font-style:normal;color:#BC975E;font-weight:800}
+.mgMemR{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:4px 0 4px 10px}.mgMemR span{color:#46515B}.mgMemR i{font-style:normal;font-size:11px;background:#EAF4EE;color:#1E8E5A;border-radius:6px;padding:1px 6px}.mgMemR small{margin-left:auto;color:#98A1AA}
+.mgMemN,.mgMemE{padding:10px 16px 14px;color:#7A848E;font-size:12px;margin:0}.dtBadge.mgMemB[hidden]{display:none!important}.dtBadge.mgMemB{background:#FFF7D6;color:#8a6500;border:1px solid #E6B000;cursor:pointer}
 #mgBar .t{background:#BC975E;color:#fff;font-weight:800;font-size:10.5px;letter-spacing:.08em;padding:4px 7px;border-radius:5px}
 #mgBar .who{font-weight:700;margin-right:2px}
 #mgBar label{display:flex;align-items:center;gap:4px;padding:4px 7px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer;user-select:none;white-space:nowrap}
@@ -2610,7 +2617,30 @@ window.MGR = (function () {
   function jbTxt(it) { return it.jb ? esc(it.dong + ' ' + it.jb) : ''; }
   function popRow(it) { var s = src(it); return '<div class="mgPop"><span class="mgSrc mg-' + s + '">' + LBL[s] + '</span>' + (it.jb ? '<b>' + jbTxt(it) + (it.bn ? ' · ' + esc(it.bn) : '') + '</b>' : '') + (it.hid ? '<em>추가 매물 미노출</em>' : '') + (it.priv && src(it) === 'o' ? '<em>광고 안 함</em>' : '') + '</div>'; }
   function miTag(it) { var s = src(it); return favBtn(it.id, 1) + '<em class="miTag mgT mg-' + s + '">' + LBL[s] + '</em>' + (it.jb ? '<em class="mgJb">' + esc(it.jb) + '</em> ' : ''); }
-  function dtRow(it) { var s = src(it); return '<span class="dtBadge mgB mg-' + s + '">' + LBL[s] + '</span>' + (it.jb ? '<span class="dtBadge line">지번 ' + jbTxt(it) + '</span>' : '') + (it.bn ? '<span class="dtBadge line">' + esc(it.bn) + '</span>' : ''); }
+  function dtRow(it) { setTimeout(memFill, 60); var s = src(it); return '<span class="dtBadge mgB mg-' + s + '">' + LBL[s] + '</span>' + (it.jb ? '<span class="dtBadge line">지번 ' + jbTxt(it) + '</span>' : '') + (it.bn ? '<span class="dtBadge line">' + esc(it.bn) + '</span>' : '') + '<span class="dtBadge mgMemB" data-mem="' + esc(it.id) + '" role="button" hidden></span>'; }
+  /* ---------- 손님 관심매물 (간편로그인 회원이 ☆로 담은 매물) — 직원만, 연락처는 연락처 권한 있는 직원만 ---------- */
+  function memRows(id) { return sbc().then(function (c) { return c.rpc('member_fav_list', { p_listing: id || null }); }).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data || []; }); }
+  var MEMN = null;
+  function memCount() { memRows(null).then(function (L) { MEMN = L; var n = $('mgNm'); if (n) n.textContent = L.length; }).catch(function () { var n = $('mgNm'); if (n) n.textContent = '-'; }); }
+  function memFill() {
+    document.querySelectorAll('[data-mem]:not([data-done])').forEach(function (b) {
+      b.setAttribute('data-done', '1'); var id = b.getAttribute('data-mem');
+      memRows(id).then(function (L) { if (!L.length) return; b.textContent = '☆ 관심 손님 ' + L.length + '명'; b.hidden = false; b.onclick = function () { memDlg(L, id); }; }).catch(function () { });
+    });
+  }
+  function memDlg(L, one) {
+    var by = {}, all = hp ? hp.items() : []; all.forEach(function (x) { by[x.id] = x; });
+    var g = {}, ord = []; L.forEach(function (r) { if (!g[r.listing_id]) { g[r.listing_id] = []; ord.push(r.listing_id); } g[r.listing_id].push(r); });
+    var d8 = function (t) { var x = new Date(t); return isNaN(x) ? '' : (x.getMonth() + 1) + '.' + x.getDate(); };
+    var h = ord.map(function (id) {
+      var it = by[id], t = it ? (it.dong || '') + ' ' + (it.floor || '') + (it.area ? ' · ' + Math.round(it.area) + '평' : '') : (g[id][0].title || '내려간 매물');
+      return '<div class="mgMemG"><div class="mgMemH">' + (one ? '' : '<a href="#item/' + encodeURIComponent(id) + '">' + esc(id) + '</a> ') + '<span>' + esc(t) + '</span><em>' + g[id].length + '명</em></div>' +
+        g[id].map(function (r) { return '<div class="mgMemR"><b>' + esc(r.name || '(이름 없음)') + '</b><span>' + esc(r.email || '') + (r.phone ? ' · ' + esc(r.phone) : '') + '</span>' + (r.mkt ? '<i>소식 받기</i>' : '') + '<small>' + d8(r.added_at) + ' 담음</small></div>'; }).join('') + '</div>';
+    }).join('') || '<p class="mgMemE">아직 관심매물을 담은 손님이 없습니다.</p>';
+    var w = $('mgMemDlg'); if (!w) { w = document.createElement('div'); w.id = 'mgMemDlg'; document.body.appendChild(w); w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('.mgMemX') || e.target.closest('.mgMemH a')) w.classList.remove('open'); }); }
+    w.innerHTML = '<div class="mgMemBox"><div class="mgMemT">☆ 손님 관심매물' + (one ? ' · ' + esc(one) : ' · ' + L.length + '건') + '<button type="button" class="mgMemX" aria-label="닫기">✕</button></div><div class="mgMemL">' + h + '</div><p class="mgMemN">이메일·연락처는 연락처 권한이 있는 직원에게만 보입니다. 「소식 받기」는 새 매물 안내에 동의한 손님입니다.</p></div>';
+    w.classList.add('open');
+  }
   /* ---------- 즐겨찾기 ---------- */
   function setFavUi(id) {
     var f = isFav(id);
@@ -2635,12 +2665,13 @@ window.MGR = (function () {
     var d = document.createElement('div'); d.id = 'mgBar';
     d.innerHTML = '<span class="t">MANAGER</span><span class="who" id="mgWho"></span>' +
       ['o', 'h', 'g'].map(function (s) { return '<label data-s="' + s + '"' + (SHOW[s] === 0 ? ' class="off"' : '') + '><i style="background:' + { o: '#3A6271', h: '#7C4DBA', g: '#1E8E5A' }[s] + '"></i>' + LBL[s] + ' <em id="mgN' + s + '">0</em></label>'; }).join('') +
-      '<span id="mgSt" style="font-size:11.5px;color:#AEB7C0;white-space:nowrap">' + (READY ? '' : '불러오는 중…') + '</span><button id="mgFavB">★ 즐겨찾기 <b id="mgNf">0</b></button><button id="mgListB">매물 리스트</button><button id="mgOut">로그아웃</button>';
-    document.body.appendChild(d); if (READY || ERR) status(ERR);   /* 데이터가 먼저 들어왔으면 바로 상태 표시 */
+      '<span id="mgSt" style="font-size:11.5px;color:#AEB7C0;white-space:nowrap">' + (READY ? '' : '불러오는 중…') + '</span><button id="mgFavB">★ 즐겨찾기 <b id="mgNf">0</b></button><button id="mgMemOpen" title="간편로그인 손님이 ☆로 담은 매물">☆ 관심 손님 <b id="mgNm">·</b></button><button id="mgListB">매물 리스트</button><button id="mgOut">로그아웃</button>';
+    document.body.appendChild(d); if (READY || ERR) status(ERR); setTimeout(memCount, 1500);   /* 데이터가 먼저 들어왔으면 바로 상태 표시 */
     d.addEventListener('click', function (e) {
       var l = e.target.closest('label[data-s]');
       if (l) { var s = l.getAttribute('data-s'); SHOW[s] = SHOW[s] === 0 ? 1 : 0; l.classList.toggle('off', SHOW[s] === 0); try { localStorage.setItem(KEY + '.show', JSON.stringify(SHOW)); } catch (x) { } if (hp) hp.applyFilters(false); return; }
       if (e.target.closest('#mgFavB')) { drawer(true); return; }
+      if (e.target.closest('#mgMemOpen')) { if (MEMN) memDlg(MEMN); memRows(null).then(function (L) { MEMN = L; var n = $('mgNm'); if (n) n.textContent = L.length; memDlg(L); }).catch(function (x) { toast('관심 손님을 불러오지 못했습니다: ' + x.message); }); return; }
       if (e.target.closest('#mgSt') && ERR) { alert('매니저 데이터 오류\n\n' + ERR); return; }
       if (e.target.closest('#mgListB')) { window.open(API, '_blank'); return; }
       if (e.target.closest('#mgOut')) { if (!confirm('매니저 모드에서 로그아웃할까요?')) return; call('logout', {}).catch(function () { }); S = null; save(); location.reload(); }
