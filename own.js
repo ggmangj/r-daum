@@ -40,6 +40,12 @@ window.OWN = (function () {
     '.memOwnB{display:block;width:calc(100% - 24px);margin:0 12px 10px;min-height:44px;border-radius:10px;border:1.5px solid #294652;background:#fff;color:#294652;font:800 14px "Noto Sans KR",sans-serif;cursor:pointer}' +
     '.oSf{display:grid;grid-template-columns:1fr;gap:10px}.oSi{border:1px solid #EEE7DA;border-radius:12px;padding:12px 14px}.oSi .r1{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.oSi .r1 b{color:#14191F}.oSi .r1 small{margin-left:auto;color:#98A1AA}' +
     '.oSi .ln{font-size:13px;color:#46515B;margin-top:3px;white-space:pre-wrap}.oSi .ph{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.oSi .ph a{width:84px;height:84px;border-radius:8px;background:#F1ECE3 center/cover;display:block}' +
+    '@media (min-width:820px){#ownBox:has(.oCols){width:min(920px,100%)}.oCols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.oC1,.oC2{min-width:0}.oC1>.oG:nth-child(2){grid-template-columns:1fr 1fr 1fr}.oC1>.oG:nth-child(2) .oF.w{grid-column:auto}' +
+    '#ownBox .oHd{padding:14px 22px 10px}#ownBox .oHd h3{font-size:18px}#ownBox .oBd{padding:12px 22px 10px}#ownBox .oFt{padding:10px 22px 14px}' +
+    '.oTabs{display:inline-flex;gap:3px;margin:0 0 4px;padding:4px;border-radius:12px;background:#F1ECE3}.oTabs button{flex:none;min-width:130px;min-height:36px;padding:0 18px;border:0;border-radius:9px;background:transparent;font-size:14.5px;color:#6B5A3E}.oTabs button.on{background:#294652;color:#fff;box-shadow:0 2px 6px rgba(41,70,82,.25)}' +
+    '.oCols{border-top:1px solid #EEE7DA;padding-top:0}.oC2{border-left:1px solid #EEE7DA;padding-left:26px}.oCols{gap:0 26px}.oSec{margin:10px 0 5px}.oG{gap:7px}.oF{gap:3px}.oF>span{font-size:12px}' +
+    '.oF input,.oF select,.oF textarea{min-height:38px;padding:7px 10px;font-size:14.5px}.oF textarea{min-height:58px}.oAd button{min-height:38px}' +
+    '#ownPost{height:340px}.oPic,.oAddP{width:62px;height:62px}.oAg{margin-top:10px;font-size:12.5px}.oMsg{margin-top:4px}.oBtn{min-height:44px}}' +
     '@media (max-width:560px){#ownBg{padding:0;align-items:flex-end}#ownBox{border-radius:16px 16px 0 0;max-height:94vh}.oG3{grid-template-columns:1fr 1fr}}';
   document.head.appendChild(css);
 
@@ -69,7 +75,7 @@ window.OWN = (function () {
     var b = box('<div class="oHd"><h3 id="ownT">매물 내놓기' + (PRE ? ' <span style="font-size:13px;font-weight:800;color:#8A4E14;background:#FFF3DF;border:1px solid #E5C995;border-radius:999px;padding:2px 10px;vertical-align:3px">' + PRES[PRE].n + '</span>' : '') + '</h3><p>담당 중개사가 확인한 뒤 연락드리고, 광고 여부를 함께 정합니다.</p></div>' +
       '<form class="oBd" id="ownF" novalidate>' +
       '<div class="oTabs" role="tablist"><button type="button" data-k="rent" role="tab">임대 내놓기</button><button type="button" data-k="sale" role="tab">매매 내놓기</button></div>' +
-      '<div class="oSec">연락처</div><div class="oG">' +
+      '<div class="oCols"><div class="oC1"><div class="oSec">연락처</div><div class="oG">' +
       '<label class="oF"><span>이름 <b>*</b></span><input name="owner_name" maxlength="30" autocomplete="name" value="' + esc(me.name || '') + '"></label>' +
       '<label class="oF"><span>연락처 <b>*</b></span><input name="owner_phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" value="' + esc(fmtPh((me.phone || '').replace(/^\+?82/, '0'))) + '"></label>' +
       '<label class="oF w"><span>관계</span><select name="relation"><option>소유자</option><option>소유자 가족</option><option>대리인</option><option>임차인 (양도)</option></select></label></div>' +
@@ -80,7 +86,8 @@ window.OWN = (function () {
       '<label class="oF" data-only="sale"><span>층 · 규모</span><input name="scale" maxlength="40" placeholder="예: 지하1층~지상5층 / 1층"></label>' +
       '<label class="oF" data-only="rent"><span>호수</span><input name="unit" maxlength="20" placeholder="선택"></label>' +
       '<label class="oF"><span>매물 종류</span><select name="use_kind" data-only="rent"><option>상가</option><option>사무실</option><option>상가/사무실</option></select><select name="use_kind_s" data-only="sale"><option>빌딩/건물</option><option>상가</option><option>사무실</option></select></label></div>' +
-      '<div class="oSec">금액 · 면적</div>' +
+      '<div class="oG" style="margin-top:8px"><label class="oF w"><span>추가 설명</span><textarea name="memo" maxlength="1000" placeholder="주차, 엘리베이터, 연락 가능한 시간 등"></textarea></label></div>' +
+      '</div><div class="oC2"><div class="oSec">금액 · 면적</div>' +
       '<div class="oG oG3" data-only="rent">' +
       '<label class="oF"><span>보증금</span><span class="oU"><input name="deposit_man" inputmode="decimal" placeholder="5000"><i>만원</i></span></label>' +
       '<label class="oF"><span>월세</span><span class="oU"><input name="rent_man" inputmode="decimal" placeholder="300"><i>만원</i></span></label>' +
@@ -95,9 +102,9 @@ window.OWN = (function () {
       '<label class="oF"><span>전용면적 (구분상가)</span><span class="oU"><input name="area_py_s" inputmode="decimal" placeholder="선택"><i>평</i></span></label></div>' +
       '<p id="ownSum" style="margin:6px 0 0;font-size:12.5px;color:#8A6A35;min-height:16px"></p>' +
       '<div class="oG"><label class="oF w"><span>현재 상태</span><input name="cur_use" maxlength="60" placeholder="예: 공실 / 카페 영업 중 / 사옥 사용 중"></label>' +
-      '<label class="oF w"><span>추가 설명</span><textarea name="memo" maxlength="1000" placeholder="주차, 엘리베이터, 연락 가능한 시간 등"></textarea></label></div>' +
+      '</div>' +
       '<div class="oSec">사진 (최대 ' + MAXP + '장 · 선택)</div><div class="oPics" id="ownPics"></div><input type="file" id="ownFile" accept="image/*" multiple hidden>' +
-      '<label class="oAg"><input type="checkbox" name="agree"><span>[필수] 매물 접수를 위한 개인정보(이름·연락처·주소·매물 정보·사진) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank">자세히</a></span></label>' +
+      '<label class="oAg"><input type="checkbox" name="agree"><span>[필수] 매물 접수를 위한 개인정보(이름·연락처·주소·매물 정보·사진) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank">자세히</a></span></label></div></div>' +
       '<div class="oMsg" id="ownMsg" role="alert"></div></form>' +
       '<div class="oFt"><button type="button" class="oBtn l" id="ownMine">내 접수 목록</button><button type="button" class="oBtn" id="ownGo">매물 내놓기</button></div>');
     var f = $('ownF');
