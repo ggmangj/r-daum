@@ -7,7 +7,8 @@ window.OWN = (function () {
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var mgr = function () { return document.body.classList.contains('mgrMode'); };
-  var MAXP = 5, PICS = [], KIND = 'rent', ADDR = {}, SENDING = false;
+  var MAXP = 5, PICS = [], KIND = 'rent', ADDR = {}, SENDING = false, PRE = '';
+  var PRES = { shop: { n: '상가', use: '상가' }, office: { n: '사무실', use: '사무실' }, clinic: { n: '병의원', use: '상가', tag: '[병의원 자리] ' }, whole: { n: '사옥·통임대', use: '상가/사무실', floor: '건물 전체 (통임대)', tag: '[사옥·통임대] ' } };
   var POST = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 
   var css = document.createElement('style');
@@ -62,9 +63,10 @@ window.OWN = (function () {
 
   /* ---------- 접수 창 ---------- */
   function form(k) {
+    var kp = String(k || '').split(':'); k = kp[0]; PRE = PRES[kp[1]] ? kp[1] : '';
     KIND = k === 'sale' ? 'sale' : (/buildings/.test(location.pathname) && k !== 'rent' ? 'sale' : 'rent'); PICS = []; ADDR = {};
     var me = (M && M.me()) || {};
-    var b = box('<div class="oHd"><h3 id="ownT">매물 내놓기</h3><p>담당 중개사가 확인한 뒤 연락드리고, 광고 여부를 함께 정합니다.</p></div>' +
+    var b = box('<div class="oHd"><h3 id="ownT">매물 내놓기' + (PRE ? ' <span style="font-size:13px;font-weight:800;color:#8A4E14;background:#FFF3DF;border:1px solid #E5C995;border-radius:999px;padding:2px 10px;vertical-align:3px">' + PRES[PRE].n + '</span>' : '') + '</h3><p>담당 중개사가 확인한 뒤 연락드리고, 광고 여부를 함께 정합니다.</p></div>' +
       '<form class="oBd" id="ownF" novalidate>' +
       '<div class="oTabs" role="tablist"><button type="button" data-k="rent" role="tab">임대 내놓기</button><button type="button" data-k="sale" role="tab">매매 내놓기</button></div>' +
       '<div class="oSec">연락처</div><div class="oG">' +
@@ -120,6 +122,7 @@ window.OWN = (function () {
     $('ownFile').onchange = function () { addPics(this.files); this.value = ''; };
     $('ownMine').onclick = mine;
     $('ownGo').onclick = send;
+    if (PRE) { var pr = PRES[PRE]; f.elements.use_kind.value = pr.use; if (pr.floor) f.elements.floor.value = pr.floor; f.elements.use_kind_s.value = pr.use === '사무실' ? '사무실' : pr.use === '상가' ? '상가' : '빌딩/건물'; }
     pics(); kind(KIND);
     setTimeout(function () { var n = f.elements.owner_name; (n.value ? f.elements.addr_text : n).focus(); }, 60);
   }
@@ -185,7 +188,7 @@ window.OWN = (function () {
     if (bad.length) { msg.textContent = '확인해 주세요: ' + bad.join(', '); first.focus(); return; }
     var pa = ADDR.gu ? ADDR : parseAddr(v('addr_text'));
     var P = { kind: KIND, owner_name: v('owner_name'), owner_phone: v('owner_phone'), relation: v('relation'), addr_text: v('addr_text'), sido: pa.sido || '', gu: pa.gu || '', dong: pa.dong || '', jibun: pa.jibun || '', building: v('building'),
-      cur_use: v('cur_use'), memo: v('memo'), photos: [] };
+      cur_use: v('cur_use'), memo: (PRE && PRES[PRE].tag ? PRES[PRE].tag : '') + v('memo'), photos: [] };
     if (KIND === 'rent') { P.floor = v('floor'); P.unit = v('unit'); P.use_kind = v('use_kind'); P.area_py = num('area_py'); P.deposit_man = num('deposit_man'); P.rent_man = num('rent_man'); P.mgmt_text = v('mgmt_text').replace(/,/g, '').replace(/만\s*원?$/, ''); P.premium = v('premium'); P.move_in = v('move_in'); }
     else { P.scale = v('scale'); P.use_kind = v('use_kind_s'); P.price_man = num('price_man'); P.land_py = num('land_py'); P.floor_py = num('floor_py'); P.area_py = num('area_py_s'); }
     SENDING = true; go.disabled = true; msg.textContent = '';
@@ -281,9 +284,9 @@ window.OWN = (function () {
   }, true);
   function hashGo() {
     var q = new URLSearchParams(location.search), h = location.hash;
-    if (h === '#intake' || h === '#sell' || h === '#sell-sale' || q.get('sell')) {
-      var k = h === '#sell-sale' || q.get('sell') === 'sale' ? 'sale' : '';
-      try { q.delete('sell'); var s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch (x) { }
+    if (h === '#intake' || /^#sell(-|$)/.test(h) || q.get('sell')) {
+      var hm = /^#sell-(rent|sale)(?:-(\w+))?$/.exec(h), k = hm ? hm[1] + (hm[2] ? ':' + hm[2] : '') : q.get('sell') === 'sale' ? 'sale' : '';
+      try { q.delete('sell'); var s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch (x) { }   // 주소창의 #sell… 지움
       setTimeout(function () { open(k); }, 350);
     }
   }

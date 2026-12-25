@@ -118,8 +118,11 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
 @media (max-width:600px){h1{font-size:30px;white-space:normal}.lead br{display:none}.cats{grid-template-columns:1fr 1fr}.cat{padding:12px}.cat i{width:32px;height:32px}.cat:after{display:none}.hd .btnL{display:none}.stage{height:360px}.scene .fl{display:none}.card{width:130px}.go{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.scene.play,.shadow.play{animation:none;opacity:1}.scene.play{transform:translate(-50%,-50%) rotateY(-8deg)}}
 @media (max-width:760px){.stage{display:none!important}.hero{min-height:0!important}.downCue{white-space:nowrap;font-size:13px!important}.copy{padding:22px 20px 6px!important}.copy h1{font-size:25px!important;margin-bottom:10px!important}.lead{font-size:14px!important;line-height:1.6!important;margin-bottom:14px!important}}   /* 휴대폰: 흐르는 매물 카드 숨김 */
-.sellCue{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:9px 16px;border-radius:999px;border:1.5px solid #C9A46A;background:rgba(255,247,232,.92);color:#7A4E14;font-weight:700;font-size:14px;text-decoration:none}.sellCue b{color:#B8432A;font-weight:800}.sellCue:hover{background:#FFF1D9}
-@media (max-width:760px){.sellCue{margin-top:10px;font-size:13px;padding:8px 14px}}
+.grpT{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--navy);letter-spacing:-.2px}.grpT small{font-size:12.5px;font-weight:600;color:var(--sub)}.grpT.sell{margin-top:18px;color:#8A4E14}
+.sellCue{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:470px}
+.sl{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 8px;border-radius:13px;border:1.5px solid #D9BF8E;background:rgba(255,247,232,.92);color:#6E4512;font-weight:800;font-size:14.5px;letter-spacing:-.4px;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s,box-shadow .2s}
+.sl i{display:flex;color:#B8832A}.sl i svg{width:17px;height:17px}.sl:hover{background:#FFEFD3;transform:translateY(-2px);box-shadow:0 8px 18px rgba(138,78,20,.14)}
+@media (max-width:760px){.grpT{font-size:13px;margin-bottom:6px}.grpT.sell{margin-top:12px}.sellCue{grid-template-columns:1fr 1fr}.sl{min-height:42px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -134,6 +137,7 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
   <p class="loc">압구정역 5번 출구 · 강남·서초 상업용 부동산</p>
   <h1>상가 · 병의원 · 사무실,<br><span class="b">부동산다움</span>에서 답을 찾다</h1>
   <p class="lead">조건만 말씀해 주세요. 발품은 저희가 팔겠습니다. <br>신사·청담·논현·삼성 그 외 강남·서초 일대 매물을 현장에서 직접 확인해 중개합니다.</p>
+  <p class="grpT">매물 구하기 <small>사업주·임차인이신가요?</small></p>
   <div class="cats" id="cats">
    <a class="cat" data-k="shop" href="index.html?kind=shop#map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></svg></i><span><b>상가</b><small data-c="shop">-</small></span></a>
    <a class="cat" data-k="office" href="index.html?kind=office#map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg></i><span><b>사무실</b><small data-c="office">-</small></span></a>
@@ -142,7 +146,8 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
    <a class="cat" data-k="new" href="index.html?kind=new#map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.5 7.5 16.8l.9-5L4.8 8.3l5-.7z"/></svg></i><span><b>신축급·리모델링</b><small data-c="new">-</small></span></a>
    <a class="cat" data-k="int" href="index.html?kind=int#map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="15" height="6" rx="1.5"/><path d="M18 6h2v5h-8v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg></i><span><b>인테리어 완비</b><small data-c="int">-</small></span></a>
   </div>
-  <a class="sellCue" href="index.html#sell" data-sell>건물주·임대인이신가요? <b>매물 내놓기</b></a>
+  <p class="grpT sell">매물 내놓기 <small>건물주·임대인이신가요?</small></p>
+  <div class="sellCue" id="sells"><a class="sl" href="index.html#sell" data-sell="rent:shop"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></svg></i>상가</a><a class="sl" href="index.html#sell" data-sell="rent:office"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg></i>사무실</a><a class="sl" href="index.html#sell" data-sell="rent:clinic"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-4 8 4v13"/><path d="M2.5 21h19"/><path d="M12 8.5v5M9.5 11h5"/><path d="M10 21v-3.5h4V21"/></svg></i>병의원</a><a class="sl" href="index.html#sell" data-sell="rent:whole"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></i>사옥·통임대</a></div>
  </section>
  <section class="stage" id="stage" aria-hidden="true">
   <a class="skip" href="index.html#map" aria-hidden="false">바로 지도 보기 →</a>
@@ -236,8 +241,8 @@ h1 .b:after{content:"";position:absolute;left:-2px;right:-4px;bottom:.08em;heigh
 /* 한 장 페이지(index.html · gate_biz.html) 안에서: 버튼을 누르면 아래 지도로 */
 document.addEventListener('click', function (e) {
   var sl = e.target.closest && e.target.closest('[data-sell]');   /* 매물 내놓기: 바깥 페이지가 접수 창을 엶 (따로 열린 경우엔 링크대로) */
-  if (sl && parent !== window) { e.preventDefault(); try { parent.postMessage({ gate: 'sell' }, location.origin); } catch (x) { } return; }
-  if (sl) { sl.target = '_top'; return; }
+  if (sl && parent !== window) { e.preventDefault(); try { parent.postMessage({ gate: 'sell', k: sl.getAttribute('data-sell') || '' }, location.origin); } catch (x) { } return; }
+  if (sl) { sl.target = '_top'; var v = sl.getAttribute('data-sell'); if (v) sl.href = 'index.html#sell-' + v.replace(':', '-'); return; }
   var a = e.target.closest && e.target.closest('a.cat,a.btnN,a.skip,a.downCue'); if (!a) return;
   e.preventDefault(); var m = /kind=([a-z]+)/.exec(a.getAttribute('href') || '');
   try { parent.postMessage({ gate: 'map', kind: m ? m[1] : '' }, '*'); } catch (x) { }
