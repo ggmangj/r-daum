@@ -39,7 +39,7 @@ h1{font-size:17px;margin:0 10px 0 0}
 [hidden]{display:none!important}#bk{display:none}.sep{width:1px;height:22px;background:#d7dbe1;margin:0 4px}.tld{color:#6b7480;margin:0 -2px}
 .pk{font-weight:700}td.pk.k1{color:#c0262d}td.pk.k2{color:#1f5eff}td.pk.k3{color:#0a7d33}td.pk.k4{color:#7a3bd1}
 .stb.k1{background:#fde8e8;color:#c0262d}.stb.k2{background:#e1ecff;color:#1f5eff}.stb.k3{background:#e3f6e8;color:#0a7d33}.stb.k4{background:#f1e6ff;color:#7a3bd1}
-.stb.s1{background:#fff1d6;color:#a35a00}.stb.s2{background:#e1ecff;color:#1f5eff}.stb.sNv{background:#dcf5e3;color:#03a94d}.stb.sPv{background:#ececec;color:#555}.stb.sCl{background:#e6f0f6;color:#0b5c8a}.stb.sBr{background:#f6ebe6;color:#9a4a26}
+.stb.s1{background:#fff1d6;color:#a35a00}.stb.s2{background:#e1ecff;color:#1f5eff}.stb.sNv{background:#dcf5e3;color:#03a94d}.stb.sPv{background:#ececec;color:#555}.stb.sCl{background:#e6f0f6;color:#0b5c8a}.stb.sBr{background:#f6ebe6;color:#9a4a26}.stb.sHp{background:#fde8e4;color:#b8432a;font-weight:800}
 .stb{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700}.stb.on{background:#e3f6e8;color:#0a7d33}.stb.ct{background:#e8eefc;color:#163e9c;cursor:pointer;box-shadow:inset 0 0 0 1px #9db4f5}.stb.off{background:#e6e8ec;color:#7b8494}.asOk{background:#e3f6e8!important;border-color:#a6dcbf!important;color:#0a7d33!important}.asBad{background:#fdecea!important;border-color:#f3c0ba!important;color:#c62828!important}
 .stb.chk{background:#fdecea;color:#c62828;box-shadow:inset 0 0 0 1px #f5b5ae}
 tr.st-end td{color:#8a93a0;background:#f4f5f7}tr.st-end td .stb{opacity:1}
@@ -1228,8 +1228,8 @@ $('svLayer').onclick=()=>{
   if(svOn)msg('지도의 파란 선 위를 클릭하면 그 위치의 거리뷰가 열립니다')};
 window.addEventListener('resize',()=>resizePano());
 /* double-click cell edit */
-const SRCB={'공클':'s1','다움':'s2','네이버':'sNv','비공개':'sPv','콜리어스':'sCl','비로소':'sBr'};
-const SEL={'화장실':['내부화장실','외부화장실'],'방향':['남향','북향','동향','서향','남동향','남서향','북동향','북서향'],'출처':['공클','네이버','다움','콜리어스','비로소'],'종류':['상가','사무실','상가/사무실'],'엘베':['O','X'],'상태':['진행','체크중','계약','종료'],'진행':['진행','계약','종료'],'시도':['서울특별시','경기도','인천광역시'],'노출':['TRUE','FALSE','비공개'],'거래종류':['매매','전세','월세','단기임대'],'방식':['매매','전세','월세','단기임대']};
+const SRCB={'공클':'s1','다움':'s2','네이버':'sNv','비공개':'sPv','콜리어스':'sCl','비로소':'sBr','홈페이지':'sHp'};
+const SEL={'화장실':['내부화장실','외부화장실'],'방향':['남향','북향','동향','서향','남동향','남서향','북동향','북서향'],'출처':['공클','네이버','다움','콜리어스','비로소','홈페이지'],'종류':['상가','사무실','상가/사무실'],'엘베':['O','X'],'상태':['진행','체크중','계약','종료'],'진행':['진행','계약','종료'],'시도':['서울특별시','경기도','인천광역시'],'노출':['TRUE','FALSE','비공개'],'거래종류':['매매','전세','월세','단기임대'],'방식':['매매','전세','월세','단기임대']};
 const DK={'매매':'k1','전세':'k2','월세':'k3','단기임대':'k4'};
 function fmtVal(sh,ci,v){v=String(v==null?'':v).trim();if(!v)return v;const A=analyze(sh);
   if(A.ty[ci]==='d'){let y,m,d,x;const Y=new Date().getFullYear();
