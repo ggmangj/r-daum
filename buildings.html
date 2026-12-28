@@ -5430,7 +5430,7 @@ function brRelay(g){if(!g.S||!g.map)return;const sh=g.el,R0=sh.getBoundingClient
         if (!(it.gu && it.dong && /^(산)?\d+(-\d+)?$/.test(jb0) && MGR.ddet)) return;
         var sp = bar.querySelector('span'), base = sp ? sp.textContent : '';
         if (sp) sp.textContent = base + ' · 다른 화면의 같은 건물 매물 확인 중…';
-        MGR.ddet({ gu: it.gu, dong: it.dong, jb: jb0, part: 'lst' }).then(function (d) {
+        MGR.ddet({ gu: it.gu, dong: it.dong, jb: jb0, part: 'lst', need: /buildings/.test(location.pathname) ? 'rent' : 'sale' }).then(function (d) {
           var more = []; ((d && d.lst) || []).forEach(function (x) { var g = x && x.id ? String(x.id) : ''; if (g && gids.indexOf(g) < 0 && more.indexOf(g) < 0) more.push(g); });
           more = more.slice(0, 30); if (!more.length) { if (sp && sp.isConnected) sp.textContent = base; return; }
           return MGR.svSet(more.join(','), o).then(function (r2) { if (!r2 || r2.ok === false) throw 0; setMap(more, r2.sv); if (sp && sp.isConnected) sp.textContent = base + ' · 다른 화면 같은 건물 ' + more.length + '건도 ' + (o ? '고정' : '풀기') + ' 완료'; });
