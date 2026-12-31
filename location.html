@@ -539,10 +539,10 @@ body.dlFull .kindSw{display:none}
 </div>
 <script>
 (function () {
-  var AD = '서울특별시 강남구 신사동 578-1', FB = [37.52578, 127.02782];   /* 도로명으로 찾으면 길 쪽 엉뚱한 곳에 찍혀서 지번(필지)으로 찾음 */
+  var AD = '서울특별시 강남구 신사동 578-1', FB = [37.525947, 127.027607];   /* 도로명으로 찾으면 길 쪽 엉뚱한 곳에 찍혀서 지번(필지)으로 찾음 */
   var el = document.getElementById('ofMap'); if (!el) return;
   var s = document.createElement('script');
-  s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg&submodules=geocoder';
+  s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=i0aavzp1qg';
   s.onload = function () {
     var draw = function (lat, lng) {
       var p = new naver.maps.LatLng(lat, lng);
@@ -550,12 +550,7 @@ body.dlFull .kindSw{display:none}
       var lg = document.querySelector('.dmLight img'), src = lg ? lg.src : '';
       new naver.maps.Marker({ position: p, map: m, zIndex: 100, icon: { content: '<div class="dPin"><span class="dPinC"><img src="' + src + '" alt=""></span><b class="dPinL">부동산다움</b></div>', size: new naver.maps.Size(48, 60), anchor: new naver.maps.Point(24, 60) } });
     };
-    try {
-      naver.maps.Service.geocode({ query: AD }, function (st, r) {
-        var a = st === naver.maps.Service.Status.OK && r.v2 && r.v2.addresses && r.v2.addresses[0];
-        if (a) draw(+a.y, +a.x); else draw(FB[0], FB[1]);
-      });
-    } catch (e) { draw(FB[0], FB[1]); }
+    draw(FB[0], FB[1]);   /* 주소 검색은 PC에 따라 실패해서 예비 좌표로 찍히던 문제 → 일상빌딩 좌표를 직접 고정 */
   };
   s.onerror = function () { el.innerHTML = '<a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EB%85%BC%ED%98%84%EB%A1%9C175%EA%B8%B8%2011" target="_blank" rel="noopener" style="display:flex;height:100%;min-height:340px;align-items:center;justify-content:center;color:#294652;font-weight:800">네이버 지도에서 위치 보기</a>'; };
   document.head.appendChild(s);
