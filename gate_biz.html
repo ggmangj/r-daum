@@ -8652,6 +8652,7 @@ window.MEM = (function () {
       '<label><input type="checkbox" id="memA2"> <span>[선택] 관심 조건의 새 매물 소식을 받겠습니다</span></label></div>';
   }
   function login(want) {
+    var pick = want && want.p !== undefined && !want.act && !want.id ? String(want.p || '') : null; if (pick !== null) want = null;   /* ☰ 메뉴에서 「카카오로 시작하기」 등을 누른 경우: 그 버튼을 눈에 띄게 */
     var sell = want && want.act === 'sell';
     if (want) pend(sell ? { act: 'sell', k: want.k || 'rent', back: '' } : { act: 'fav', id: want.id, k: want.k, back: location.hash });
     var any = ON.kakao || ON.google || ON.naver || ON.email || ON.phone;
@@ -8677,6 +8678,7 @@ window.MEM = (function () {
         .then(function (r) { if (r && r.error) throw r.error; })
         .catch(function (er) { $('memMsg').textContent = '로그인 창을 열지 못했습니다 (' + (er.message || er) + ')'; });
     };
+    if (pick) setTimeout(function () { if (pick === 'email') { var em = $('memEm'); if (em) em.focus(); return; } var pb = document.querySelector('#memBox .memBtn[data-p="' + pick + '"]'); if (pb) { pb.style.boxShadow = '0 0 0 3px #BC975E'; pb.focus(); } }, 80);
   }
   function naverStart() {   /* 네이버: Supabase 기본 지원이 없어 별도 연결(서버 함수)로 — 준비되면 ON.naver = 1 */
     var st = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('daumNaverSt', st); } catch (e) { }
@@ -8822,10 +8824,11 @@ window.MEM = (function () {
     }).catch(function () { }).then(function () { RDY(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  return { star: star, btn: btn, paint: paint, login: login, on: ON, client: client, me: function () { return ME; }, ready: function () { return Promise.race([READY, new Promise(function (r) { setTimeout(r, 6000); })]); }, toast: toast };
+  return { star: star, btn: btn, paint: paint, login: login, on: ON, client: client, me: function () { return ME; }, favs: function () { drawer(true); }, out: function () { return out(); }, ready: function () { return Promise.race([READY, new Promise(function (r) { setTimeout(r, 6000); })]); }, toast: toast };
 })();
 </script>
 <script src="/own.js?v=1"></script>
+<script src="/nav.js?v=1"></script>
 <script>
 /* 휴대폰: 각 장을 화면 한 장 높이로 (아래 고정 「전화 상담 · 빠른 문의」 막대만큼 뺌) */
 (function () {
