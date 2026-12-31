@@ -95,8 +95,8 @@
       '<a class="nvIt' + cur(/\/sangkwon\.html$/) + '" href="/sangkwon.html">' + ic('area') + '상권 분석</a></div>';
     var co =
       '<div class="nvG">부동산다움</div><div class="nv2">' +
-      '<button type="button" class="nvIt" data-nv="about">' + ic('info') + '회사 소개</button>' +
-      '<a class="nvIt" href="https://map.naver.com/p/search/%EB%B6%80%EB%8F%99%EC%82%B0%EB%8B%A4%EC%9B%80%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C" target="_blank" rel="noopener">' + ic('pin') + '오시는 길</a>' +
+      '<a class="nvIt' + cur(/\/about\.html$/) + '" href="/about.html">' + ic('info') + '회사 소개</a>' +
+      '<a class="nvIt' + cur(/\/location\.html$/) + '" href="/location.html">' + ic('pin') + '오시는 길</a>' +
       '<a class="nvIt w" href="https://blog.naver.com/airbbb" target="_blank" rel="noopener">' + ic('blog') + '네이버 블로그</a></div>';
     $('navBody').innerHTML = (me || mgr ? top + mine : top + mine) + find + co;
   }
