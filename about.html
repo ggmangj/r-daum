@@ -435,7 +435,14 @@ body.dlFull .kindSw{display:none}
 .pgBP,.pgBL{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:800;font-size:15.5px;text-decoration:none}
 .pgBP{background:#294652;color:#fff}.pgBP:hover{background:#1F3640}.pgBL{border:1.5px solid #294652;color:#294652;background:#fff}.pgBL:hover{background:#F6F2EA}
 .pgBP svg,.pgBL svg{width:18px;height:18px}
-.loc{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:stretch}
+.loc{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.locOne{padding:28px 0 32px}.locHd{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:18px}.locHd .pgEy{margin:0}
+.locHd h1{margin:0;font-size:clamp(22px,2vw,28px);font-weight:900;letter-spacing:-.8px;color:#14191F}.locHd h1 em{font-style:normal;color:#294652;box-shadow:inset 0 -.32em 0 rgba(188,151,94,.28)}
+.locOne #ofMap{height:min(calc(100vh - 230px),440px);min-height:340px}
+.locOne .card{padding:24px;display:flex;flex-direction:column}.locOne .card .ad{margin-bottom:14px}
+.how{display:flex;flex-direction:column;gap:10px;margin:18px 0 0;padding-top:16px;border-top:1px solid #EFEAE0}
+.how div{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;color:#46515B}.how i{flex:none;font-style:normal;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;color:#fff;margin-top:2px;min-width:44px;text-align:center}
+.locOne .mapBtns{margin-top:auto;padding-top:18px}
 #ofMap{width:100%;min-height:460px;border-radius:20px;overflow:hidden;border:1px solid #E6E0D4;background:#ECE6DA}
 .card{background:#fff;border:1px solid #E6E0D4;border-radius:20px;padding:28px}
 .card h3{margin:0 0 4px;font-size:20px;font-weight:900;letter-spacing:-.5px}.card .ad{margin:0 0 18px;font-size:15px;line-height:1.7;color:#46515B}
@@ -448,9 +455,12 @@ body.dlFull .kindSw{display:none}
 .howto div{background:#fff;border:1px solid #E6E0D4;border-radius:18px;padding:22px}.howto b{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:800;margin-bottom:8px}
 .howto b i{font-style:normal;font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px;color:#fff}.howto span{font-size:14.5px;line-height:1.7;color:#5B6770}
 .ln3{background:#EF7C1C}.lnBus{background:#3D5BAB}.lnCar{background:#294652}
-.mk{position:relative;transform:translate(-50%,-100%);background:#294652;color:#fff;font:800 13px "Noto Sans KR",sans-serif;padding:8px 12px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.mk:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#294652}
-@media (max-width:900px){.svc,.howto{grid-template-columns:1fr 1fr}.way,.loc{grid-template-columns:1fr}#ofMap{min-height:340px}}
+.dPin{position:relative;width:48px;height:60px}
+.dPin:after{content:"";position:absolute;left:50%;bottom:0;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top:14px solid #B4472F}
+.dPinC{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #B4472F;box-sizing:border-box;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.28);z-index:1}
+.dPinC img{height:28px;width:auto;display:block}
+.dPinL{position:absolute;left:54px;top:12px;background:#294652;color:#fff;font:800 13px "Noto Sans KR",sans-serif;padding:5px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+@media (max-width:900px){.svc,.howto{grid-template-columns:1fr 1fr}.way,.loc{grid-template-columns:1fr}#ofMap{min-height:340px}.locOne #ofMap{height:340px}}
 @media (max-width:600px){.pg{padding:0 20px}.pgHero .pg{padding-top:44px;padding-bottom:40px}.pgSec{padding:48px 0}.svc,.howto{grid-template-columns:1fr}.info th{width:110px;padding:13px 14px}.info td{padding:13px 14px}.pgH2{font-size:22px}.quote p{font-size:19px}}
 @media (max-width:760px){body{padding-bottom:84px}}
 </style>
@@ -551,6 +561,6 @@ body.dlFull .kindSw{display:none}
 </nav>
 </footer>
 </div>
-<script src="/nav.js?v=1"></script>
+<script src="/nav.js?v=2"></script>
 </body>
 </html>

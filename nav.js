@@ -30,6 +30,11 @@
 
   var css = document.createElement('style');
   css.textContent =
+    /* 바닥글(회사 안내) 세로 여백 줄이기 — 모든 페이지 공통 */
+    '.siteFoot>div:first-child{padding-top:30px!important;padding-bottom:20px!important;gap:20px 32px!important}' +
+    '.siteFoot>div:first-child>div:first-child{gap:8px!important}.siteFoot span[style*="line-height: 1.8"]{line-height:1.6!important}' +
+    '@media (min-width:761px){.siteFoot div[style*="gap: 10px"]{gap:5px!important}}' +
+    '.siteFoot>div[style*="border-top"]{padding-top:12px!important;padding-bottom:16px!important}' +
     '.navBurger{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #294652;background:#fff;color:#294652;cursor:pointer;padding:0}' +
     '.navBurger:hover{background:#F6F2EA;border-color:#BC975E}.navBurger svg{width:20px;height:20px}' +
     '#navBg{position:fixed;inset:0;z-index:1200;background:rgba(20,25,31,.45);opacity:0;pointer-events:none;transition:opacity .2s}#navBg.open{opacity:1;pointer-events:auto}' +
