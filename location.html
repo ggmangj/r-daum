@@ -435,7 +435,14 @@ body.dlFull .kindSw{display:none}
 .pgBP,.pgBL{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:800;font-size:15.5px;text-decoration:none}
 .pgBP{background:#294652;color:#fff}.pgBP:hover{background:#1F3640}.pgBL{border:1.5px solid #294652;color:#294652;background:#fff}.pgBL:hover{background:#F6F2EA}
 .pgBP svg,.pgBL svg{width:18px;height:18px}
-.loc{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:stretch}
+.loc{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:stretch}
+.locOne{padding:28px 0 32px}.locHd{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:18px}.locHd .pgEy{margin:0}
+.locHd h1{margin:0;font-size:clamp(22px,2vw,28px);font-weight:900;letter-spacing:-.8px;color:#14191F}.locHd h1 em{font-style:normal;color:#294652;box-shadow:inset 0 -.32em 0 rgba(188,151,94,.28)}
+.locOne #ofMap{height:calc(100vh - 210px);min-height:420px;max-height:720px}
+.locOne .card{padding:24px;display:flex;flex-direction:column}.locOne .card .ad{margin-bottom:14px}
+.how{display:flex;flex-direction:column;gap:10px;margin:18px 0 0;padding-top:16px;border-top:1px solid #EFEAE0}
+.how div{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;color:#46515B}.how i{flex:none;font-style:normal;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;color:#fff;margin-top:2px;min-width:44px;text-align:center}
+.locOne .mapBtns{margin-top:auto;padding-top:18px}
 #ofMap{width:100%;min-height:460px;border-radius:20px;overflow:hidden;border:1px solid #E6E0D4;background:#ECE6DA}
 .card{background:#fff;border:1px solid #E6E0D4;border-radius:20px;padding:28px}
 .card h3{margin:0 0 4px;font-size:20px;font-weight:900;letter-spacing:-.5px}.card .ad{margin:0 0 18px;font-size:15px;line-height:1.7;color:#46515B}
@@ -450,7 +457,7 @@ body.dlFull .kindSw{display:none}
 .ln3{background:#EF7C1C}.lnBus{background:#3D5BAB}.lnCar{background:#294652}
 .mk{position:relative;transform:translate(-50%,-100%);background:#294652;color:#fff;font:800 13px "Noto Sans KR",sans-serif;padding:8px 12px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .mk:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#294652}
-@media (max-width:900px){.svc,.howto{grid-template-columns:1fr 1fr}.way,.loc{grid-template-columns:1fr}#ofMap{min-height:340px}}
+@media (max-width:900px){.svc,.howto{grid-template-columns:1fr 1fr}.way,.loc{grid-template-columns:1fr}#ofMap{min-height:340px}.locOne #ofMap{height:340px}}
 @media (max-width:600px){.pg{padding:0 20px}.pgHero .pg{padding-top:44px;padding-bottom:40px}.pgSec{padding:48px 0}.svc,.howto{grid-template-columns:1fr}.info th{width:110px;padding:13px 14px}.info td{padding:13px 14px}.pgH2{font-size:22px}.quote p{font-size:19px}}
 @media (max-width:760px){body{padding-bottom:84px}}
 </style>
@@ -483,24 +490,31 @@ body.dlFull .kindSw{display:none}
 </div>
 </header>
 <main>
-<section class="pgHero"><div class="pg">
-<p class="pgEy">오시는 길</p>
-<h1>압구정역 5번 출구,<br><em>부동산다움</em>입니다.</h1>
-<p class="pgLead">서울특별시 강남구 논현로175길 11 일상빌딩 1층 101호에 있습니다. 방문 전에 전화 주시면 담당 중개사가 기다리고 있겠습니다.</p>
-</div></section>
-
-<section class="pgSec"><div class="pg loc">
+<section class="locOne"><div class="pg">
+<div class="locHd"><p class="pgEy">오시는 길</p><h1>압구정역 5번 출구, <em>부동산다움</em>입니다.</h1></div>
+<div class="loc">
 <div id="ofMap" role="img" aria-label="부동산다움 위치 지도"></div>
 <div class="card">
 <h3>부동산다움공인중개사사무소</h3>
-<p class="ad">서울특별시 강남구 논현로175길 11<br>일상빌딩 1층 101호<br><span style="color:#8A949D">(지번) 신사동 578-1</span></p>
+<p class="ad">서울특별시 강남구 논현로175길 11 일상빌딩 1층 101호<br><span style="color:#8A949D">(지번) 신사동 578-1</span></p>
 <dl>
-<dt>지하철</dt><dd>3호선 압구정역 5번 출구</dd>
 <dt>전화</dt><dd><a href="tel:025551165">02-555-1165</a></dd>
 <dt>이메일</dt><dd><a href="mailto:airbbb@naver.com">airbbb@naver.com</a></dd>
 </dl>
+<div class="how">
+<div><i class="ln3">3호선</i><span>압구정역 5번 출구로 나오시면 출구 가까운 일상빌딩 1층입니다.</span></div>
+<div><i class="lnBus">버스</i><span>압구정역 정류장에서 내려 5번 출구 방향으로 오시면 됩니다.</span></div>
+<div><i class="lnCar">자가용</i><span>내비게이션에 「논현로175길 11」 · 주차는 방문 전 전화로 문의해 주세요.</span></div>
+</div>
 <div class="mapBtns">
-<a class="nm" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EB%85%BC%ED%98%84%EB%A1%9C175%EA%B8%B8%2011" target="_blank" rel="noopener">네이버 지도</a>
+<a class="nm" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EB%85%BC%ED%98%84%EB%A1%9C175%EA%B8%B8%2011" target="_blank" rel="noopener">네이버 지도 길찾기</a>
+<a class="km" href="https://map.kakao.com/?q=%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EB%85%BC%ED%98%84%EB%A1%9C175%EA%B8%B8%2011" target="_blank" rel="noopener">카카오맵 길찾기</a>
+<a class="tl" href="tel:025551165"><svg style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>전화로 길 안내 받기</a>
+</div>
+</div>
+</div>
+</div></section>
+https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EB%85%BC%ED%98%84%EB%A1%9C175%EA%B8%B8%2011" target="_blank" rel="noopener">네이버 지도</a>
 <a class="km" href="https://map.kakao.com/?q=%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EB%85%BC%ED%98%84%EB%A1%9C175%EA%B8%B8%2011" target="_blank" rel="noopener">카카오맵</a>
 <a class="tl" href="tel:025551165"><svg style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>전화로 길 안내 받기</a>
 </div>
