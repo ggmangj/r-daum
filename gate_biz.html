@@ -8669,7 +8669,7 @@ window.MEM = (function () {
       var b = e.target.closest('.memBtn[data-p]'); if (!b || b.disabled || BUSYB) return;
       if (!$('memA1').checked) { $('memMsg').textContent = '필수 동의에 체크해 주세요'; $('memA1').focus(); return; }
       var p = pend() || {}; p.agree = 1; p.mkt = $('memA2').checked ? 1 : 0; if (!p.act) p.back = location.hash; pend(p);
-      var pv = b.getAttribute('data-p');
+      var pv = b.getAttribute('data-p'); try { localStorage.setItem('daumVia', pv); } catch (x) { }   /* 이번에 고른 로그인 방법 (같은 이메일로 이어진 계정도 이번 방법으로 표시) */
       if (pv === 'email') return mailStart();
       if (pv === 'phone') return phoneStart();
       if (pv === 'naver') return naverStart();
@@ -8685,7 +8685,8 @@ window.MEM = (function () {
     client().then(function () { location.href = window.DAUM_CFG.url + '/functions/v1/naver-login?start=1&to=' + encodeURIComponent(location.origin + location.pathname) + '&st=' + st; })
       .catch(function (er) { $('memMsg').textContent = '로그인 창을 열지 못했습니다 (' + (er.message || er) + ')'; });
   }
-  function phoneStart() {   /* 휴대폰: Supabase가 만든 인증번호를 서버 함수(send-sms)가 솔라피 문자로 보냄 */
+  function phoneStart() {
+    try { localStorage.setItem('daumVia', 'phone'); } catch (x) { }   /* 휴대폰: Supabase가 만든 인증번호를 서버 함수(send-sms)가 솔라피 문자로 보냄 */
     var d = ($('memPh').value || '').replace(/\D/g, ''); if (!/^01[016789]\d{7,8}$/.test(d)) { $('memMsg').textContent = '휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)'; return; }
     var ph = '+82' + d.slice(1), show = d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
     $('memMsg').textContent = '보내는 중…'; BUSYB = true; setTimeout(function () { BUSYB = false; }, 4000);
@@ -8706,6 +8707,7 @@ window.MEM = (function () {
     }).catch(function (er) { $('memMsg').textContent = /rate|seconds/i.test(er.message || '') ? '잠시 후 다시 시도해 주세요 (연속 요청 제한)' : '문자를 보내지 못했습니다 (' + (er.message || er) + ')'; });
   }
   function mailStart() {
+    try { localStorage.setItem('daumVia', 'email'); } catch (x) { }
     var em = ($('memEm').value || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('memMsg').textContent = '이메일 주소를 확인해 주세요'; return; }
     if (/@staff\.r-daum\.com$/i.test(em)) { $('memMsg').textContent = '직원 계정은 매니저 모드로 로그인해 주세요'; return; }
     $('memMsg').textContent = '보내는 중…'; BUSYB = true; setTimeout(function () { BUSYB = false; }, 4000);
@@ -8741,7 +8743,7 @@ window.MEM = (function () {
         return c.rpc('member_hello', { p_agree: !!p.agree, p_mkt: p.agree ? !!p.mkt : null }).then(function (r) {
           if (r.error) throw r.error; var d = r.data || {};
           if (!d.ok) { if (d.why === 'staff') { toast('직원 계정은 매니저 모드의 ★ 즐겨찾기를 써 주세요'); return c.auth.signOut().then(function () { ME = null; pend(null); }); } return; }
-          var su = s.data.session.user || {}; ME = { name: d.name, email: d.email, phone: su.phone || '', prov: (su.user_metadata || {}).naver_id ? 'naver' : (su.app_metadata || {}).provider || 'email' };   /* 네이버는 서버 함수로 만든 회원이라 기본값이 email → naver_id로 구분 */
+          var su = s.data.session.user || {}; ME = { name: d.name, email: d.email, phone: su.phone || '', prov: (function () { try { var v = localStorage.getItem('daumVia'); if (/^(kakao|naver|google|email|phone)$/.test(v || '')) return v; } catch (x) { } return (su.user_metadata || {}).naver_id ? 'naver' : (su.app_metadata || {}).provider || 'email'; })() };   /* 네이버는 서버 함수로 만든 회원이라 기본값이 email → naver_id로 구분 */
           FAV = {}; LIST = d.favs || []; LIST.forEach(function (f) { FAV[f.id] = f; }); paint();
           if (!d.agreed) { askAgree(); return; }
           if (p.act === 'sell') { pend(null); setTimeout(function () { if (window.OWN) OWN.form(p.k); }, 300); return; }
@@ -8765,7 +8767,7 @@ window.MEM = (function () {
       .then(function (r) { if (r.error) throw r.error; toast('관심매물에서 뺐어요'); })
       .catch(function () { FAV[id] = keep; LIST.unshift(keep); paint(id); toast('빼지 못했습니다. 다시 시도해 주세요'); });
   }
-  function out() { return client().then(function (c) { return c.auth.signOut(); }).then(function () { ME = null; FAV = {}; LIST = []; paint(); var d = $('memDr'); if (d) d.classList.remove('open'); toast('로그아웃했습니다'); }); }
+  function out() { try { localStorage.removeItem('daumVia'); } catch (x) { } return client().then(function (c) { return c.auth.signOut(); }).then(function () { ME = null; FAV = {}; LIST = []; paint(); var d = $('memDr'); if (d) d.classList.remove('open'); toast('로그아웃했습니다'); }); }
   function leave() {
     if (!confirm('회원 탈퇴하면 관심매물과 회원 정보가 모두 지워지고 되돌릴 수 없습니다.\n탈퇴할까요?')) return;
     client().then(function (c) { return c.rpc('member_leave').then(function (r) { if (r.error) throw r.error; return c.auth.signOut(); }); })
